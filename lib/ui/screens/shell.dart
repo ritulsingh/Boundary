@@ -1,11 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../../data/update_check.dart';
 import '../app_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/tour.dart';
+import '../widgets/update_notice.dart';
 import 'about.dart';
 import 'bookmarks.dart';
 import 'glossary.dart';
@@ -197,17 +196,8 @@ class _ShellState extends State<Shell> {
             ),
           ),
         // Not during the tour: it would push the parts it points at away.
-        if (state.update case final version? when tab == 0 && tourStep == null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(gutter, 8, gutter, 0),
-            child: Notice(
-              'Version $version is ready. Your progress stays.',
-              icon: Icons.system_update_outlined,
-              action: 'Update',
-              onAction: () =>
-                  launchUrl(apkUrl, mode: LaunchMode.externalApplication),
-            ),
-          ),
+        if (state.updater case final updater? when tab == 0 && tourStep == null)
+          UpdateNotice(updater),
         Expanded(child: page),
       ],
     );

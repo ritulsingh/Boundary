@@ -7,11 +7,11 @@ import 'package:package_info_plus/package_info_plus.dart';
 /// Where `.github/workflows/release.yml` publishes each version.
 const _releases = String.fromEnvironment(
   'RELEASES_URL',
-  defaultValue:
-      'https://github.com/ritulsingh/Boundary/releases/latest/download',
+  defaultValue: 'https://github.com/ritulsingh/Boundary/releases',
 );
 
-final apkUrl = Uri.parse('$_releases/Boundary.apk');
+Uri apkUrl(String version) =>
+    Uri.parse('$_releases/download/v$version/Boundary.apk');
 
 /// True if [a] is a later version than [b]. Anything unreadable is not.
 bool isNewer(String a, String b) {
@@ -30,7 +30,7 @@ bool isNewer(String a, String b) {
 /// Throws when there is no connection.
 Future<String?> findUpdate(http.Client client) async {
   final reply = await client
-      .get(Uri.parse('$_releases/version.txt'))
+      .get(Uri.parse('$_releases/latest/download/version.txt'))
       .timeout(const Duration(seconds: 15));
   if (reply.statusCode != 200) return null;
   final latest = reply.body.trim();

@@ -86,7 +86,7 @@ class AboutScreen extends StatelessWidget {
             ),
             (
               Icons.lock_outline,
-              'It works offline and needs no account. Your progress stays on this device. The Android app goes online only to look for a new version.',
+              'It works offline and needs no account. Your progress stays on this device. The Android app goes online only to get new versions of itself.',
             ),
           ]),
           LinkPanel(

@@ -61,7 +61,8 @@ jobs:
           printf '%s' "$KEYSTORE" | base64 --decode > ~/.android/debug.keystore
 
       - name: Build the app
-        run: flutter build apk --release --build-name "$VERSION" --build-number "$BUILD"
+        # Without the emulator-only type x86_64: a third less to download.
+        run: flutter build apk --release --target-platform android-arm,android-arm64 --build-name "$VERSION" --build-number "$BUILD"
 
       - name: Check the signature
         run: |

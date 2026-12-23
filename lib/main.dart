@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'data/app_updater.dart';
 import 'data/db_open.dart';
 import 'data/progress_store.dart';
 import 'data/update_check.dart';
@@ -14,10 +15,11 @@ import 'ui/app.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final state = await loadApp();
+  final updater = state.updater = AppUpdater();
   runApp(BoundaryApp(state: state));
   // Only the Android app is handed out as a file.
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-    UpdateWatcher(state.offerUpdate);
+    UpdateWatcher(updater.offer);
   }
 }
 

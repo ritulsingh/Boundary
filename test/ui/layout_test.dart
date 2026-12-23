@@ -1,5 +1,6 @@
 import 'dart:ui' show CheckedState, SemanticsAction, Tristate;
 
+import 'package:boundary/data/app_updater.dart';
 import 'package:boundary/logic/drills/drill.dart';
 import 'package:boundary/logic/models.dart';
 import 'package:boundary/state/app_state.dart';
@@ -175,7 +176,11 @@ void main() {
         size(tester, 360, 740);
         final s = await makeState(tester);
         if (!empty) addHistory(s);
-        if (!empty) s.offerUpdate('0.1.12');
+        if (!empty) {
+          s.updater = AppUpdater()
+            ..version = '0.1.12'
+            ..phase = UpdatePhase.ready;
+        }
         for (final theme in ['light', 'dark']) {
           s.updateSettings(
             s.settings.copyWith(theme: theme, examDate: '2027-02-01'),

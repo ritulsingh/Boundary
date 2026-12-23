@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../data/app_updater.dart';
 import '../data/progress.dart';
 import '../data/progress_store.dart';
 import '../logic/analytics.dart';
@@ -54,13 +55,8 @@ class AppState extends ChangeNotifier {
   /// Set when an exam ran out of time while the app was closed.
   String? justTimedOut;
 
-  /// A later version of the app that can be downloaded.
-  String? update;
-
-  void offerUpdate(String version) {
-    update = version;
-    notifyListeners();
-  }
+  /// Brings new versions of the app. Null where a store does that.
+  AppUpdater? updater;
 
   DateTime get now => _clock();
   Settings get settings => _data.settings;

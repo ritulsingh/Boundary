@@ -63,7 +63,7 @@ The app is built for iOS and Android first. It also builds for the web. So far i
 
 Open [this link](https://github.com/ritulsingh/Boundary/releases/latest/download/Boundary.apk) on your phone and open the downloaded file. Android asks once if your browser may install apps.
 
-When there is a newer version, the app shows it on the Home screen. Tap "Update", then open the downloaded file. Your progress stays.
+After that the app updates itself. On Wi-Fi it downloads a new version in the background, on mobile data it asks first. Tap "Install" on the Home screen. The first time, Android asks if Boundary may install apps. Your progress stays.
 
 ## Releases
 

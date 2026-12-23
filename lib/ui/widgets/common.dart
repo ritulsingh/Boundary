@@ -596,6 +596,11 @@ class Notice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = this.color ?? context.c.primary;
+    final button = action == null
+        ? null
+        : TextButton(onPressed: onAction, child: Text(action!));
+    // Large text needs the full width.
+    final below = MediaQuery.textScalerOf(context).scale(10) > 14;
     return Semantics(
       liveRegion: true,
       container: true,
@@ -608,18 +613,23 @@ class Notice extends StatelessWidget {
           border: Border.all(color: color.withValues(alpha: .5)),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Icon(icon, color: color, size: 20),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(text, style: context.text.labelMedium),
-              ),
+            Row(
+              children: [
+                Icon(icon, color: color, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(text, style: context.text.labelMedium),
+                  ),
+                ),
+                if (!below) ?button,
+              ],
             ),
-            if (action != null)
-              TextButton(onPressed: onAction, child: Text(action!)),
+            if (below) ?button,
           ],
         ),
       ),
