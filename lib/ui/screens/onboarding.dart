@@ -5,12 +5,10 @@ import '../../logic/models.dart';
 import '../app_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'about.dart';
 
-const disclaimer =
-    'Boundary is an independent study aid. It is not affiliated with or endorsed by ISTQB®. '
-    'ISTQB® is a registered trademark of the International Software Testing Qualifications Board.';
-
-/// First launch: how the app works, then three settings that can be skipped.
+/// First launch: why the app exists, how it works, then three settings that can
+/// be skipped.
 class Onboarding extends StatefulWidget {
   const Onboarding({super.key});
 
@@ -19,7 +17,7 @@ class Onboarding extends StatefulWidget {
 }
 
 class _OnboardingState extends State<Onboarding> {
-  static const last = 3;
+  static const last = 4;
   int step = 0;
 
   void next() {
@@ -42,16 +40,21 @@ class _OnboardingState extends State<Onboarding> {
     final config = state.config;
     final (title, text, body) = switch (step) {
       0 => (
+        'Why I made this app',
+        'Welcome! Here is the short story before you start.',
+        const WhyIMadeThis(),
+      ),
+      1 => (
         'How Boundary works',
         'Study for the CTFL v4.0 exam in four steps.',
         const _HowItWorks(),
       ),
-      1 => (
+      2 => (
         'When is your exam?',
         'Your daily plan then fits all the lessons in on time. You can add the date later.',
         ExamDatePicker(settings: settings, onChanged: state.updateSettings),
       ),
-      2 => (
+      3 => (
         'How many questions a day?',
         '20 questions take about 20 minutes.',
         ChoiceList<int>(
@@ -115,7 +118,7 @@ class _OnboardingState extends State<Onboarding> {
             const SizedBox(height: 28),
             if (step == 0)
               Text(
-                disclaimer,
+                'The lessons and questions were written with the help of AI and have not been checked by a certified tester yet. Use the official syllabus too.\n\n$disclaimer',
                 style: context.text.bodySmall!.copyWith(fontSize: 13),
               ),
           ],
@@ -150,7 +153,7 @@ class _HowItWorks extends StatelessWidget {
       (
         Icons.menu_book_outlined,
         'Learn',
-        'Read ${state.lessons.all.length} short lessons with examples and exam traps.',
+        'Read ${state.lessons.all.length} short lessons with pictures, examples and exam traps.',
       ),
       (
         Icons.quiz_outlined,

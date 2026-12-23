@@ -114,6 +114,8 @@ class HomeScreen extends StatelessWidget {
     final a = state.analytics;
     final plan = state.plan;
     final next = plan.where((t) => !t.isDone).firstOrNull;
+    final view = next == null ? null : _TaskView.of(context, next);
+    final done = plan.where((t) => t.isDone).length;
     final weak = a.weakestChapter;
     final last = a.scoredMocks.lastOrNull;
     final fresh = !state.hasActivity && state.openMock == null;
@@ -127,23 +129,34 @@ class HomeScreen extends StatelessWidget {
           const _StatusLine(),
           const SizedBox(height: 12),
         ],
-        _Hero(
+        HeroCard(
           key: heroKey,
-          next == null ? null : _TaskView.of(context, next),
-          fresh: fresh,
+          label: next == null
+              ? 'All done'
+              : fresh
+              ? 'Start here'
+              : 'Next',
+          title: view?.title ?? 'You finished today’s plan',
+          detail: view?.detail ?? 'Rest, or go on with some questions.',
+          action: view?.action ?? 'Keep practising',
+          onAction: view?.open ?? () => Shell.goTo(context, Shell.practiceTab),
         ),
-        const SectionTitle('Today’s plan'),
+        SectionTitle('Today’s plan', trailing: '$done of ${plan.length} done'),
         Panel(
           key: planKey,
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Column(children: [for (final t in plan) _PlanRow(t)]),
         ),
+        const _Week(),
         const SectionTitle('Your way to the exam'),
         const _Path(),
-        const _Countdown(),
+        if (state.settings.examDate == null ||
+            daysUntil(state.now, state.settings.examDate!) < 0)
+          const _Countdown(),
         if (weak != null)
           LinkPanel(
             icon: Icons.trending_up,
+            color: context.c.chapter(weak),
             title: 'Weakest chapter',
             subtitle:
                 '${a.bank.chapter(weak).title}, ${percent(a.chapter(weak).accuracy)} correct',
@@ -163,6 +176,7 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+/// Exam countdown and streak.
 class _StatusLine extends StatelessWidget {
   const _StatusLine();
 
@@ -172,64 +186,98 @@ class _StatusLine extends StatelessWidget {
     final streak = state.streak.current;
     final date = state.settings.examDate;
     final days = date == null ? null : daysUntil(state.now, date);
-    return Text(
-      [
-        if (days != null && days > 0) '${plural(days, 'day')} to your exam',
-        if (days == 0) 'Exam day. Good luck!',
-        streak > 0 ? '${plural(streak, 'day')} in a row' : 'Ready for today?',
-      ].join('  ·  '),
-      style: context.text.titleSmall!.copyWith(color: context.c.inkMuted),
+    Widget chip(IconData icon, Color color, String text) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: context.c.surface,
+        border: Border.all(color: context.c.line),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: 6),
+          Flexible(child: Text(text, style: context.text.labelMedium)),
+        ],
+      ),
+    );
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        if (days != null && days >= 0)
+          chip(
+            Icons.event_outlined,
+            context.c.primary,
+            days == 0
+                ? 'Exam day. Good luck!'
+                : '${plural(days, 'day')} to your exam',
+          ),
+        chip(
+          Icons.local_fire_department,
+          streak > 0 ? context.c.flag : context.c.inkMuted,
+          streak > 0 ? '${plural(streak, 'day')} in a row' : 'Ready for today?',
+        ),
+      ],
     );
   }
 }
 
-/// The one thing to do now.
-class _Hero extends StatelessWidget {
-  const _Hero(this.task, {super.key, required this.fresh});
-  final _TaskView? task;
-  final bool fresh;
+/// The last seven days, filled where the user studied.
+class _Week extends StatelessWidget {
+  const _Week();
 
   @override
   Widget build(BuildContext context) {
+    final state = AppScope.of(context);
     final c = context.c;
-    final t = task;
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: c.hero,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            t == null
-                ? 'All done'
-                : fresh
-                ? 'Start here'
-                : 'Next',
-            style: context.text.labelMedium!.copyWith(color: c.onHeroMuted),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            t?.title ?? 'You finished today’s plan',
-            style: context.text.headlineSmall!.copyWith(color: c.onHero),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            t?.detail ?? 'Rest, or go on with a lesson or some questions.',
-            style: context.text.bodyMedium!.copyWith(color: c.onHeroMuted),
-          ),
-          const SizedBox(height: 18),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: c.onHero,
-              foregroundColor: c.hero,
-            ),
-            onPressed: t?.open ?? () => Shell.goTo(context, Shell.practiceTab),
-            child: Text(t?.action ?? 'Keep practising'),
-          ),
-        ],
+    final active = state.activeDays;
+    final names = MaterialLocalizations.of(context).narrowWeekdays;
+    final days = [for (var i = -6; i <= 0; i++) startOfDay(state.now, i)];
+    final count = days.where((d) => active.contains(dayKey(d))).length;
+    return Semantics(
+      label: 'Studied on $count of the last 7 days',
+      excludeSemantics: true,
+      child: Panel(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        child: Row(
+          children: [
+            for (final d in days)
+              Expanded(
+                child: Column(
+                  children: [
+                    Text(
+                      names[d.weekday % 7],
+                      style: context.text.labelSmall!.copyWith(
+                        color: d == days.last ? c.ink : c.inkMuted,
+                        fontWeight: d == days.last ? FontWeight.w700 : null,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: active.contains(dayKey(d)) ? c.accent : c.bg,
+                        border: Border.all(
+                          color: active.contains(dayKey(d))
+                              ? c.accent
+                              : d == days.last
+                              ? c.inkMuted
+                              : c.line,
+                        ),
+                      ),
+                      child: active.contains(dayKey(d))
+                          ? Icon(Icons.check, size: 18, color: c.onAccent)
+                          : null,
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -333,31 +381,49 @@ class _Path extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Row(
+            children: [
+              ProgressRing(
+                value: a.readiness / 100,
+                size: 72,
+                child: Text(
+                  '${a.readiness}',
+                  style: context.text.titleLarge!.copyWith(
+                    fontFeatures: tabular,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Readiness: ${a.verdict.label.toLowerCase()}',
+                      style: context.text.titleSmall!.copyWith(
+                        fontSize: 16,
+                        color: a.verdict == Verdict.ready
+                            ? context.c.correct
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Out of 100, from your recent results. A guide, not a prediction.',
+                      style: context.text.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
           stage('Learn', '$read of $lessons lessons', read / lessons),
           stage('Practise', '$seen of $all questions seen', seen / all),
           stage(
             'Mock exams',
             '$good of 3 with ${state.config.readyScore}+ points',
             good / 3,
-          ),
-          const Divider(height: 20),
-          Row(
-            children: [
-              Expanded(
-                child: Text('Readiness', style: context.text.titleSmall),
-              ),
-              Text(
-                '${a.readiness}/100',
-                style: context.text.titleLarge!.copyWith(fontFeatures: tabular),
-              ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            '${a.verdict.label}. Based on your recent results. A guide, not a prediction.',
-            style: context.text.bodySmall!.copyWith(
-              color: a.verdict == Verdict.ready ? context.c.correct : null,
-            ),
           ),
         ],
       ),
@@ -377,14 +443,11 @@ class _Countdown extends StatelessWidget {
       icon: Icons.event_outlined,
       title: switch (days) {
         null => 'Set your exam date',
-        < 0 => 'How did it go?',
-        0 => 'Your exam is today',
-        final d => 'Exam in ${plural(d, 'day')}',
+        _ => 'How did it go?',
       },
       subtitle: switch (days) {
         null => 'The daily plan then fits all the lessons in on time',
-        < 0 => 'Your exam date has passed. Edit the date',
-        _ => 'The plan spreads the lessons over the time left',
+        _ => 'Your exam date has passed. Edit the date',
       },
       onTap: () => push<void>(context, const SettingsScreen()),
     );

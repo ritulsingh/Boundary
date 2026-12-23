@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- To look for a new version of the app. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Boundary"
         android:name="${applicationName}"

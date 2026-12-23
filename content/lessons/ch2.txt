@@ -6,6 +6,8 @@ A software development lifecycle (SDLC) model describes the phases of developmen
 - **Iterative:** spiral, prototyping
 - **Incremental:** Unified Process
 
+Some methods and Agile practices describe the work in more detail. Know the names: Scrum, Kanban, Lean IT, extreme programming (XP), TDD, ATDD, BDD, domain-driven design (DDD) and feature-driven development (FDD).
+
 The chosen model affects the scope and timing of testing, how detailed the documents are, the techniques and approach, how much is automated, and the role of the tester.
 
 | | Sequential | Iterative and incremental | Agile |
@@ -31,7 +33,7 @@ In all three, tests are defined **before** the code. All three apply early testi
 | --- | --- | --- | --- |
 | Name | Test-driven | Acceptance test-driven | Behaviour-driven |
 | Tests come from | The code to be written | **Acceptance criteria** | The desired **behaviour** |
-| Typical sign | Write a test, write code, **refactor** | Part of system design | **Given / When / Then** in simple language |
+| Typical sign | Write a test, write code, **refactor**. Replaces a large design up front | Part of system design | **Given / When / Then** in simple language, then turned into automated tests |
 
 !tip TDD directs the **coding**. ATDD starts from **acceptance criteria**. BDD uses **natural language** that stakeholders understand.
 ## FL-2.1.4 K2 | DevOps and testing
@@ -81,6 +83,8 @@ The results are recorded, normally as part of the **test completion report**. Im
 ## FL-2.2.1 K2 | The five test levels
 A **test level** is a group of test activities managed together, for one stage of development.
 
+!flow Component: one piece on its own > Component integration: our pieces together > System: the whole system > System integration: our system with other systems > Acceptance: is it right for the users?
+
 | Level | Focus | Usually done by |
 | --- | --- | --- |
 | Component (unit) | One component **in isolation** | Developers |
@@ -92,9 +96,12 @@ A **test level** is a group of test activities managed together, for one stage o
 ### Notes on each level
 - **Component testing** often needs a test harness or a unit test framework.
 - **Component integration testing** depends on the integration strategy: bottom-up, top-down or big-bang.
-- **System testing** covers end-to-end functions and non-functional qualities. It is based on the system's specifications.
+- **System testing** covers end-to-end functions and non-functional qualities. It is based on the system's specifications. Simulations can stand in for parts of the system.
 - **System integration testing** needs an environment close to the real one.
 - **Acceptance testing** has several forms: user (UAT), **operational**, **contractual** and **regulatory** acceptance testing, and alpha and beta testing.
+
+### How the levels connect
+In sequential models, the **exit criteria** of one level are often part of the **entry criteria** of the next. In some iterative models this does not apply, and levels may **overlap** in time.
 
 ### Alpha and beta
 - **Alpha testing** takes place at the **developer's** site, by users or by people outside the development team.
@@ -114,6 +121,8 @@ A **test type** groups tests by the quality characteristic they check.
 ### The non-functional characteristics (ISO/IEC 25010)
 Performance efficiency, compatibility, usability, reliability, security, maintainability, portability, safety.
 
+Two have a second name: usability is also called **interaction capability**, and portability is also called **flexibility**.
+
 ### What the exam checks
 - **All four types can be used at every test level**, with a different focus.
 - Non-functional testing can start **early**. Finding such defects late is dangerous for the project.
@@ -123,6 +132,8 @@ Performance efficiency, compatibility, usability, reliability, security, maintai
 !trap Component testing is not the same as white-box testing. Levels and types are independent of each other.
 ## FL-2.2.3 K2 | Confirmation and regression testing
 Both follow a change.
+
+!flow Fix: a developer corrects the defect > Confirmation test: is this defect gone? > Regression test: did the change break something else?
 
 | | Confirmation testing | Regression testing |
 | --- | --- | --- |

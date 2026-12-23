@@ -54,6 +54,14 @@ class AppState extends ChangeNotifier {
   /// Set when an exam ran out of time while the app was closed.
   String? justTimedOut;
 
+  /// A later version of the app that can be downloaded.
+  String? update;
+
+  void offerUpdate(String version) {
+    update = version;
+    notifyListeners();
+  }
+
   DateTime get now => _clock();
   Settings get settings => _data.settings;
   Map<String, QuestionStat> get stats => _data.stats;
@@ -141,12 +149,15 @@ class AppState extends ChangeNotifier {
 
   DailyLog get today => _data.daily[dayKey(now)] ?? DailyLog(dayKey(now), 0, 0);
   int get totalStudyMs => _data.daily.values.fold(0, (s, d) => s + d.msStudied);
-  ({int current, int best}) get streak => streaks({
+  ({int current, int best}) get streak => streaks(activeDays, now);
+
+  /// Days with at least one answer or lesson.
+  Set<String> get activeDays => {
     for (final d in _data.daily.values)
       if (d.questionsAnswered > 0) d.date,
     for (final l in _data.lessons.values)
       dayKey(DateTime.fromMillisecondsSinceEpoch(l.readAt)),
-  }, now);
+  };
 
   String _newId() =>
       '${now.microsecondsSinceEpoch.toRadixString(36)}-${(_counter++).toRadixString(36)}-${_random.nextInt(1 << 32).toRadixString(36)}';

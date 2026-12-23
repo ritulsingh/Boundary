@@ -22,7 +22,7 @@
 Buying a tool does not guarantee success. Every tool needs effort for introduction, maintenance and training.
 
 ### Benefits
-- **Time saved** on repetitive manual work, such as regression tests, entering the same data or comparing results
+- **Time saved** on repetitive manual work, such as regression tests, entering the same data, comparing results or checking coding standards
 - **Fewer simple human errors**, through consistency and repeatability
 - **More objective assessment**, such as coverage, and measures too complicated for people
 - **Easier access to information** for management and reports: statistics, graphs, failure rates

@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../data/progress.dart';
@@ -10,6 +9,7 @@ import '../../logic/models.dart';
 import '../app_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'about.dart';
 import 'onboarding.dart';
 
 Future<void> exportProgress(BuildContext context) async {
@@ -164,9 +164,9 @@ class SettingsScreen extends StatelessWidget {
                 '${state.config.extendedDurationMinutes} min (non-native)',
           }, (v) => update(s.copyWith(timeMode: v))),
           choice('Theme', s.theme, const {
-            'system': 'System',
             'light': 'Light',
             'dark': 'Dark',
+            'auto': 'Same as phone',
           }, (v) => update(s.copyWith(theme: v))),
           choice('Show explanations', s.explanationsAlways, const {
             true: 'Always',
@@ -201,32 +201,12 @@ class SettingsScreen extends StatelessWidget {
             onPressed: () => _reset(context),
             child: const Text('Reset all progress'),
           ),
-          const SectionTitle('About'),
-          FutureBuilder(
-            future: PackageInfo.fromPlatform(),
-            builder: (_, info) => Text(
-              'App ${info.data?.version ?? '–'}\n'
-              'Questions ${state.bank.contentVersion}\n'
-              'Syllabus CTFL v${state.bank.syllabusVersion}',
-              style: context.text.bodySmall,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'No personal data leaves this device.',
-            style: context.text.bodySmall,
-          ),
-          const SizedBox(height: 10),
-          Text(disclaimer, style: context.text.bodySmall),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: () => showLicensePage(
-                context: context,
-                applicationName: 'Boundary',
-              ),
-              child: const Text('Open-source licences'),
-            ),
+          const SizedBox(height: 16),
+          LinkPanel(
+            icon: Icons.info_outline,
+            title: 'About this app',
+            subtitle: 'Why I made it, what is inside, version',
+            onTap: () => push<void>(context, const AboutScreen()),
           ),
         ],
       ),

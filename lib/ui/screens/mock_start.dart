@@ -10,6 +10,7 @@ import '../widgets/common.dart';
 import '../widgets/tour.dart';
 import 'lesson.dart';
 import 'mock_exam.dart';
+import 'about.dart';
 import 'onboarding.dart';
 
 class MockStartScreen extends StatefulWidget {

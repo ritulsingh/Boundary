@@ -145,3 +145,5 @@
 5 | test strategy | A general description of how testing is done in an organisation, across its projects. | test approach; test plan
 6 | driver | A temporary component that calls the component under test. | stub; test harness
 6 | stub | A simple replacement for a component that the test object calls. | driver; test harness
+4 | black-box test technique | A way to derive tests from the specified behaviour, such as equivalence partitioning. Also called specification-based. | white-box test technique
+4 | white-box test technique | A way to derive tests from the internal structure, such as branch testing. Also called structure-based. | black-box test technique

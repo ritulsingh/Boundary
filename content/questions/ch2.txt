@@ -301,3 +301,27 @@ A team holds a retrospective after every iteration and writes down good ideas. T
 - The test cases are not discussed one by one ~ Retrospectives look at the way of working, not at single test cases.
 - The defects are not assigned to a person ~ Assigning defects is part of defect management.
 > Retrospectives lead to continuous improvement only if the recommended improvements are followed up.
+
+# 2.1 c2-sdl-101 FL-2.1.1 K2 D2
+In an Agile project, requirements may change at any time. Which way of testing fits this best?
+= Light documentation and extensive automation of regression tests
+- Detailed test documents that are completed before coding starts ~ Detailed early documents are hard to keep up to date when much changes.
+- Dynamic testing that begins once all iterations are complete ~ Each iteration can deliver something that is tested at once.
+- Manual regression testing only, so that no scripts need changes ~ Frequent changes need frequent regression tests, which favours automation.
+> Agile development expects change. Light documents, automated regression tests and experience-based manual tests fit that well.
+
+# 2.2 c2-lvl-101 FL-2.2.1 K2 D2
+How are test levels often connected in a sequential development model?
+= The exit criteria of one level are part of the entry criteria of the next
+- The test cases of one level are reused without change in the next level ~ Each level has its own objectives and test basis, so its tests differ.
+- The team of one level has to approve every defect report of the next ~ No such approval links the levels.
+- The objectives of one level are the same as the objectives of the next ~ Different levels have different, specific objectives.
+> In sequential models a level usually starts when the level before it has met its exit criteria. In some iterative models this does not apply.
+
+# 2.2 c2-con-003 FL-2.2.3 K2 D2
+A fix changes a shared component. What helps the team to decide how much regression testing is needed?
+= An impact analysis of the change
+- A retrospective about the change ~ A retrospective looks at how the team worked.
+- A repeat of the test that failed ~ That is confirmation testing. It does not show what else is affected.
+- A beta test of the changed version ~ Beta testing is a form of acceptance testing at the users' locations.
+> Impact analysis shows which parts of the software a change could affect, and so how far regression testing should go.

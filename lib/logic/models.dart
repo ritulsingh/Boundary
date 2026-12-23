@@ -373,7 +373,7 @@ class Settings {
     this.examDate,
     this.dailyGoal = 20,
     this.timeMode = TimeMode.standard,
-    this.theme = 'system',
+    this.theme = 'light',
     this.explanationsAlways = true,
     this.soundAndHaptics = false,
     this.onboardingDone = false,
@@ -385,7 +385,13 @@ class Settings {
     examDate: j['examDate'] as String?,
     dailyGoal: j['dailyGoal'] as int? ?? 20,
     timeMode: _enum(TimeMode.values, j['timeMode'] ?? 'standard'),
-    theme: j['theme'] as String? ?? 'system',
+    // "system" was the old default, not a choice. Following the phone is now
+    // "auto".
+    theme: switch (j['theme']) {
+      'dark' => 'dark',
+      'auto' => 'auto',
+      _ => 'light',
+    },
     explanationsAlways: j['explanations'] != 'wrongOnly',
     soundAndHaptics: j['soundAndHaptics'] as bool? ?? false,
     onboardingDone: j['onboardingDone'] as bool? ?? false,
@@ -397,6 +403,8 @@ class Settings {
   final String? examDate;
   final int dailyGoal;
   final TimeMode timeMode;
+
+  /// "light", "dark" or "auto", which follows the phone.
   final String theme;
   final bool explanationsAlways;
   final bool soundAndHaptics;

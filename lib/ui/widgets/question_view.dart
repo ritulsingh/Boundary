@@ -50,7 +50,7 @@ class OptionTile extends StatelessWidget {
             child: Material(
               color: accent == null ? c.surface : c.tint(accent),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(16),
                 side: BorderSide(
                   color: accent ?? c.line,
                   width: accent == null ? 1 : 2,
@@ -61,19 +61,19 @@ class OptionTile extends StatelessWidget {
                 onTap: onTap,
                 focusColor: c.primary.withValues(alpha: .16),
                 child: Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(14),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
                         constraints: const BoxConstraints(
-                          minWidth: 28,
-                          minHeight: 28,
+                          minWidth: 30,
+                          minHeight: 30,
                         ),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: accent,
-                          borderRadius: BorderRadius.circular(7),
+                          borderRadius: BorderRadius.circular(15),
                           border: Border.all(color: accent ?? c.inkMuted),
                         ),
                         child: Text(
@@ -164,8 +164,8 @@ class QuestionView extends StatelessWidget {
       MdText(
         question.stem,
         style: context.text.bodyLarge!.copyWith(
-          fontSize: 18,
-          fontWeight: FontWeight.w500,
+          fontSize: 19,
+          fontWeight: FontWeight.w600,
         ),
       ),
       const SizedBox(height: 20),
@@ -216,64 +216,84 @@ class ExplanationPanel extends StatelessWidget {
       child: Semantics(
         container: true,
         child: Panel(
+          padding: EdgeInsets.zero,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Semantics(
-                liveRegion: true,
-                child: Row(
-                  children: [
-                    Icon(
-                      right ? Icons.check_circle : Icons.cancel,
-                      color: color,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        headline,
-                        style: context.text.titleSmall!.copyWith(color: color),
+              Container(
+                color: context.c.tint(color),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Row(
+                    children: [
+                      Icon(
+                        right ? Icons.check_circle : Icons.cancel,
+                        color: color,
+                        size: 20,
                       ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          headline,
+                          style: context.text.titleSmall!.copyWith(
+                            color: color,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    MdText(question.explanation),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Why the others are wrong',
+                      style: context.text.titleSmall,
+                    ),
+                    for (final (i, id) in order.indexed)
+                      if (id != question.correct)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                width: 24,
+                                child: Text(
+                                  'ABCD'[i],
+                                  style: context.text.titleSmall,
+                                ),
+                              ),
+                              Expanded(
+                                child: Text(
+                                  question.option(id).whyWrong ?? '',
+                                  style: context.text.bodyMedium!.copyWith(
+                                    fontSize: 15,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    const SizedBox(height: 14),
+                    Text(question.reference, style: context.text.bodySmall),
+                    const SizedBox(height: 4),
+                    TextButton.icon(
+                      onPressed: () => openLesson(context, question),
+                      icon: const Icon(Icons.menu_book_outlined, size: 18),
+                      label: const Text('Read this in the lesson'),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 10),
-              MdText(question.explanation),
-              const SizedBox(height: 16),
-              Text('Why the others are wrong', style: context.text.titleSmall),
-              for (final (i, id) in order.indexed)
-                if (id != question.correct)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          width: 24,
-                          child: Text(
-                            'ABCD'[i],
-                            style: context.text.titleSmall,
-                          ),
-                        ),
-                        Expanded(
-                          child: Text(
-                            question.option(id).whyWrong ?? '',
-                            style: context.text.bodyMedium!.copyWith(
-                              fontSize: 15,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              const SizedBox(height: 14),
-              Text(question.reference, style: context.text.bodySmall),
-              const SizedBox(height: 4),
-              TextButton.icon(
-                onPressed: () => openLesson(context, question),
-                icon: const Icon(Icons.menu_book_outlined, size: 18),
-                label: const Text('Read this in the lesson'),
               ),
             ],
           ),

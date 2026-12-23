@@ -6,6 +6,7 @@ import '../../logic/practice.dart';
 import '../app_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'bookmarks.dart';
 import 'drills.dart';
 import 'glossary.dart';
 import 'home.dart';
@@ -23,42 +24,133 @@ class PracticeScreen extends StatelessWidget {
       children: [
         Text('Practice', style: context.text.headlineSmall),
         const SizedBox(height: 12),
-        LinkPanel(
-          icon: Icons.replay,
-          title: due == 0
-              ? 'Nothing due for review'
-              : 'Review ${plural(due, 'question')}',
-          subtitle: due == 0
-              ? 'Questions you miss come back here.'
-              : 'Questions you missed, back at the right time.',
-          onTap: due == 0 ? null : () => startReview(context),
-        ),
-        LinkPanel(
-          icon: Icons.shuffle,
-          title: 'Mixed practice',
-          subtitle: 'Questions from every chapter',
-          onTap: () => showSetup(context),
-        ),
-        LinkPanel(
-          icon: Icons.calculate_outlined,
-          title: 'Calculation drills',
-          subtitle: 'Fresh problems with worked solutions',
-          onTap: () => push<void>(context, const DrillsScreen()),
-        ),
-        LinkPanel(
-          icon: Icons.style_outlined,
-          title: 'Terms and flashcards',
-          subtitle: '${state.glossary.length} terms from the syllabus',
-          onTap: () => push<void>(context, const GlossaryScreen()),
-        ),
+        if (due > 0) ...[
+          HeroCard(
+            label: 'Due now',
+            title: 'Review ${plural(due, 'question')}',
+            detail: 'You missed these before. Now is the best time to see them again.',
+            action: 'Start review',
+            onAction: () => startReview(context),
+          ),
+          const SizedBox(height: 12),
+        ],
+        _Tools([
+          _Tool(
+            Icons.shuffle,
+            'Mixed practice',
+            'Questions from every chapter',
+            () => showSetup(context),
+          ),
+          _Tool(
+            Icons.calculate_outlined,
+            'Calculation drills',
+            'With worked solutions',
+            () => push<void>(context, const DrillsScreen()),
+          ),
+          _Tool(
+            Icons.style_outlined,
+            'Flashcards',
+            '${state.glossary.length} terms to know',
+            () => push<void>(context, const GlossaryScreen()),
+          ),
+          _Tool(
+            Icons.bookmark_border,
+            'Bookmarks',
+            'Questions you saved',
+            () => push<void>(context, const BookmarksScreen()),
+          ),
+        ]),
+        if (due == 0)
+          Text(
+            'Nothing is due for review. Questions you miss come back here.',
+            style: context.text.bodySmall,
+          ),
         const SectionTitle('By chapter'),
         for (final c in state.bank.chapters)
           Panel(
+            padding: const EdgeInsets.all(14),
             onTap: () => push<void>(context, ChapterScreen(chapter: c)),
-            child: _Stats(
-              title: '${c.id}. ${c.title}',
-              questions: state.bank.inChapter(c.id),
-              mastery: a.chapter(c.id),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ChapterBadge(c.id),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _Stats(
+                    title: c.title,
+                    spoken: 'Chapter ${c.id}, ${c.title}',
+                    color: context.c.chapter(c.id),
+                    questions: state.bank.inChapter(c.id),
+                    mastery: a.chapter(c.id),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _Tool {
+  const _Tool(this.icon, this.title, this.subtitle, this.onTap);
+  final IconData icon;
+  final String title, subtitle;
+  final VoidCallback onTap;
+}
+
+/// Two tools in a row, or a list where the text would not fit.
+class _Tools extends StatelessWidget {
+  const _Tools(this.tools);
+  final List<_Tool> tools;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.textScalerOf(context).scale(16) > 20) {
+      return Column(
+        children: [
+          for (final t in tools)
+            LinkPanel(
+              icon: t.icon,
+              title: t.title,
+              subtitle: t.subtitle,
+              onTap: t.onTap,
+            ),
+        ],
+      );
+    }
+    return Column(
+      children: [
+        for (var i = 0; i < tools.length; i += 2)
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (j, t) in tools.sublist(i, i + 2).indexed) ...[
+                  if (j > 0) const SizedBox(width: 12),
+                  Expanded(
+                    child: Panel(
+                      onTap: t.onTap,
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          IconBadge(t.icon),
+                          const SizedBox(height: 12),
+                          Text(
+                            t.title,
+                            style: context.text.titleSmall!.copyWith(
+                              fontSize: 16,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(t.subtitle, style: context.text.bodySmall),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
       ],
@@ -71,8 +163,14 @@ class _Stats extends StatelessWidget {
     required this.title,
     required this.questions,
     required this.mastery,
+    required this.color,
+    this.spoken,
   });
   final String title;
+
+  /// Read out instead of [title].
+  final String? spoken;
+  final Color color;
   final List<Question> questions;
   final Mastery mastery;
 
@@ -83,8 +181,12 @@ class _Stats extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: context.text.titleSmall!.copyWith(fontSize: 16)),
-        const SizedBox(height: 4),
+        Text(
+          title,
+          semanticsLabel: spoken,
+          style: context.text.titleSmall!.copyWith(fontSize: 16),
+        ),
+        const SizedBox(height: 2),
         Text(
           '$seen of ${questions.length} answered'
           '${mastery.answers > 0 ? ', ${percent(mastery.accuracy)} correct' : ''}',
@@ -95,12 +197,13 @@ class _Stats extends StatelessWidget {
           value: mastery.enoughData ? mastery.value : 0,
           mark: state.config.passRatio,
           label: 'Mastery',
+          color: color,
         ),
         const SizedBox(height: 4),
         Text(
           mastery.enoughData
               ? 'Mastery ${mastery.percent}%'
-              : 'Mastery: not enough data',
+              : 'Mastery shows after $minAnswersForMastery answers',
           style: context.text.bodySmall,
         ),
       ],
@@ -126,6 +229,7 @@ class ChapterScreen extends StatelessWidget {
               onTap: () => showSetup(context, chapter: chapter.id, topic: t.id),
               child: _Stats(
                 title: '${t.id} ${t.title}',
+                color: context.c.chapter(chapter.id),
                 questions: state.bank.questions
                     .where((q) => q.topic == t.id)
                     .toList(),

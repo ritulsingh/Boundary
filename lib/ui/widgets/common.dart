@@ -81,7 +81,7 @@ class Panel extends StatelessWidget {
     child: Material(
       color: context.c.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         side: BorderSide(color: context.c.line),
       ),
       clipBehavior: Clip.antiAlias,
@@ -168,15 +168,31 @@ class LinkPanel extends StatelessWidget {
 }
 
 class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.text, {super.key});
+  const SectionTitle(this.text, {super.key, this.trailing});
   final String text;
+
+  /// Short status at the end of the line.
+  final String? trailing;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 16, bottom: 10),
-    child: Semantics(
-      header: true,
-      child: Text(text, style: context.text.titleMedium),
+    padding: const EdgeInsets.only(top: 20, bottom: 10),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(text, style: context.text.titleMedium),
+          ),
+        ),
+        if (trailing != null)
+          Text(
+            trailing!,
+            style: context.text.bodySmall!.copyWith(fontFeatures: tabular),
+          ),
+      ],
     ),
   );
 }
@@ -198,7 +214,10 @@ class Logo extends StatelessWidget {
           Container(
             width: size * .14,
             height: size * 1.15,
-            color: context.c.primary,
+            decoration: BoxDecoration(
+              color: context.c.accent,
+              borderRadius: BorderRadius.circular(size * .07),
+            ),
           ),
           SizedBox(width: size * .22),
           Text(
@@ -304,10 +323,15 @@ class ProgressRing extends StatelessWidget {
     required this.value,
     required this.child,
     this.size = 88,
+    this.color,
+    this.track,
   });
   final double value;
+
+  /// Shrinks to fit inside the ring.
   final Widget child;
   final double size;
+  final Color? color, track;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
@@ -318,16 +342,156 @@ class ProgressRing extends StatelessWidget {
         ExcludeSemantics(
           child: CircularProgressIndicator(
             value: value.clamp(0, 1),
-            strokeWidth: 7,
+            strokeWidth: size * .09,
             strokeCap: StrokeCap.round,
-            color: context.c.primary,
-            backgroundColor: context.c.line,
+            color: color ?? context.c.primary,
+            backgroundColor: track ?? context.c.line,
           ),
         ),
-        Center(child: child),
+        Padding(
+          padding: EdgeInsets.all(size * .19),
+          child: FittedBox(fit: BoxFit.scaleDown, child: child),
+        ),
       ],
     ),
   );
+}
+
+/// The pale blue card. One per screen at most: it holds what matters most there.
+class HeroCard extends StatelessWidget {
+  const HeroCard({
+    super.key,
+    this.label,
+    required this.title,
+    required this.detail,
+    this.action,
+    this.onAction,
+    this.ring,
+    this.ringText,
+  });
+  final String? label;
+  final String title;
+  final String detail;
+  final String? action;
+  final VoidCallback? onAction;
+  final double? ring;
+  final String? ringText;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: c.hero,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (label != null) ...[
+                      Row(
+                        children: [
+                          Container(
+                            width: 4,
+                            height: 16,
+                            decoration: BoxDecoration(
+                              color: c.accent,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              label!,
+                              style: context.text.labelMedium!.copyWith(
+                                color: c.onHeroMuted,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    Text(
+                      title,
+                      style: context.text.headlineSmall!.copyWith(
+                        color: c.onHero,
+                        fontSize: 24,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      detail,
+                      style: context.text.bodyMedium!.copyWith(
+                        color: c.onHeroMuted,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (ring != null) ...[
+                const SizedBox(width: 16),
+                ProgressRing(
+                  value: ring!,
+                  size: 84,
+                  track: c.onHero.withValues(alpha: .14),
+                  child: Text(
+                    ringText ?? '',
+                    style: context.text.titleLarge!.copyWith(
+                      color: c.onHero,
+                      fontFeatures: tabular,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          if (action != null) ...[
+            const SizedBox(height: 18),
+            FilledButton(onPressed: onAction, child: Text(action!)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A chapter's number in its colour.
+class ChapterBadge extends StatelessWidget {
+  const ChapterBadge(this.chapter, {super.key});
+  final int chapter;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.c.chapter(chapter);
+    return ExcludeSemantics(
+      child: Container(
+        width: 42,
+        height: 42,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: context.c.tint(color),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: FittedBox(
+          child: Text(
+            '$chapter',
+            style: context.text.titleLarge!.copyWith(color: color),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class Tag extends StatelessWidget {
@@ -343,7 +507,8 @@ class Tag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         border: Border.all(color: color.withValues(alpha: .5)),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(8),
+        color: context.c.surface,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

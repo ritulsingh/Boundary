@@ -189,3 +189,19 @@ Which should NEVER be an objective of a review?
 - Gaining consensus among the reviewers ~ This is an objective of walkthroughs and technical reviews.
 - Building confidence in the work product ~ This is a common objective of reviews.
 > Clear objectives help reviews to succeed, but evaluating the participants should never be one of them.
+
+# 3.1 c3-sta-101 FL-3.1.2 K2 D2
+A team adds static analysis to its CI pipeline. Which advantage can it expect?
+= Some code defects are found with less effort, as no test cases are needed
+- Failures under heavy load are found, although the code is never executed ~ Behaviour under load can only be seen when the software runs.
+- Dynamic testing becomes unnecessary, as all types of defects are found ~ Some types of defects can only be found by dynamic testing.
+- User needs are validated by the tool, so that reviews can be cancelled ~ A tool checks structure. It does not know what users need.
+> Static analysis needs no test cases, runs before dynamic testing and finds certain code defects efficiently. It complements dynamic testing.
+
+# 3.2 c3-typ-101 FL-3.2.4 K2 D2
+Which situation is the strongest reason for choosing a more FORMAL type of review?
+= A regulator asks for an audit trail for a safety-critical specification
+- A developer wants a quick opinion on a small change from a colleague ~ An informal review is enough for a quick opinion.
+- An author wants to teach new team members how a component works ~ A walkthrough serves this aim. High formality is not required.
+- A team wants to collect ideas for a prototype that it will throw away ~ Low criticality calls for little formality.
+> Formality depends on the lifecycle, process maturity, criticality and complexity, legal or regulatory requirements, and the need for an audit trail.

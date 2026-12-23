@@ -414,3 +414,19 @@ A company moves all its testing to a separate department in another city. After 
 - Testers may be blamed for delays in the release ~ This is a drawback, but the text does not mention delays or blame.
 - Testers may disprove assumptions of stakeholders ~ This is a benefit of independence, not a drawback.
 > When others are in charge of testing, developers may feel less responsible for the quality of their work.
+
+# 1.1 c1-dbg-003 FL-1.1.2 K2 D2
+A dynamic test has caused a failure. In which order does the work usually continue?
+= Reproduce the failure, diagnose the cause, fix it, then test again
+- Fix the cause, reproduce the failure, diagnose it, then test again ~ The cause has to be found before it can be fixed.
+- Diagnose the cause, test again, reproduce the failure, then fix it ~ Testing again only makes sense after the fix.
+- Test again, fix the cause, diagnose the failure, then reproduce it ~ This runs almost backwards: reproducing the failure comes first.
+> Debugging reproduces the failure, finds the defect and fixes it. Confirmation testing then checks the fix, and regression testing checks for side effects.
+
+# 1.2 c1-rca-001 FL-1.2.3 K2 D2
+Three defects in one month came from misread interface documents. The team finds that nobody was shown how to read them, and starts a short training. What is the main benefit of this step?
+= Similar defects should become less frequent in the future
+- The three known defects are repaired without a code change ~ Training people does not repair defects that already exist.
+- Failures in operation can no longer be caused by defects ~ No single measure rules out all failures.
+- Confirmation testing of the three defects can be left out ~ The fixes still have to be checked.
+> The missing training is the root cause. Removing a root cause prevents similar defects or makes them rarer.

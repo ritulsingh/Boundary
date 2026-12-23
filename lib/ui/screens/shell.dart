@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../data/update_check.dart';
 import '../app_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/tour.dart';
+import 'about.dart';
 import 'bookmarks.dart';
 import 'glossary.dart';
 import 'home.dart';
@@ -83,7 +86,7 @@ class _ShellState extends State<Shell> {
       TourStep(
         () => _tabRect(Shell.learnTab),
         'First, learn',
-        '${state.lessons.all.length} short lessons cover the whole syllabus. Read one, then tap “Test yourself”.',
+        '${state.lessons.all.length} short lessons cover the whole syllabus. Each one comes in small parts, with a short test at the end.',
         tab: Shell.learnTab,
       ),
       TourStep(
@@ -193,6 +196,18 @@ class _ShellState extends State<Shell> {
               onAction: () => exportProgress(context),
             ),
           ),
+        // Not during the tour: it would push the parts it points at away.
+        if (state.update case final version? when tab == 0 && tourStep == null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(gutter, 8, gutter, 0),
+            child: Notice(
+              'Version $version is ready. Your progress stays.',
+              icon: Icons.system_update_outlined,
+              action: 'Update',
+              onAction: () =>
+                  launchUrl(apkUrl, mode: LaunchMode.externalApplication),
+            ),
+          ),
         Expanded(child: page),
       ],
     );
@@ -218,6 +233,10 @@ class _ShellState extends State<Shell> {
               PopupMenuItem(
                 value: () => _showStep(0),
                 child: const Text('How to use the app'),
+              ),
+              PopupMenuItem(
+                value: () => push<void>(context, const AboutScreen()),
+                child: const Text('About this app'),
               ),
             ],
           ),

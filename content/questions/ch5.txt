@@ -520,3 +520,59 @@ What does configuration management record for a complex item such as a test envi
 - The risks that it causes, with their likelihood and impact ~ This is recorded in the risk register.
 - The effort that was needed to build it and the planned budget ~ This belongs to project management.
 > For complex configuration items, configuration management records the parts, how they relate to each other, and their versions.
+
+# 5.1 c5-itr-003 FL-5.1.2 K1 D2
+Which contribution does a tester make during RELEASE planning?
+= Helping to write testable user stories and acceptance criteria
+- Splitting the stories of the next iteration into testing tasks ~ This belongs to iteration planning.
+- Working out the detailed effort for each single testing task ~ This belongs to iteration planning.
+- Refining the functional details of the current test object ~ This belongs to iteration planning.
+> Release planning looks ahead to the whole release. Testers help with testable stories, risk analysis, effort for stories and the test approach.
+
+# 5.1 c5-pyr-003 FL-5.1.6 K1 D2
+What changes as you move UP the layers of the test pyramid?
+= Tests take longer to run and are less isolated
+- Tests run faster and are more isolated ~ This describes moving down the pyramid.
+- Tests get smaller and more of them are needed ~ Small tests in large numbers are at the bottom.
+- Tests become easier to automate and more detailed ~ Tests at the top cover large pieces of functionality and are often harder to automate.
+> Higher layers have lower granularity, lower isolation and longer execution times, so usually only a few such tests are used.
+
+# 5.2 c5-rsk-003 FL-5.2.1 K1 D2
+Which of these describes a RISK?
+= The payment service might be unavailable on the first day of sales
+- The payment service was unavailable for two hours yesterday evening ~ This has already happened, so it is an issue.
+- The payment service has a defect that a tester reported this morning ~ This is a known defect, not a possible event.
+- The payment service is tested by an independent team every single week ~ This describes how testing is organised.
+> A risk is a possible event with a bad effect. Its likelihood is above zero and below one.
+
+# 5.2 c5-prr-003 FL-5.2.2 K2 D2
+Which pair names a project risk first and a product risk second?
+= Scope creep; slow response times
+- Security holes; staff shortage ~ This is the wrong way round.
+- Wrong calculations; poor usability ~ Both concern the quality of the product.
+- Late deliveries; inaccurate estimates ~ Both concern the management of the project.
+> Project risks threaten the schedule, budget or scope. Product risks concern the quality of the product.
+
+# 5.2 c5-ana-003 FL-5.2.3 K2 D2
+A team rates each risk as low, medium or high for likelihood and for impact, and reads the risk level from a grid. What is this?
+= Qualitative risk assessment with a risk matrix
+- Quantitative risk assessment with a multiplication ~ The quantitative approach multiplies numbers for likelihood and impact.
+- Risk monitoring with a control directive ~ Monitoring checks whether actions work. It does not set the first risk level.
+- Risk identification with a cause-effect diagram ~ Identification finds the risks. Here they are already being rated.
+> Risk assessment can be quantitative, qualitative or a mix. The qualitative approach uses levels in words and a risk matrix.
+
+# 5.2 c5-ctl-003 FL-5.2.4 K2 D2
+What is the purpose of risk MONITORING?
+= To check that the mitigation actions work and to notice new risks
+- To carry out the actions that lower the level of the known risks ~ This is risk mitigation.
+- To create the first list of everything that might go wrong at all ~ This is risk identification.
+- To give each risk a likelihood, an impact and a place in the order ~ This is risk assessment.
+> Risk control consists of mitigation and monitoring. Monitoring checks the effect of the actions, improves the assessment and finds emerging risks.
+
+# 5.3 c5-met-003 FL-5.3.1 K1 D2
+Which of these is an example of test CONTROL?
+= Changing the test schedule because the environment arrives late
+- Counting how many of the planned test cases have been executed ~ Collecting this information is test monitoring.
+- Comparing the coverage reached so far with the planned coverage ~ Comparing progress with the plan is test monitoring.
+- Archiving the testware after the last test level has been finished ~ This is part of test completion.
+> Monitoring gathers information. Control uses it to give direction and take corrective action.

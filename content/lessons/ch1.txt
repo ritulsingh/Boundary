@@ -35,6 +35,8 @@ Testing and debugging are separate activities, often done by different people.
 - **Testing** triggers failures (dynamic) or finds defects directly (static).
 - **Debugging** finds the cause of a failure, analyses it and removes it.
 
+!flow A test fails: testing finds the failure > Reproduce, diagnose, fix: debugging removes the cause > Confirmation test: is it really fixed? > Regression test: is everything else still fine?
+
 After a failure in dynamic testing, debugging has three steps:
 
 1. **Reproduce** the failure
@@ -81,11 +83,13 @@ QA assumes that a good process, followed correctly, gives a good product. It cov
 ## FL-1.2.3 K2 | Error, defect, failure, root cause
 These four words form a chain:
 
+!flow Root cause: why it happened, such as no training > Error: a person makes a mistake > Defect: something is wrong in the code or document > Failure: the running system may then behave wrongly
+
 1. A person makes an **error** (a mistake), for example because of time pressure, complexity, tiredness or missing training.
 2. The error puts a **defect** (a bug, a fault) into a work product: code, a requirement, a test script or a build file.
 3. When the defect is executed, it **may** cause a **failure**: the system does something wrong, or does not do what it should.
 
-The **root cause** is the basic reason why the problem happened, for example no training on a new tool. Removing the root cause prevents **similar** defects in the future, or makes them rarer.
+The **root cause** is the basic reason why the problem happened, for example no training on a new tool. **Root cause analysis** looks for it, usually after a failure or a defect was found. Removing the root cause prevents **similar** defects in the future, or makes them rarer.
 
 !example A developer who never learned the tax rules (**root cause**) misunderstands one (**error**) and codes 9% instead of 19% (**defect**). A customer gets a wrong invoice (**failure**).
 
@@ -148,7 +152,11 @@ Verifying every requirement and fixing every defect does not guarantee success. 
 
 # 1.4 | The activities of a test process, what each one produces, and who does it. Worth three exam questions.
 ## FL-1.4.1 K2 | The test activities
-A test process is made of groups of activities. They look like a sequence, but they often overlap or repeat.
+A test process is made of groups of activities. They look like a sequence, but they often overlap or repeat. Every project **tailors** the process to its own situation.
+
+!flow Planning: what do we want to reach? > Analysis: what to test? > Design: how to test it? > Implementation: is everything ready to run? > Execution: run and compare > Completion: close and learn
+
+**Monitoring and control** runs alongside all of them.
 
 | Activity | What happens |
 | --- | --- |
@@ -161,10 +169,10 @@ A test process is made of groups of activities. They look like a sequence, but t
 | Completion | Close, archive, learn, report |
 
 ### Details worth knowing
-- **Analysis** identifies testable features, defines and prioritises **test conditions**, and looks for defects in the test basis. It also checks whether things are testable.
-- **Design** makes **test cases** and test charters, identifies coverage items, defines the **requirements** for test data, and **designs** the test environment.
+- **Analysis** identifies testable features, defines **test conditions** and prioritises them by **risk**, and looks for defects in the test basis. It also checks whether things are testable.
+- **Design** makes **test cases** and test charters, identifies coverage items, defines the **requirements** for test data, and **designs** the test environment, with the infrastructure and tools it needs.
 - **Implementation** creates the test data, writes **test procedures** and scripts, groups them into test suites, makes the execution schedule, and **builds** the environment and checks it.
-- **Execution** runs the tests by hand or by tool, compares actual with expected results, logs the results, analyses anomalies and reports them.
+- **Execution** runs the tests by hand or by tool, sometimes in pairs or continuously, compares actual with expected results, logs the results, analyses anomalies and reports them.
 - **Completion** happens at milestones. It raises change requests or backlog items for unresolved defects, archives useful testware, shuts down the environment, collects lessons learned and writes the test completion report.
 
 !trap The environment is **designed** in test design, but **built and verified** in test implementation. Test data is **specified** in design and **created** in implementation.
@@ -188,10 +196,10 @@ These factors influence the test strategy, the techniques, how much is automated
 | Activity | Typical testware |
 | --- | --- |
 | Planning | Test plan, schedule, **risk register**, entry and exit criteria |
-| Monitoring and control | Test **progress** reports, control directives |
+| Monitoring and control | Test **progress** reports, control directives, information about risks |
 | Analysis | **Test conditions**, defect reports about the test basis |
 | Design | **Test cases**, test charters, coverage items, data and environment **requirements** |
-| Implementation | Test **procedures**, scripts, suites, **test data**, execution schedule, stubs, drivers, simulators |
+| Implementation | Test **procedures**, scripts, suites, **test data**, execution schedule, stubs, drivers, simulators, service virtualisation |
 | Execution | Test **logs**, defect reports |
 | Completion | Test **completion** report, lessons learned, change requests |
 
@@ -201,7 +209,7 @@ A **risk register** is a list of risks with their likelihood, their impact and t
 ## FL-1.4.4 K2 | Traceability
 Traceability is the set of links between the test basis, the testware, the test results and the defects. Good traceability lets you:
 
-- **Evaluate coverage:** link test cases to requirements and see which requirements have no test
+- **Evaluate coverage:** link test cases to requirements and see which requirements have no test. Measurable coverage criteria can serve as **key performance indicators (KPIs)**
 - **Evaluate residual risk:** link test results to risks and see what is still open
 - **See the impact of a change:** which tests are affected?
 - Make **audits** easier and meet governance rules
@@ -215,7 +223,7 @@ Traceability is the set of links between the test basis, the testware, the test 
 | Responsible for | The process, the team and leadership | The technical side of testing |
 | Main activities | Planning, monitoring, control, **completion** | Analysis, design, implementation, **execution** |
 
-These are roles, not job titles. A team lead, a test manager or a development manager can take the management role. One person can hold **both** roles at once. In Agile teams, the team itself may do some of the management tasks.
+These are roles, not job titles. A team lead, a test manager or a development manager can take the management role. One person can hold **both** roles at once. In Agile teams, the team itself may do some of the management tasks. Tasks that concern several teams or the whole organisation may go to a test manager **outside** the team.
 + Analysis: what to test. Design: how. Implementation: get ready. Execution: run.
 + Conditions come from analysis, cases from design, procedures from implementation, logs from execution.
 + Management role: plan, monitor, control, complete. Testing role: the four in between.
@@ -225,7 +233,7 @@ These are roles, not job titles. A team lead, a test manager or a development ma
 | Skill | Why it matters |
 | --- | --- |
 | Testing knowledge | Makes testing more **effective**, for example with test techniques |
-| Thoroughness, curiosity, attention to detail | Finds defects that are hard to find |
+| Thoroughness, care, curiosity, attention to detail, a methodical way of working | Finds defects that are hard to find |
 | Communication, active listening, team play | Works with all stakeholders and reports defects well |
 | Analytical and critical thinking, creativity | Makes testing more effective |
 | Technical knowledge | Makes testing more **efficient**, for example with the right tools |

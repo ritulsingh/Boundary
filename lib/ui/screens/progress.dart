@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../logic/analytics.dart';
 import '../../logic/models.dart';
 import '../../logic/scoring.dart';
 import '../app_scope.dart';
@@ -23,6 +24,16 @@ class ProgressScreen extends StatelessWidget {
       children: [
         Text('Progress', style: context.text.headlineSmall),
         const SizedBox(height: 14),
+        HeroCard(
+          label: 'Readiness',
+          title: a.verdict.label,
+          detail: a.verdict == Verdict.ready
+              ? 'Your last mocks and every chapter look good.'
+              : 'Aim for ${state.config.readyScore} or more in three mocks, with every chapter at 60%.',
+          ring: a.readiness / 100,
+          ringText: '${a.readiness}',
+        ),
+        const SizedBox(height: 12),
         LayoutBuilder(
           builder: (context, box) {
             final columns = box.maxWidth >= 560 ? 4 : 2;
@@ -93,6 +104,7 @@ class ProgressScreen extends StatelessWidget {
                   ),
                   ExcludeSemantics(
                     child: MasteryBar(
+                      color: context.c.chapter(c.id),
                       value: m.enoughData ? m.value : 0,
                       mark: state.config.passRatio,
                     ),
@@ -115,7 +127,7 @@ class ProgressScreen extends StatelessWidget {
           ),
         const SizedBox(height: 4),
         Text(
-          'Darker means more right answers. Grey means not tried yet. Tap a topic to practise it.',
+          'Stronger colour means more right answers. Grey means not tried yet. Tap a topic to practise it.',
           style: context.text.bodySmall,
         ),
         const SectionTitle('Mock exam scores'),

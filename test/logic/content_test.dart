@@ -7,6 +7,7 @@ import 'package:boundary/logic/drills/estimation_drills.dart';
 import 'package:boundary/logic/drills/partition_drills.dart';
 import 'package:boundary/logic/mock_generator.dart';
 import 'package:boundary/logic/models.dart';
+import 'package:boundary/ui/widgets/diagrams.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> read(String name) =>
@@ -56,6 +57,37 @@ void main() {
     expect(config.questionsOn('4.5'), (2, 2));
     expect(config.questionsOn('1.4'), (3, 3));
     expect(config.questionsOn('1.1'), (0, 2));
+  });
+
+  test('every lesson picture can be drawn', () {
+    final lessons = Lessons.fromJson(read('lessons.json'));
+    var pictures = 0;
+    for (final body in [
+      for (final l in lessons.all)
+        for (final s in l.sections) s.body,
+      for (final g in lessons.guides) g.body,
+    ]) {
+      for (final m in RegExp(
+        r'^!([a-z]+) ?(.*)$',
+        multiLine: true,
+      ).allMatches(body)) {
+        if (const {'example', 'trap', 'tip'}.contains(m[1])) continue;
+        expect(Diagram.check(m[1]!, m[2]!), isNull, reason: m[0]);
+        pictures++;
+      }
+    }
+    expect(pictures, greaterThanOrEqualTo(12));
+  });
+
+  test('old "system" theme setting opens in light', () {
+    for (final (saved, theme) in [
+      (null, 'light'),
+      ('system', 'light'),
+      ('dark', 'dark'),
+      ('auto', 'auto'),
+    ]) {
+      expect(Settings.fromJson({'theme': saved}).theme, theme);
+    }
   });
 
   test('lesson check finds gaps', () {
@@ -147,7 +179,7 @@ void main() {
     rejects(
       'short chapter',
       'minimum is 48',
-      (j) => (j['questions'] as List).removeRange(0, 3),
+      (j) => (j['questions'] as List).removeRange(0, 10),
     );
     rejects('wrong types', 'schema', (j) => q(j)['kLevel'] = 'K1');
   });

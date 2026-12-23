@@ -44,8 +44,17 @@ Paragraphs, lists, tables, code, **bold**, `code` and "### " headings.
 !example A worked example. Runs until the next empty line.
 !trap A mistake the exam invites.
 !tip A memory aid.
+!flow Step: detail > Next step: detail
+!line -Below 0: invalid | +0 to 12: valid
+!edges -Too low: 8 9* | +Accepted: 10* 11 ... 20*
+!states Open | close / open | Closed
+!pyramid Top: few | Bottom: many
+!grid Row 1 | Row 2 ; Column 1 | Column 2 ; four cells, row by row
 + Key point, listed at the end of the lesson (at least two)
 ```
+
+The last six are pictures. Each is one line with an empty line around it. `+` is
+valid, `-` is invalid and `*` marks a boundary value.
 
 `lessons/guides.txt` holds the pages about the whole exam:
 `# id | Title | Summary`, then the text in parts that start with "### ".

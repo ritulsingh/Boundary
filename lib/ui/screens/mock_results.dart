@@ -70,40 +70,50 @@ class _MockResultsState extends State<MockResults> {
               children: [
                 Row(
                   children: [
-                    Expanded(
+                    ProgressRing(
+                      value: m.score! / config.questionCount,
+                      size: 104,
+                      color: color,
                       child: Text(
                         '${m.score}/${config.questionCount}',
-                        style: context.text.displaySmall!.copyWith(
+                        style: context.text.titleLarge!.copyWith(
                           fontFeatures: tabular,
                         ),
                       ),
                     ),
-                    Icon(
-                      passed ? Icons.check_circle : Icons.cancel,
-                      color: color,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      passed ? 'Pass' : 'Fail',
-                      style: context.text.titleLarge!.copyWith(color: color),
+                    const SizedBox(width: 18),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            spacing: 6,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Icon(
+                                passed ? Icons.check_circle : Icons.cancel,
+                                color: color,
+                              ),
+                              Text(
+                                passed ? 'Pass' : 'Fail',
+                                style: context.text.headlineSmall!.copyWith(
+                                  color: color,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            margin == 0
+                                ? 'Exactly the pass mark of ${config.passMark}'
+                                : '${margin.abs()} ${margin > 0 ? 'above' : 'below'} the pass mark of ${config.passMark}',
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                ExcludeSemantics(
-                  child: MasteryBar(
-                    value: m.score! / config.questionCount,
-                    mark: config.passRatio,
-                    color: color,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  margin == 0
-                      ? 'Exactly the pass mark of ${config.passMark}'
-                      : '${margin.abs()} ${margin > 0 ? 'above' : 'below'} the pass mark of ${config.passMark}',
-                ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 14),
                 Text(
                   m.submitReason == SubmitReason.timeout
                       ? 'Time ran out, so the exam was submitted for you.'
@@ -150,7 +160,9 @@ class _MockResultsState extends State<MockResults> {
                       child: MasteryBar(
                         value: t.ratio,
                         mark: config.passRatio,
-                        color: weak.contains(c.id) ? context.c.wrong : null,
+                        color: weak.contains(c.id)
+                            ? context.c.wrong
+                            : context.c.correct,
                       ),
                     ),
                   ],
@@ -176,6 +188,7 @@ class _MockResultsState extends State<MockResults> {
             for (final e in missed.take(5))
               LinkPanel(
                 icon: Icons.menu_book_outlined,
+                color: context.c.chapter(int.parse(e.key[0])),
                 title: '${e.key} ${state.bank.topicTitle(e.key)}',
                 subtitle: '${plural(e.value, 'question')} missed',
                 onTap: () => push<void>(context, LessonScreen(topic: e.key)),

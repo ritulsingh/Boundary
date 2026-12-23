@@ -1,0 +1,86 @@
+# Every push to main: test, build the Android app and publish it as a release.
+# The app looks at the latest release and offers it to everyone who has it.
+name: Android release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One release at a time, so that an older one never lands last.
+concurrency: android-release
+
+env:
+  FLUTTER_VERSION: 3.50.2
+  # The key that signs every version. Android refuses an update signed with
+  # another key, so a build with the wrong one must never be published.
+  CERT_SHA256: 9c3b8db645d175f8f0defaffa84b8603d5b2082af28eaa67da1b264e05779caa
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Flutter
+        run: |
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+
+      - run: flutter pub get --enforce-lockfile
+      - run: dart analyze
+      - run: flutter test
+
+      - name: Choose the version
+        run: |
+          # 0.1.0+1 in pubspec.yaml and run 7 give version 0.1.7, build 8.
+          base=$(sed -nE 's/^version: ([0-9]+\.[0-9]+)\..*/\1/p' pubspec.yaml)
+          test -n "$base"
+          echo "VERSION=$base.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "BUILD=$((GITHUB_RUN_NUMBER + 1))" >> "$GITHUB_ENV"
+
+      - name: Get the signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::error::The secret ANDROID_KEYSTORE_BASE64 is missing. See 'Releases' in README.md."
+            exit 1
+          fi
+          mkdir -p ~/.android
+          printf '%s' "$KEYSTORE" | base64 --decode > ~/.android/debug.keystore
+
+      - name: Build the app
+        run: flutter build apk --release --build-name "$VERSION" --build-number "$BUILD"
+
+      - name: Check the signature
+        run: |
+          mkdir dist
+          mv build/app/outputs/flutter-apk/app-release.apk dist/Boundary.apk
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs dist/Boundary.apk | tee certs.txt
+          grep -q "$CERT_SHA256" certs.txt
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$VERSION" > dist/version.txt
+          {
+            echo "**Android:** download \`Boundary.apk\` below and open it. Your progress stays."
+            echo
+            echo "Last change: $(git log -1 --format=%s)"
+          } > notes.md
+          gh release create "v$VERSION" dist/Boundary.apk dist/version.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Boundary $VERSION" --notes-file notes.md --latest

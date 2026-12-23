@@ -224,7 +224,7 @@ class TourDim extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final dim = Paint()..color = const Color(0xB3000000);
+    final dim = Paint()..color = const Color(0x8C2A3550);
     final h = hole;
     if (h == null) {
       canvas.drawRect(Offset.zero & size, dim);

@@ -4,10 +4,12 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
+import 'diagrams.dart';
 
 /// Renders the Markdown subset the content uses: paragraphs, bullet and
 /// numbered lines, tables, code blocks, headings, **bold**, `code`, and the
-/// callouts !example, !trap and !tip, which run to the next empty line.
+/// callouts !example, !trap and !tip, which run to the next empty line, and
+/// the one-line pictures of [Diagram].
 class MdText extends StatelessWidget {
   const MdText(this.source, {super.key, this.style});
 
@@ -31,6 +33,9 @@ class MdText extends StatelessWidget {
           body.add(lines[++i]);
         }
         blocks.add(_Callout(callout[1]!, body.join('\n').trim()));
+      } else if (_picture.firstMatch(line) case final m?
+          when Diagram.kinds.contains(m[1])) {
+        blocks.add(Diagram(m[1]!, m[2]!));
       } else if (line.startsWith('### ')) {
         blocks.add(
           Semantics(
@@ -102,6 +107,7 @@ class MdText extends StatelessWidget {
     );
   }
 
+  static final _picture = RegExp(r'^!([a-z]+) (.+)$');
   static final _calloutStart = RegExp(r'^!(example|trap|tip)\b ?(.*)$');
 
   static TextSpan inline(String text, TextStyle base, BuildContext context) {
@@ -141,17 +147,16 @@ class _Callout extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.c;
     final (label, icon, color) = switch (kind) {
-      'trap' => ('Exam trap', Icons.warning_amber_rounded, c.flag),
+      'trap' => ('Watch out in the exam', Icons.warning_amber_rounded, c.flag),
       'tip' => ('Remember', Icons.lightbulb_outline, c.correct),
       _ => ('Example', Icons.edit_note, c.primary),
     };
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
       decoration: BoxDecoration(
         color: c.tint(color),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: .3)),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

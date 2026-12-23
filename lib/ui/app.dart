@@ -22,9 +22,9 @@ class BoundaryApp extends StatelessWidget {
           theme: buildTheme(Brightness.light),
           darkTheme: buildTheme(Brightness.dark),
           themeMode: switch (settings.theme) {
-            'light' => ThemeMode.light,
             'dark' => ThemeMode.dark,
-            _ => ThemeMode.system,
+            'auto' => ThemeMode.system,
+            _ => ThemeMode.light,
           },
           home: settings.onboardingDone ? const Shell() : const Onboarding(),
         );

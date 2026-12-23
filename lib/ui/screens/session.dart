@@ -217,7 +217,10 @@ class _SessionScreenState extends State<SessionScreen> {
                 spacing: 8,
                 runSpacing: 6,
                 children: [
-                  Tag('Chapter ${question.chapter}'),
+                  Tag(
+                    'Chapter ${question.chapter}',
+                    color: context.c.chapter(question.chapter),
+                  ),
                   Tag(
                     '${question.topic} ${state.bank.topicTitle(question.topic)}',
                   ),
@@ -364,16 +367,20 @@ class SessionSummary extends StatelessWidget {
       ),
       body: PageBody(
         children: [
-          Text(
-            '$right/${questions.length}',
-            style: context.text.displaySmall!.copyWith(fontFeatures: tabular),
+          HeroCard(
+            title: switch (right / questions.length) {
+              1 => 'All correct!',
+              >= .8 => 'Great work',
+              >= .65 => 'Good, keep going',
+              _ => 'Keep at it',
+            },
+            detail:
+                '${percent(right / questions.length)} correct in ${duration(ms)}.'
+                '${wrong.isEmpty ? '' : ' The ones you missed will come back for review.'}',
+            ring: right / questions.length,
+            ringText: '$right/${questions.length}',
           ),
-          const SizedBox(height: 4),
-          Text(
-            '${percent(right / questions.length)} correct in ${duration(ms)}',
-            style: context.text.bodyMedium,
-          ),
-          const SizedBox(height: 16),
+          const SectionTitle('Your answers'),
           for (final q in questions)
             QuestionRow(question: q, chosen: chosen[q.id], order: order[q.id]!),
         ],
@@ -397,7 +404,7 @@ class SessionSummary extends StatelessWidget {
                   ),
                 ),
               ),
-              child: const Text('Practise mistakes'),
+              child: const Text('Redo mistakes'),
             ),
         ],
       ),

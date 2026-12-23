@@ -29,12 +29,21 @@ const _drills = {
   '5.1': [DrillType.threePoint, DrillType.ratio, DrillType.prioritisation],
 };
 
-/// Long text in one scroll view, with a thin bar that shows how far you are.
+/// Text in one scroll view, with a bar that shows how far you are.
 class _Reader extends StatefulWidget {
-  const _Reader({required this.title, required this.children, this.actions});
+  const _Reader({
+    super.key,
+    required this.title,
+    required this.children,
+    this.actions,
+    this.progress,
+  });
   final String title;
   final List<Widget> children;
   final List<Widget>? actions;
+
+  /// Fills the bar. Null follows the scrolling.
+  final double? progress;
 
   @override
   State<_Reader> createState() => _ReaderState();
@@ -56,13 +65,13 @@ class _ReaderState extends State<_Reader> {
     appBar: AppBar(
       title: Text(widget.title),
       bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(3),
+        preferredSize: const Size.fromHeight(5),
         child: ExcludeSemantics(
           child: ValueListenableBuilder(
             valueListenable: _read,
             builder: (context, v, _) => LinearProgressIndicator(
-              value: v,
-              minHeight: 3,
+              value: widget.progress ?? v,
+              minHeight: 5,
               color: context.c.primary,
               backgroundColor: context.c.line,
             ),
@@ -101,11 +110,13 @@ class _ReaderState extends State<_Reader> {
   );
 }
 
+/// One lesson in short parts: what it covers, one page for each learning
+/// objective, then the key points.
 class LessonScreen extends StatefulWidget {
   const LessonScreen({super.key, required this.topic, this.objective});
   final String topic;
 
-  /// Opens at this section instead of at the top.
+  /// Opens at this part instead of at the start.
   final String? objective;
 
   @override
@@ -114,17 +125,17 @@ class LessonScreen extends StatefulWidget {
 
 class _LessonScreenState extends State<LessonScreen> {
   final _watch = Stopwatch()..start();
-  final _target = GlobalKey();
+
+  /// 0 is the start page, then the parts, then the key points.
+  int _page = 0;
 
   @override
   void initState() {
     super.initState();
-    if (widget.objective != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final at = _target.currentContext;
-        if (at != null) Scrollable.ensureVisible(at);
-      });
-    }
+    final sections = AppScope.read(context).lessons[widget.topic]?.sections;
+    _page =
+        1 +
+        (sections?.indexWhere((s) => s.objective == widget.objective) ?? -1);
   }
 
   void _finish() {
@@ -132,6 +143,8 @@ class _LessonScreenState extends State<LessonScreen> {
         .finishLesson(widget.topic, _watch.elapsedMilliseconds);
     _watch.reset();
   }
+
+  void _open(int page) => setState(() => _page = page);
 
   Future<void> _test() async {
     _finish();
@@ -156,137 +169,226 @@ class _LessonScreenState extends State<LessonScreen> {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final all = state.lessons.all;
     final lesson = state.lessons[widget.topic];
     if (lesson == null) {
       return const Scaffold(body: EmptyState(title: 'No lesson here yet'));
     }
+    final parts = lesson.sections.length;
+    final last = parts + 1;
+    return _Reader(
+      key: ValueKey(_page), // every page starts at the top
+      title: 'Lesson ${lesson.topic}',
+      progress: _page / last,
+      actions: _page == 0
+          ? [
+              FilledButton(
+                onPressed: () => _open(1),
+                child: const Text('Start lesson'),
+              ),
+            ]
+          : _page < last
+          ? [
+              OutlinedButton(
+                onPressed: () => _open(_page - 1),
+                child: const Text('Previous'),
+              ),
+              FilledButton(
+                onPressed: () => _open(_page + 1),
+                child: Text(_page == parts ? 'Key points' : 'Next part'),
+              ),
+            ]
+          : _lastActions(context, lesson),
+      children: _page == 0
+          ? _start(context, lesson)
+          : _page < last
+          ? _part(context, lesson, lesson.sections[_page - 1])
+          : _keyPoints(context, lesson),
+    );
+  }
+
+  List<Widget> _lastActions(BuildContext context, Lesson lesson) {
+    final all = AppScope.of(context).lessons.all;
     final at = all.indexOf(lesson);
     final next = at + 1 < all.length ? all[at + 1] : null;
+    return [
+      OutlinedButton(
+        onPressed: () {
+          _finish();
+          next == null
+              ? Navigator.pop(context)
+              : Navigator.pushReplacement(
+                  context,
+                  pageRoute<void>(context, LessonScreen(topic: next.topic)),
+                );
+        },
+        child: Text(next == null ? 'Finish' : 'Next lesson'),
+      ),
+      FilledButton(onPressed: _test, child: const Text('Test yourself')),
+    ];
+  }
+
+  Widget _title(BuildContext context, String text) => Semantics(
+    header: true,
+    child: Text(text, style: context.text.headlineSmall),
+  );
+
+  List<Widget> _start(BuildContext context, Lesson lesson) {
+    final state = AppScope.of(context);
     final (fewest, most) = state.config.questionsOn(lesson.topic);
-    final drills = _drills[lesson.topic] ?? const <DrillType>[];
-    return _Reader(
-      title: 'Lesson ${lesson.topic}',
-      actions: [
-        OutlinedButton(
-          onPressed: () {
-            _finish();
-            next == null
-                ? Navigator.pop(context)
-                : Navigator.pushReplacement(
-                    context,
-                    pageRoute<void>(context, LessonScreen(topic: next.topic)),
-                  );
-          },
-          child: Text(next == null ? 'Finish' : 'Next lesson'),
-        ),
-        FilledButton(onPressed: _test, child: const Text('Test yourself')),
-      ],
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            state.bank.topicTitle(lesson.topic),
-            style: context.text.headlineSmall,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          lesson.summary,
-          style: context.text.bodyLarge!.copyWith(color: context.c.inkMuted),
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          children: [
-            Tag('${lesson.minutes} min', icon: Icons.schedule),
-            if (most > 0)
-              Tag(
-                '${fewest == most
-                    ? most
-                    : fewest == 0
-                    ? 'Up to $most'
-                    : '$fewest to $most'} exam '
-                '${most == 1 ? 'question' : 'questions'}',
-                icon: Icons.quiz_outlined,
-              ),
-            if (state.isRead(lesson.topic))
-              Tag('Read', icon: Icons.check, color: context.c.correct),
-          ],
-        ),
-        const SizedBox(height: 16),
-        const Tip(
-          'lesson',
-          'When you finish, use the buttons below. Both mark the lesson as read, and “Test yourself” also asks you 5 questions about it.',
-        ),
-        for (final s in lesson.sections)
-          Panel(
-            key: s.objective == widget.objective ? _target : null,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  '${s.objective}   K${s.kLevel} '
-                  '${const ['Remember', 'Understand', 'Apply'][s.kLevel - 1]}',
-                  style: context.text.labelMedium!.copyWith(
-                    color: context.c.primary,
-                    fontFeatures: tabular,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Semantics(
-                  header: true,
-                  child: Text(s.title, style: context.text.titleLarge),
-                ),
-                const SizedBox(height: 12),
-                MdText(s.body),
-              ],
+    return [
+      _title(context, state.bank.topicTitle(lesson.topic)),
+      const SizedBox(height: 6),
+      Text(
+        lesson.summary,
+        style: context.text.bodyLarge!.copyWith(color: context.c.inkMuted),
+      ),
+      const SizedBox(height: 12),
+      Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        children: [
+          Tag('${lesson.minutes} min', icon: Icons.schedule),
+          if (most > 0)
+            Tag(
+              '${fewest == most
+                  ? most
+                  : fewest == 0
+                  ? 'Up to $most'
+                  : '$fewest to $most'} exam '
+              '${most == 1 ? 'question' : 'questions'}',
+              icon: Icons.quiz_outlined,
             ),
-          ),
+          if (state.isRead(lesson.topic))
+            Tag('Read', icon: Icons.check, color: context.c.correct),
+        ],
+      ),
+      const SizedBox(height: 16),
+      const Tip(
+        'lesson',
+        'Each lesson comes in short parts. At the end you get the key points, and “Test yourself” asks you 5 questions.',
+      ),
+      const SectionTitle('In this lesson'),
+      for (final (i, s) in lesson.sections.indexed)
         Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          onTap: () => _open(i + 1),
+          padding: const EdgeInsets.all(14),
+          child: Row(
             children: [
-              Semantics(
-                header: true,
-                child: Text('Key points', style: context.text.titleLarge),
-              ),
-              const SizedBox(height: 10),
-              for (final k in lesson.keyPoints)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2, right: 10),
-                        child: Icon(
-                          Icons.check_circle_outline,
-                          size: 20,
-                          color: context.c.primary,
-                        ),
-                      ),
-                      Expanded(child: MdText(k)),
-                    ],
-                  ),
+              _Number(i + 1, color: context.c.chapter(lesson.chapter)),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  s.title,
+                  style: context.text.titleSmall!.copyWith(fontSize: 16),
                 ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_right, color: context.c.inkMuted),
             ],
           ),
         ),
-        if (drills.isNotEmpty) ...[
-          const SectionTitle('Practise the method'),
-          for (final d in drills)
-            LinkPanel(
-              icon: Icons.calculate_outlined,
-              title: d.title,
-              subtitle: d.subtitle,
-              onTap: () => DrillsScreen.setup(context, d),
-            ),
-        ],
-      ],
-    );
+    ];
   }
+
+  List<Widget> _part(BuildContext context, Lesson lesson, LessonSection s) {
+    // A card for each heading keeps every step short.
+    final cards = '\n${s.body}'.split('\n### ');
+    return [
+      Text(
+        'Part $_page of ${lesson.sections.length}',
+        style: context.text.labelMedium!.copyWith(
+          color: context.c.chapter(lesson.chapter),
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      const SizedBox(height: 2),
+      _title(context, s.title),
+      const SizedBox(height: 4),
+      Text(switch (s.kLevel) {
+        1 => 'For the exam: remember this (K1)',
+        2 => 'For the exam: understand and explain this (K2)',
+        _ => 'For the exam: be able to do this (K3)',
+      }, style: context.text.bodySmall),
+      const SizedBox(height: 14),
+      for (final (i, body) in cards.indexed)
+        if (body.trim().isNotEmpty)
+          Panel(
+            child: MdText(
+              i == 0 ? body.trim() : '### ${body.trim()}',
+              style: context.text.bodyLarge,
+            ),
+          ),
+      if (s.objective.isNotEmpty)
+        Text('Syllabus ${s.objective}', style: context.text.bodySmall),
+    ];
+  }
+
+  List<Widget> _keyPoints(BuildContext context, Lesson lesson) {
+    final drills = _drills[lesson.topic] ?? const <DrillType>[];
+    return [
+      _title(context, 'Key points'),
+      const SizedBox(height: 4),
+      Text(
+        'Can you explain each one in your own words?',
+        style: context.text.bodySmall,
+      ),
+      const SizedBox(height: 14),
+      for (final (i, k) in lesson.keyPoints.indexed)
+        Panel(
+          child: Row(
+            children: [
+              _Number(i + 1, color: context.c.chapter(lesson.chapter)),
+              const SizedBox(width: 14),
+              Expanded(child: MdText(k, style: context.text.bodyLarge)),
+            ],
+          ),
+        ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: () => _open(0),
+          icon: const Icon(Icons.replay, size: 18),
+          label: const Text('Go through the lesson again'),
+        ),
+      ),
+      if (drills.isNotEmpty) ...[
+        const SectionTitle('Practise the method'),
+        for (final d in drills)
+          LinkPanel(
+            icon: Icons.calculate_outlined,
+            title: d.title,
+            subtitle: d.subtitle,
+            onTap: () => DrillsScreen.setup(context, d),
+          ),
+      ],
+    ];
+  }
+}
+
+class _Number extends StatelessWidget {
+  const _Number(this.value, {required this.color});
+  final int value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      width: 34,
+      height: 34,
+      padding: const EdgeInsets.all(6),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: context.c.tint(color),
+        shape: BoxShape.circle,
+      ),
+      child: FittedBox(
+        child: Text(
+          '$value',
+          style: context.text.titleSmall!.copyWith(color: color),
+        ),
+      ),
+    ),
+  );
 }
 
 class GuideScreen extends StatelessWidget {

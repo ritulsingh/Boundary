@@ -8,7 +8,7 @@ It works offline, needs no account, and keeps your progress on your own device.
 
 <p>
   <img src="docs/screenshots/home.png" width="200" alt="Home screen with the next step and today's plan">
-  <img src="docs/screenshots/lesson.png" width="200" alt="Lesson on boundary value analysis with an exam trap">
+  <img src="docs/screenshots/lesson.png" width="200" alt="Lesson on boundary value analysis with a picture of the boundaries">
   <img src="docs/screenshots/explanation.png" width="200" alt="Explanation after a wrong answer">
   <img src="docs/screenshots/tour.png" width="200" alt="Guided tour on first launch">
 </p>
@@ -16,14 +16,14 @@ It works offline, needs no account, and keeps your progress on your own device.
 ## What is inside
 
 - **22 lessons** that cover all 64 learning objectives, with worked examples and exam traps
-- **246 practice questions** that explain why each option is right or wrong
+- **260 practice questions** that explain why each option is right or wrong
 - **Mock exams** with 40 questions and a clock, drawn to match the official exam structure
 - **Calculation drills** with fresh problems: boundary values, decision tables, state transitions, estimation and more
-- **147 glossary terms** with flashcards
+- **149 glossary terms** with flashcards
 - **Reviews**: questions you miss come back after 1, 3, 7, 14 and 30 days
 - **A daily plan** that fits the lessons in before your exam date
 - **Exam guides**: how the exam works, a cheat sheet and terms that are easy to confuse
-- **A guided tour** the first time you open the app
+- **A short welcome and a guided tour** the first time you open the app
 
 ## How to study with it
 
@@ -57,7 +57,19 @@ flutter build web --no-web-resources-cdn   # bundles the engine; the default loa
 dart run tool/build_content.dart           # rebuilds the lessons and questions
 ```
 
-The app is built for iOS and Android first. It also builds for the web. So far it has been tried on the iOS simulator only.
+The app is built for iOS and Android first. It also builds for the web. So far it has been tried on the iOS simulator and an Android emulator, not on a real phone.
+
+## Get the Android app
+
+Open [this link](https://github.com/ritulsingh/Boundary/releases/latest/download/Boundary.apk) on your phone and open the downloaded file. Android asks once if your browser may install apps.
+
+When there is a newer version, the app shows it on the Home screen. Tap "Update", then open the downloaded file. Your progress stays.
+
+## Releases
+
+Every push to `main` runs the tests, builds the Android app and publishes it ([release.yml](.github/workflows/release.yml)). If a test fails, nothing is published. The last part of the version number is the number of the run.
+
+The build signs the app with the key in the repository secret `ANDROID_KEYSTORE_BASE64`. It has to stay the same key: with another one, nobody can update without deleting the app and their progress first.
 
 ## Project layout
 

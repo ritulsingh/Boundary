@@ -98,12 +98,15 @@ void main() {
     expect(Settings.fromJson(s.settings.toJson()).tipsSeen, {'mock'});
   });
 
-  testWidgets('onboarding: how it works, setup, tour, then Home', (
+  testWidgets('onboarding: why, how it works, setup, tour, then Home', (
     tester,
   ) async {
     size(tester, 390, 844);
     final s = await makeState(tester, onboarded: false);
     await tester.pumpWidget(BoundaryApp(state: s));
+    expect(find.text('Why I made this app'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pump();
     expect(find.text('How Boundary works'), findsOneWidget);
     await tester.tap(find.text('Continue'));
     await tester.pump();
@@ -123,6 +126,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1.1 What is testing?'), findsOneWidget);
     expect(find.text('Read lesson'), findsOneWidget);
+    await tester.tap(find.byTooltip('Menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('About this app'));
+    await tester.pumpAndSettle();
+    expect(find.text('Why I made this app'), findsOneWidget);
     expect(
       (s.settings.dailyGoal, s.settings.timeMode),
       (40, TimeMode.extended),
@@ -164,7 +172,7 @@ void main() {
       await tester.tap(find.text('See summary'));
       await tester.pumpAndSettle();
       expect(find.text('0/1'), findsOneWidget);
-      expect(find.text('Practise mistakes'), findsOneWidget);
+      expect(find.text('Redo mistakes'), findsOneWidget);
     },
   );
 
@@ -177,7 +185,19 @@ void main() {
     await tester.tap(find.text('Read lesson'));
     await tester.pumpAndSettle();
     expect(find.text('Lesson 1.1'), findsOneWidget);
-    expect(find.text('Key points', skipOffstage: false), findsOneWidget);
+    await tester.tap(find.text('Start lesson'));
+    await tester.pumpAndSettle();
+    expect(find.text('Part 1 of 2'), findsOneWidget);
+    await tester.tap(find.text('Next part'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Previous'));
+    await tester.pumpAndSettle();
+    expect(find.text('Part 1 of 2'), findsOneWidget);
+    await tester.tap(find.text('Next part'));
+    await tester.pumpAndSettle();
+    expect(s.readTopics, isEmpty);
+    await tester.tap(find.text('Key points'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Test yourself'));
     await tester.pumpAndSettle();
     expect(s.readTopics, {'1.1'});

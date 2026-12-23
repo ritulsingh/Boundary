@@ -89,6 +89,8 @@ If a test with high priority depends on one with low priority, the low one must 
 ## FL-5.1.6 K1 | The test pyramid
 The model shows that tests differ in **granularity**. It helps to plan automation and effort.
 
+!pyramid UI tests: few, slow | Service tests | Unit tests: many, fast
+
 | | Bottom layer | Top layer |
 | --- | --- | --- |
 | Size | Small piece of functionality | Large piece, end to end |
@@ -102,6 +104,8 @@ Ask two questions about a test. This gives four quadrants.
 
 - Is it **technology facing** or **business facing**?
 - Does it **support the team** (guide the development) or **critique the product** (measure it)?
+
+!grid Business facing | Technology facing ; Support the team | Critique the product ; Q2: functional tests | Q3: exploratory, usability, acceptance | Q1: component tests | Q4: non-functional, smoke tests
 
 | | Support the team | Critique the product |
 | --- | --- | --- |
@@ -127,11 +131,15 @@ A **risk** is a possible event that would have a **bad effect**. It has two fact
 - **Likelihood:** how probable it is, more than 0 and less than 1
 - **Impact:** how much harm it does
 
-Together they give the **risk level**. The higher the level, the more important it is to act.
+Together the two factors give the **risk level**. The higher the level, the more important it is to act.
+
+!grid High impact | Low impact ; Low likelihood | High likelihood ; Medium risk: keep an eye on it | High risk: test this first | Low risk: test it last | Medium risk: test it next
 
 !trap Something that is certain, or that has already happened, is no longer a risk. It is an **issue**.
 
 ### The words of risk management
+Managing risks makes it more likely that a project reaches its goals. It also improves the product and the trust of the stakeholders.
+
 - Risk **management** = risk **analysis** + risk **control**
 - Risk **analysis** = **identification** + **assessment**
 - Risk **control** = **mitigation** + **monitoring**
@@ -273,12 +281,14 @@ The process needs at least a **workflow** from discovery to closure and **rules 
 - **Date**, organisation, **author** and role
 - **Test object** and **test environment**
 - **Context:** test case, activity, phase, technique, test data
-- **Description** to reproduce it: **steps**, logs, screenshots
+- **Description** to reproduce it: **steps**, logs, database dumps, screenshots, recordings
 - **Expected** and **actual** results
 - **Severity:** how big is the **impact**?
 - **Priority:** how **soon** should it be fixed?
 - **Status:** open, deferred, duplicate, waiting to be fixed, awaiting confirmation testing, re-opened, closed, rejected
 - **References**, for example to the test case
+
+A defect management tool can fill in some of this by itself, such as the identifier, date, author and first status.
 
 !example **Title:** Total ignores voucher when the basket has two items
 **Environment:** shop 5.2, test server, Chrome

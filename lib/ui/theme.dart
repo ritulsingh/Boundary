@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Design tokens from the spec.
+/// Design tokens. Warm paper and soft ink for long reading, blue for actions,
+/// pale blue for the next step, green and red only for right and wrong.
 class BColors extends ThemeExtension<BColors> {
   const BColors({
     required this.bg,
@@ -16,38 +17,61 @@ class BColors extends ThemeExtension<BColors> {
     required this.hero,
     required this.onHero,
     required this.onHeroMuted,
+    required this.accent,
+    required this.onAccent,
+    required this.chapters,
   });
 
   static const light = BColors(
-    bg: Color(0xFFF3F6F6),
+    bg: Color(0xFFFBF8F2),
     surface: Color(0xFFFFFFFF),
-    ink: Color(0xFF14161A),
-    inkMuted: Color(0xFF5B6468),
-    line: Color(0xFFDDE2E2),
-    primary: Color(0xFF0B5D63),
+    ink: Color(0xFF2A2E3B),
+    inkMuted: Color(0xFF5C6272),
+    line: Color(0xFFE8E3D8),
+    primary: Color(0xFF2A64C5),
     onPrimary: Color(0xFFFFFFFF),
-    correct: Color(0xFF1F7A45),
-    wrong: Color(0xFFB3261E),
-    flag: Color(0xFF8F5300),
-    hero: Color(0xFF0B5D63),
-    onHero: Color(0xFFFFFFFF),
-    onHeroMuted: Color(0xFFCDE4E5),
+    correct: Color(0xFF1C7A4C),
+    wrong: Color(0xFFB93A34),
+    flag: Color(0xFF96570A),
+    hero: Color(0xFFE4EEFD),
+    onHero: Color(0xFF22304D),
+    onHeroMuted: Color(0xFF4A5874),
+    accent: Color(0xFFFFD257),
+    onAccent: Color(0xFF2A2E3B),
+    chapters: [
+      Color(0xFF2B5FD0),
+      Color(0xFF7A3FCB),
+      Color(0xFF08736F),
+      Color(0xFFB8246C),
+      Color(0xFFA84600),
+      Color(0xFF42701A),
+    ],
   );
 
   static const dark = BColors(
-    bg: Color(0xFF0F1416),
-    surface: Color(0xFF182024),
-    ink: Color(0xFFE8ECEC),
-    inkMuted: Color(0xFF9AA5A8),
-    line: Color(0xFF2A3539),
-    primary: Color(0xFF5CC8CF),
-    onPrimary: Color(0xFF0F1416),
-    correct: Color(0xFF5BD08A),
-    wrong: Color(0xFFFF8A80),
-    flag: Color(0xFFFFB74D),
-    hero: Color(0xFF12444A),
-    onHero: Color(0xFFF1F6F6),
-    onHeroMuted: Color(0xFFB9D3D5),
+    bg: Color(0xFF0E1122),
+    surface: Color(0xFF181C33),
+    ink: Color(0xFFECEEFA),
+    inkMuted: Color(0xFFA6ACCB),
+    line: Color(0xFF2D3354),
+    primary: Color(0xFFA6B0FF),
+    onPrimary: Color(0xFF11163A),
+    correct: Color(0xFF5FD596),
+    wrong: Color(0xFFFF9393),
+    flag: Color(0xFFFFBE5C),
+    hero: Color(0xFF2A3480),
+    onHero: Color(0xFFFFFFFF),
+    onHeroMuted: Color(0xFFCDD2F7),
+    accent: Color(0xFFFFC83D),
+    onAccent: Color(0xFF161A33),
+    chapters: [
+      Color(0xFF8FB2FF),
+      Color(0xFFC9A8FF),
+      Color(0xFF5FD3CC),
+      Color(0xFFFF9FC6),
+      Color(0xFFFFB27E),
+      Color(0xFFA9D880),
+    ],
   );
 
   final Color bg,
@@ -63,6 +87,14 @@ class BColors extends ThemeExtension<BColors> {
       hero,
       onHero,
       onHeroMuted;
+
+  /// Highlighter yellow. Marks things, never used for text.
+  final Color accent, onAccent;
+
+  /// One colour per chapter. Always shown with the chapter's number or name,
+  /// and never where green and red mean right and wrong.
+  final List<Color> chapters;
+  Color chapter(int id) => chapters[(id - 1) % chapters.length];
 
   /// Light wash of [c] over a card, for selected and marked states.
   Color tint(Color c) => Color.alphaBlend(c.withValues(alpha: .09), surface);
@@ -103,8 +135,8 @@ ThemeData buildTheme(Brightness brightness) {
     height: h,
     color: c.ink,
   );
-  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
-  const minSize = Size(64, 48);
+  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+  const minSize = Size(64, 50);
   const buttonText = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w600,
@@ -137,13 +169,13 @@ ThemeData buildTheme(Brightness brightness) {
     splashFactory: InkSparkle.splashFactory,
     extensions: [c],
     textTheme: TextTheme(
-      displaySmall: style(40, FontWeight.w700, 1.1),
-      headlineSmall: style(24, FontWeight.w700, 1.25),
+      displaySmall: style(40, FontWeight.w800, 1.1),
+      headlineSmall: style(26, FontWeight.w800, 1.2),
       titleLarge: style(20, FontWeight.w700, 1.3),
-      titleMedium: style(17, FontWeight.w600, 1.35),
+      titleMedium: style(18, FontWeight.w700, 1.3),
       titleSmall: style(15, FontWeight.w600, 1.35),
-      bodyLarge: style(17),
-      bodyMedium: style(16),
+      bodyLarge: style(17, FontWeight.w400, 1.55),
+      bodyMedium: style(16, FontWeight.w400, 1.55),
       bodySmall: style(14).copyWith(color: c.inkMuted),
       labelLarge: style(16, FontWeight.w600, 1.2),
       labelMedium: style(14, FontWeight.w500, 1.3),
@@ -197,7 +229,11 @@ ThemeData buildTheme(Brightness brightness) {
     chipTheme: ChipThemeData(
       backgroundColor: c.surface,
       selectedColor: c.tint(c.primary),
-      side: BorderSide(color: c.line),
+      side: WidgetStateBorderSide.resolveWith(
+        (s) => s.contains(WidgetState.selected)
+            ? BorderSide(color: c.primary, width: 1.5)
+            : BorderSide(color: c.line),
+      ),
       labelStyle: style(15, FontWeight.w500, 1.2),
       checkmarkColor: c.primary,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),

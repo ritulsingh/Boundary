@@ -4,6 +4,7 @@ import 'package:boundary/logic/drills/drill.dart';
 import 'package:boundary/logic/models.dart';
 import 'package:boundary/state/app_state.dart';
 import 'package:boundary/ui/app.dart';
+import 'package:boundary/ui/screens/about.dart';
 import 'package:boundary/ui/screens/bookmarks.dart';
 import 'package:boundary/ui/screens/drills.dart';
 import 'package:boundary/ui/screens/glossary.dart';
@@ -53,6 +54,7 @@ void main() {
       'flashcards': (_) => FlashcardsScreen(terms: glossary),
       'bookmarks': (_) => const BookmarksScreen(),
       'settings': (_) => const SettingsScreen(),
+      'about': (_) => const AboutScreen(),
     };
 
     Future<void> checkA11y(WidgetTester tester) async {
@@ -103,6 +105,37 @@ void main() {
       });
     }
 
+    testWidgets('every part of every lesson', (tester) async {
+      final handle = tester.ensureSemantics();
+      final s = await makeState(tester);
+      size(tester, 360, 740);
+      for (final l in lessons.all) {
+        for (final (b, scale) in [
+          (Brightness.light, 1.0),
+          (Brightness.dark, 1.0),
+          (Brightness.light, 2.0),
+        ]) {
+          await tester.pumpWidget(
+            wrap(
+              s,
+              LessonScreen(key: UniqueKey(), topic: l.topic),
+              brightness: b,
+              scale: scale,
+            ),
+          );
+          for (var i = 0; i <= l.sections.length + 1; i++) {
+            await tester.pumpAndSettle();
+            if (scale == 1) await checkA11y(tester);
+            if (i <= l.sections.length) {
+              await tester.tap(find.byType(FilledButton).last);
+            }
+          }
+          expect(find.text('Test yourself'), findsOneWidget);
+        }
+      }
+      handle.dispose();
+    });
+
     testWidgets('first launch: intro, setup and tour', (tester) async {
       final handle = tester.ensureSemantics();
       final s = await makeState(tester);
@@ -116,7 +149,7 @@ void main() {
         s.updateSettings(Settings(theme: theme));
         await tester.pumpWidget(BoundaryApp(key: UniqueKey(), state: s));
         for (final next in [
-          for (var i = 0; i < 3; i++) 'Continue',
+          for (var i = 0; i < 4; i++) 'Continue',
           'Show me around',
           for (var i = 0; i < 6; i++) 'Next',
           'Start studying',
@@ -142,6 +175,7 @@ void main() {
         size(tester, 360, 740);
         final s = await makeState(tester);
         if (!empty) addHistory(s);
+        if (!empty) s.offerUpdate('0.1.12');
         for (final theme in ['light', 'dark']) {
           s.updateSettings(
             s.settings.copyWith(theme: theme, examDate: '2027-02-01'),

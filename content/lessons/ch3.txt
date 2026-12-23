@@ -12,7 +12,16 @@ Almost **any** work product can be examined: requirements, source code, test pla
 
 **Not suitable:** things that people can hardly interpret and that tools should not analyse, for example **third-party executable code**, for legal reasons.
 
-Static testing can be used for **both verification and validation**. Spelling checkers and readability tools count as static analysis tools too.
+Static testing can be used for **both verification and validation**. It checks qualities such as readability, completeness, correctness, consistency and testability.
+
+### In everyday teamwork
+Testers, business people and developers also test statically when they write user stories together, map examples or refine the backlog. They check that a story is complete, understandable and testable, for example against the **Definition of Ready**.
+
+### More about static analysis
+- It finds problems **before** dynamic testing, often with less effort, because it needs **no test cases**.
+- It is often built into **continuous integration (CI)**.
+- Besides code defects, it helps to judge **maintainability** and **security**.
+- Spelling checkers and readability tools count as static analysis tools too.
 ## FL-3.1.2 K2 | Why static testing is worth it
 - It finds defects in the **earliest phases**, before they spread.
 - It finds defects that dynamic testing **cannot**: unreachable code, design patterns not used as intended, defects in documents.
@@ -21,7 +30,7 @@ Static testing can be used for **both verification and validation**. Spelling ch
 - Reviews cost time, but the whole project usually costs **less**, because less is spent on fixing later.
 - Static analysis finds certain code defects more efficiently than dynamic testing.
 ## FL-3.1.3 K2 | Static compared with dynamic
-They have similar objectives and **complement** each other.
+They have similar objectives and **complement** each other. Some types of defects can be found by only one of them.
 
 | | Static testing | Dynamic testing |
 | --- | --- | --- |
@@ -56,6 +65,8 @@ When stakeholders give feedback early and often:
 
 Without it, the product may miss the stakeholders' vision. That leads to costly rework, missed deadlines, blame, or a failed project.
 ## FL-3.2.2 K2 | The five review activities
+!flow Planning: what and why? > Initiation: is everyone ready? > Individual review: each person reads alone > Communication and analysis: discuss and decide > Fixing and reporting: correct and close
+
 1. **Planning.** Define the scope: purpose, work product, qualities to check, focus areas, **exit criteria**, standards, effort and time.
 2. **Review initiation.** Make sure everyone is **ready to start**: they have access, they know their role, they have what they need.
 3. **Individual review.** Each reviewer examines the work product **alone** and logs anomalies, recommendations and questions. Techniques such as checklists or scenarios help.
@@ -63,6 +74,8 @@ Without it, the product may miss the stakeholders' vision. That leads to costly 
 5. **Fixing and reporting.** Create a defect report for every defect, correct them, and report the results. When the exit criteria are met, the work product is accepted.
 
 !trap An **anomaly** is not yet a defect. That is decided in communication and analysis.
+The more **formal** a review is, the more of these tasks it needs.
+
 !tip Large work products are reviewed in parts, so the process can run several times.
 ## FL-3.2.3 K1 | Six review roles
 | Role | Does |
@@ -83,9 +96,14 @@ From least to most formal:
 | **Informal review** | Nobody in particular | No defined process, no formal output. Aim: find anomalies |
 | **Walkthrough** | The **author** | Many aims: teach reviewers, reach consensus, new ideas, find anomalies. Individual review is **optional** |
 | **Technical review** | A **moderator** | **Technically qualified** reviewers reach consensus and **decide** on a technical problem |
-| **Inspection** | A review leader who is not the author | **Most formal**. Follows the whole process. Aim: the **maximum number of anomalies**. **Metrics** are collected |
+| **Inspection** | A review leader who is not the author | **Most formal**. Follows the whole process. Aim: the **maximum number of anomalies**. **Metrics** are collected and used to improve the lifecycle and the inspections |
 
 In an inspection the author **cannot** be the review leader or the scribe.
+
+### How formal should it be?
+That depends on the lifecycle, how mature the development process is, how critical and complex the work product is, legal or regulatory rules, and whether an **audit trail** is needed.
+
+### Which type should it be?
 
 The right type depends on the objectives, the project's needs, resources, the kind of work product, risks, the business domain and the culture. The same work product can go through several types, for example an informal review first and an inspection later.
 

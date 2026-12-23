@@ -35,6 +35,8 @@ Partitions:
 
 !example A ticket costs €5 for ages 0 to 12 and €10 for ages 13 to 99. Other ages are refused. The partitions are: below 0 (invalid), 0 to 12, 13 to 99, above 99 (invalid). That is 4. The tests 5, 10 and 40 reach only two of them: 2 ÷ 4 = 50%.
 
+!line -Below 0: refused | +0 to 12: €5 | +13 to 99: €10 | -Above 99: refused
+
 ### More than one input: Each Choice
 With several inputs, one test case covers one partition of **each** input at the same time. **Each Choice coverage** needs every partition of every input to be used at least once. Combinations do not matter.
 
@@ -53,6 +55,8 @@ Developers often make mistakes at the edges, for example `<` instead of `<=`. BV
 - **3-value:** each boundary, plus **both** of its neighbours.
 
 !example A field accepts 10 to 20. There are three partitions: up to 9, 10 to 20, and from 21. The boundary values are 9, 10, 20 and 21.
+
+!edges -Too low: 7 8 9* | +Accepted: 10* 11 ... 19 20* | -Too high: 21* 22 23
 
 **2-value:** 9, 10, 20, 21. Each boundary's neighbour is already a boundary of the next partition.
 
@@ -106,7 +110,7 @@ The table can be made smaller by **deleting** impossible columns and by **mergin
 2. Cross out every column that does not match. A dash matches both.
 3. One column is left. Read its actions.
 
-**Strengths:** it finds combinations nobody thought of, and gaps and contradictions in the requirements. **Weakness:** the number of rules grows **exponentially**.
+**Strengths:** it finds combinations nobody thought of, and gaps and contradictions in the requirements. **Weakness:** the number of rules grows **exponentially** with the number of conditions. A smaller table or a **risk-based** choice of rules then helps.
 ## FL-4.2.4 K3 | State transition testing
 Use it when the system reacts differently depending on its **state**, for example a card that is active or blocked.
 
@@ -126,6 +130,8 @@ A **state diagram** shows only the valid transitions. A **state table** also sho
 Full valid transitions coverage guarantees all states. Full all transitions coverage guarantees both, and is the minimum for mission-critical and safety-critical software.
 
 !example A door has the states Open, Closed and Locked, and the events open, close, lock and unlock.
+
+!states Open | close / open | Closed | lock / unlock | Locked
 
 | State | open | close | lock | unlock |
 | --- | --- | --- | --- | --- |

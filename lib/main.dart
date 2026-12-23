@@ -1,17 +1,24 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'data/db_open.dart';
 import 'data/progress_store.dart';
+import 'data/update_check.dart';
 import 'logic/models.dart';
 import 'state/app_state.dart';
 import 'ui/app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(BoundaryApp(state: await loadApp()));
+  final state = await loadApp();
+  runApp(BoundaryApp(state: state));
+  // Only the Android app is handed out as a file.
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    watchForUpdates(state.offerUpdate);
+  }
 }
 
 Future<AppState> loadApp() async {
