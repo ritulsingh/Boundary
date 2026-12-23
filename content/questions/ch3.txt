@@ -1,0 +1,191 @@
+# 3.1 c3-bas-001 FL-3.1.1 K1 D2
+Which work product can be examined by static testing?
+= Almost any work product that can be read and understood
+- Only source code that has already passed the compiler ~ Requirements, designs, test cases, contracts and more can be reviewed.
+- Only documents written by the members of the test team ~ Static testing applies to everyone's work products.
+- Only software that can be executed in a test environment ~ Static testing does not execute the software.
+> Reviews can examine almost anything readable. Static analysis needs a structure to check against, such as code, models or text with a formal syntax.
+
+# 3.1 c3-bas-002 FL-3.1.1 K1 D2
+For which item is static testing NOT suitable?
+= Third-party executable code that may not be analysed for legal reasons
+- A user story that has been written on a card by the product owner ~ A user story can be reviewed.
+- A test plan that is still waiting for approval by the management ~ A test plan can be reviewed.
+- A database model drawn in a notation with a clearly defined syntax ~ Models with a formal syntax even suit static analysis.
+> Work products that are hard for people to interpret and must not be analysed by tools, such as third-party executables, are not suitable.
+
+# 3.1 c3-val-001 FL-3.1.2 K2 D2
+Which statement describes the value of static testing?
+= It can find defects that dynamic testing cannot, such as unreachable code
+- It makes dynamic testing unnecessary when a review is carried out properly ~ The two complement each other; neither replaces the other.
+- It measures the response time of a system before the system has been built ~ Response time can be measured only on running software.
+- It raises the total cost of the project, but gives a better documentation ~ Overall project costs are usually lower, even though reviews cost money.
+> Static testing finds defects early, finds some that dynamic testing cannot, and builds shared understanding among stakeholders.
+
+# 3.1 c3-val-002 FL-3.1.2 K2 D2
+Reviews take up time early in a project. Why can the total cost still be lower?
+= Less time and effort is spent on fixing defects later in the project
+- Reviews replace the salaries of the testers in the later test levels ~ Dynamic testing at later levels is still needed.
+- Reviewed documents need no further changes once they are approved ~ Requirements can still change after a review.
+- Reviews are done by volunteers and are not counted as project effort ~ Review effort is real project effort and must be planned.
+> Defects found early are much cheaper to fix than those found late, so reviews usually pay for themselves.
+
+# 3.1 c3-dif-001 FL-3.1.3 K2 D2
+What is a key difference between static and dynamic testing?
+= Static testing finds defects directly; dynamic testing causes failures
+- Static testing is always done by tools; dynamic testing is done by people ~ Reviews are done by people, and dynamic tests are often automated.
+- Static testing checks only documents; dynamic testing checks only code ~ Static testing also covers code.
+- Static testing comes after coding; dynamic testing comes before coding ~ Static testing can start before any code exists.
+> Dynamic testing triggers failures, and the defects behind them are found by later analysis. Static testing finds the defects themselves.
+
+# 3.1 c3-dif-002 FL-3.1.3 K2 D2
+Which defect is typically easier or cheaper to find by static testing than by dynamic testing?
+= A variable that is declared but never used
+- A page that loads slowly with 5,000 users ~ This needs running software under load.
+- A memory shortage after two days of running ~ This is seen while the software executes.
+- A wrong total shown for a specific basket ~ This is most easily seen by running the function.
+> Typical static testing finds include requirement contradictions, coding defects such as unused variables, deviations from standards, wrong interfaces and security weaknesses.
+
+# 3.1 c3-dif-003 FL-3.1.3 K2 D3
+Which quality characteristic can static testing measure without running any code?
+= Maintainability
+- Performance efficiency ~ Its measurement needs running code.
+- Reliability over time ~ Its measurement needs running code.
+- Availability under load ~ Its measurement needs running code.
+> Static testing can measure characteristics that do not depend on execution, such as maintainability. Dynamic testing measures those that do, such as performance efficiency.
+
+# 3.2 c3-fee-001 FL-3.2.1 K1 D2
+What is a benefit of early and frequent stakeholder feedback?
+= Misunderstandings about requirements are noticed and corrected sooner
+- Stakeholders no longer need to be present at acceptance testing ~ Acceptance testing still needs stakeholders.
+- Requirements can be frozen before the first feedback has arrived ~ Feedback is meant to influence the requirements.
+- The team can leave out reviews, because the stakeholders decide ~ Reviews are one way to collect this feedback.
+> Frequent feedback prevents misunderstandings, makes changes visible early and helps the team focus on what brings most value.
+
+# 3.2 c3-pro-001 FL-3.2.2 K2 D2
+In which activity of the review process do reviewers examine the work product on their own and note anomalies, recommendations and questions?
+= Individual review
+- Planning ~ Planning defines scope, purpose, exit criteria and effort.
+- Review initiation ~ Initiation makes sure that everyone has access and is ready to start.
+- Fixing and reporting ~ Here, defects are fixed and the results are reported.
+> The process has five activities: planning, review initiation, individual review, communication and analysis, and fixing and reporting.
+
+# 3.2 c3-pro-002 FL-3.2.2 K2 D2
+Reviewers have listed 14 anomalies. The group now discusses each one and decides on its status, owner and next action. Which review activity is this?
+= Communication and analysis
+- Review initiation ~ Initiation comes before anomalies are found.
+- Individual review ~ This is where the anomalies were noted down.
+- Planning ~ Planning comes first and sets scope and exit criteria.
+> Anomalies are not necessarily defects, so each is analysed and discussed. A decision is made on status, ownership and required action.
+
+# 3.2 c3-rol-001 FL-3.2.3 K1 D2
+Which review role makes sure that review meetings run effectively and that everyone can speak freely?
+= Moderator
+- Manager ~ The manager decides what is reviewed and provides resources.
+- Scribe ~ The scribe records anomalies and decisions.
+- Author ~ The author creates and fixes the work product.
+> The moderator, also called the facilitator, handles mediation, time management and a safe environment.
+
+# 3.2 c3-rol-002 FL-3.2.3 K1 D2
+Who takes overall responsibility for a review, such as deciding who takes part and organising when and where it happens?
+= The review leader
+- The scribe ~ The scribe collates anomalies and records information.
+- The author ~ The author creates the work product and fixes it.
+- The manager ~ The manager decides what to review and provides staff and time.
+> The review leader has overall responsibility for the review. The manager decides what is to be reviewed and provides the resources.
+
+# 3.2 c3-typ-001 FL-3.2.4 K2 D2
+A team needs the most formal review type, with metrics collected and the author not allowed to act as review leader. Which type fits?
+= Inspection
+- Walkthrough ~ A walkthrough is led by the author.
+- Technical review ~ This is led by a moderator but is less formal than an inspection.
+- Informal review ~ This has no defined process and needs no formal output.
+> Inspections follow the complete review process and aim to find as many anomalies as possible. Metrics are used to improve the process.
+
+# 3.2 c3-typ-002 FL-3.2.4 K2 D2
+An author leads colleagues through a new design to explain it, collect ideas and build a common understanding. Individual preparation is optional. Which review type is this?
+= Walkthrough
+- Inspection ~ In an inspection the author cannot be the review leader.
+- Technical review ~ This is done by technically qualified reviewers and led by a moderator.
+- Static analysis ~ This is done with tools and is not a review type.
+> A walkthrough is led by the author. It can serve many objectives, such as evaluating quality, educating reviewers, gaining consensus and generating ideas.
+
+# 3.2 c3-suc-001 FL-3.2.5 K1 D2
+Which factor contributes to successful reviews?
+= Splitting large work products into small chunks
+- Using review results to evaluate the participants ~ This destroys trust; participants must never be evaluated.
+- Reviewing the largest possible amount per session ~ Reviewers lose concentration in long sessions.
+- Setting objectives after the review has finished ~ Clear objectives and exit criteria must be set in advance.
+> Success factors include clear objectives, the right review type, small chunks, feedback to authors, enough time to prepare, management support and training.
+
+# 3.2 c3-suc-002 FL-3.2.5 K1 D2
+What should management do to help reviews succeed?
+= Support the review process and allow enough time for it
+- Attend each review meeting to judge the authors' work ~ This makes reviews threatening and less open.
+- Reward the reviewer who reports the most anomalies ~ This encourages quantity and competition over usefulness.
+- Require the same formal review type for all products ~ The type should fit the objectives, product and context.
+> Management support and adequate preparation time are named success factors. Reviews should be part of the organisation's culture.
+
+# 3.1 c3-bas-003 FL-3.1.1 K1 D2
+What does a work product need so that static analysis can be applied to it?
+= A structure against which it can be checked
+- An environment in which it can be executed ~ Static analysis does not execute the work product.
+- An author who takes part in the examination ~ Static analysis is usually done by a tool.
+- An approved list of expected test results ~ Expected results are used in dynamic testing.
+> Static analysis needs a structure, such as code, a model or text with a formal syntax.
+
+# 3.1 c3-val-003 FL-3.1.2 K2 D2 scenario
+A review of a draft specification brings testers, developers and a client together. They discover that they understood "active customer" in three different ways. Which value of static testing does this show best?
+= It creates a shared understanding among the stakeholders
+- It measures how fast the system answers its customers ~ Response time needs running software, so it is not measured statically.
+- It replaces the need for dynamic testing later on ~ The two complement each other.
+- It shows which of the participants works most carefully ~ Evaluating participants is never an objective.
+> Early static testing improves communication and creates a shared understanding, so different kinds of stakeholders should take part.
+
+# 3.2 c3-fee-002 FL-3.2.1 K1 D1
+What can happen when stakeholders are hardly involved during development?
+= The product may not meet their original or current vision
+- The number of failures at component level always increases ~ Low involvement does not necessarily change this.
+- Static analysis tools can no longer be used on the code ~ Tools do not depend on stakeholder involvement.
+- The review process loses its individual review activity ~ The activities of the review process stay the same.
+> Little involvement can lead to a product that misses the stakeholders' vision, with costly rework and missed deadlines.
+
+# 3.2 c3-fee-003 FL-3.2.1 K1 D2
+On what can a development team focus better thanks to frequent stakeholder feedback?
+= On the features that deliver the most value to stakeholders
+- On the features that are the easiest ones to implement ~ Feedback points to value and risk, not to easy work.
+- On finding out which stakeholder made the most changes ~ Feedback is not about blaming people.
+- On avoiding any change to the requirements that were agreed ~ Feedback helps to understand and implement changes earlier.
+> Feedback helps the team to focus on features with the most value and the most positive impact on identified risks.
+
+# 3.2 c3-pro-003 FL-3.2.2 K2 D2 scenario
+A review is about to start. The organiser checks that all participants can open the document, know their roles and have received the checklist. Which review activity is this?
+= Review initiation
+- Planning ~ Planning defines the scope, the exit criteria, the effort and the time.
+- Individual review ~ Here each reviewer examines the document alone.
+- Communication and analysis ~ Here the anomalies that were found are discussed.
+> Review initiation makes sure that everyone and everything is prepared to start the review.
+
+# 3.2 c3-rol-003 FL-3.2.3 K1 D2
+Who decides what is to be reviewed and provides staff and time for the review?
+= The manager
+- The moderator ~ The moderator makes sure that the meetings run effectively.
+- The review leader ~ The review leader organises the review and decides who is involved.
+- The author ~ The author creates and fixes the work product.
+> The manager decides what is reviewed and provides the resources.
+
+# 3.2 c3-typ-003 FL-3.2.4 K2 D2 scenario
+Three experienced database developers meet with a moderator. They have to agree on one of two storage designs and want to find anomalies in both. Which review type fits best?
+= Technical review
+- Walkthrough ~ A walkthrough is led by the author, not by a moderator.
+- Informal review ~ An informal review has no defined process and no moderator.
+- Inspection ~ An inspection aims at the maximum number of anomalies and collects metrics.
+> A technical review is done by technically qualified reviewers, led by a moderator, to gain consensus and make a technical decision.
+
+# 3.2 c3-suc-003 FL-3.2.5 K1 D2
+Which should NEVER be an objective of a review?
+= Evaluating the participants
+- Finding anomalies in the work product ~ This is a common objective of all review types.
+- Gaining consensus among the reviewers ~ This is an objective of walkthroughs and technical reviews.
+- Building confidence in the work product ~ This is a common objective of reviews.
+> Clear objectives help reviews to succeed, but evaluating the participants should never be one of them.

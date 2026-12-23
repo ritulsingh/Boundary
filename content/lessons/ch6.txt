@@ -1,0 +1,46 @@
+# 6.1 | Which kind of tool helps with which kind of work.
+## FL-6.1.1 K2 | Types of test tools
+| Tool type | Helps with |
+| --- | --- |
+| **Test management** | Managing the lifecycle, requirements, tests, defects and configuration |
+| **Static testing** | Reviews and static analysis |
+| **Test design and implementation** | Generating test cases, **test data** and test procedures |
+| **Test execution and coverage** | Running tests automatically and **measuring coverage** |
+| **Non-functional testing** | Tests that are difficult or impossible by hand, such as load tests |
+| **DevOps** | The delivery pipeline, workflow tracking, automated builds, CI/CD |
+| **Collaboration** | Communication |
+| **Scalability and deployment** | Virtual machines, **containers** |
+| **Anything else that helps testing** | Even a **spreadsheet** |
+
+!tip Look for the verb in the question. "Generate test data" is design and implementation. "Simulate 5,000 users" is non-functional. "Track defects and requirements" is test management. "Same environment everywhere" is containers.
+!trap A spreadsheet **is** a test tool when it is used for testing.
++ Any tool that helps testing is a test tool.
++ Match the task to the tool type.
+
+# 6.2 | What test automation gives you, and what can go wrong.
+## FL-6.2.1 K1 | Benefits and risks of test automation
+Buying a tool does not guarantee success. Every tool needs effort for introduction, maintenance and training.
+
+### Benefits
+- **Time saved** on repetitive manual work, such as regression tests, entering the same data or comparing results
+- **Fewer simple human errors**, through consistency and repeatability
+- **More objective assessment**, such as coverage, and measures too complicated for people
+- **Easier access to information** for management and reports: statistics, graphs, failure rates
+- **Shorter execution**, so defects are found earlier, feedback is faster and time to market is shorter
+- **More time for testers** to design new, deeper tests
+
+### Risks
+- **Unrealistic expectations** of the tool, its functions or its ease of use
+- **Wrong estimates** of the time, cost and effort to introduce it, maintain scripts and change the manual process
+- Using a tool where **manual testing** fits better
+- **Relying on it too much** and forgetting human critical thinking
+- **Depending on the vendor**, who may close, retire or sell the tool, or give poor support
+- **Open-source** software may be abandoned, or need frequent updates
+- The tool is **not compatible** with the development platform
+- The tool does not meet **regulatory or safety** requirements
+
+!trap "Automation replaces all manual testing" and "automation removes the need for testers" are never benefits. Maintenance effort is always there.
+!tip Benefits are about time, consistency, objectivity and information. Risks are about expectations, effort, dependence and fit.
++ A tool alone does not bring success.
++ Benefits: time, consistency, objectivity, information, speed.
++ Risks: expectations, estimates, over-reliance, vendor, compatibility.

@@ -1,0 +1,709 @@
+# 4.1 c4-ovw-001 FL-4.1.1 K2 D1
+On what are test cases based when black-box test techniques are used?
+= The specified behaviour of the test object
+- The internal structure of the test object ~ This is the basis of white-box techniques.
+- The tester's knowledge of past failures ~ This is the basis of experience-based techniques.
+- The developer's notes on the control flow ~ Control flow is internal structure, so this points to white-box techniques.
+> Black-box techniques, also called specification-based techniques, analyse specified behaviour without reference to the internal structure.
+
+# 4.1 c4-ovw-002 FL-4.1.1 K2 D2
+A component is rewritten in another language, but its required behaviour stays the same. Which existing test cases remain useful?
+= Those derived with black-box techniques
+- Those derived with white-box techniques ~ They depend on the old code structure and must be redone.
+- None, because all of the code is new ~ Tests based on behaviour do not depend on the implementation.
+- Only those that reached full branch coverage ~ Branch coverage was measured on the old structure.
+> Black-box test cases are independent of how the software is implemented, so they stay useful when the implementation changes but the behaviour does not.
+
+# 4.1 c4-ovw-003 FL-4.1.1 K2 D2
+When can test cases be created with white-box test techniques?
+= After the design or implementation of the test object exists
+- Before the requirements of the test object have been agreed ~ There is no structure to analyse at that point.
+- At any time, because the internal structure is not relevant ~ The internal structure is exactly what matters here.
+- Only after acceptance testing has been completed by users ~ There is no need to wait for acceptance testing.
+> White-box test cases depend on how the software is designed, so they can only be created after its design or implementation.
+
+# 4.1 c4-ovw-004 FL-4.1.1 K2 D2
+Which group contains only black-box test techniques?
+= Equivalence partitioning, decision table testing, state transition testing
+- Boundary value analysis, branch testing, exploratory testing ~ Branch testing is white-box; exploratory testing is experience-based.
+- Statement testing, branch testing, state transition testing ~ Statement and branch testing are white-box techniques.
+- Error guessing, checklist-based testing, equivalence partitioning ~ The first two are experience-based techniques.
+> The four black-box techniques in the syllabus are equivalence partitioning, boundary value analysis, decision table testing and state transition testing.
+
+# 4.1 c4-ovw-005 FL-4.1.1 K2 D2
+Which statement about experience-based test techniques is correct?
+= They can find defects that black-box and white-box techniques miss
+- They replace black-box and white-box techniques in Agile projects ~ They complement the other techniques in any lifecycle.
+- They give the same results, whoever the tester applying them is ~ Their effectiveness depends heavily on the tester's skills.
+- They need a complete and formal specification to be applied well ~ They are especially useful when specifications are poor.
+> Experience-based techniques use the knowledge of testers. They complement the other two categories.
+
+# 4.1 c4-ovw-006 FL-4.1.1 K2 D2
+How do test techniques support the tester?
+= They help to find a small but sufficient set of test cases in a systematic way
+- They guarantee that the selected test cases will find every remaining defect ~ No technique can guarantee this.
+- They make it possible to run all combinations of inputs within a short time ~ Exhaustive testing stays impossible; techniques help to choose.
+- They remove the need to look at the test basis when designing the test cases ~ Black-box techniques are built on the test basis.
+> Test techniques support test analysis (what to test) and test design (how to test), and help to define conditions, coverage items and test data.
+
+# 4.2 c4-ep-001 FL-4.2.1 K3 D2 calculation,scenario
+A museum sells tickets by age in whole years. Ages from 0 to 120 are accepted.
+
+| Age | Ticket |
+| --- | --- |
+| 0 to 5 | Free |
+| 6 to 17 | Reduced |
+| 18 to 64 | Full price |
+| 65 to 120 | Senior |
+
+What is the minimum number of test cases needed to cover all VALID equivalence partitions?
+= 4
+- 2 ~ One test cannot cover two partitions of the same input, so two tests cover only two partitions.
+- 6 ~ This also counts the invalid partitions below 0 and above 120.
+- 8 ~ This counts two boundaries for each partition, which is boundary value analysis.
+> There are four valid partitions, and one test case can cover only one age partition. So 4 test cases are needed.
+
+# 4.2 c4-ep-002 FL-4.2.1 K3 D2 calculation,scenario
+A parcel service accepts weights from 1 to 30 kg, in whole kilograms. Parcels from 1 to 10 kg cost €5, parcels from 11 to 30 kg cost €9. All other weights are rejected. Which set of inputs covers all equivalence partitions, valid and invalid?
+= 0, 7, 25, 40
+- 1, 10, 11, 30 ~ These are boundaries of the valid partitions; both invalid partitions are missed.
+- 0, 5, 10, 31 ~ No value lies in the partition 11 to 30.
+- 3, 12, 28, 35 ~ No value lies in the invalid partition below 1.
+> The partitions are: below 1, 1 to 10, 11 to 30, and above 30. The set 0, 7, 25, 40 has one value in each.
+
+# 4.2 c4-ep-003 FL-4.2.1 K3 D3 calculation,scenario
+A checkout form has two independent inputs, and all the combinations are allowed:
+
+* Payment: card, PayPal, invoice
+* Delivery: standard, express, pickup, locker
+
+What is the minimum number of test cases needed for Each Choice coverage?
+= 4
+- 3 ~ Three tests cannot cover four delivery options.
+- 7 ~ This adds the partitions, but one test can cover a payment and a delivery option together.
+- 12 ~ This is the number of all combinations (3 × 4).
+> Each Choice coverage needs every partition of every input to be used at least once. The largest set has 4 partitions, so 4 tests are enough.
+
+# 4.2 c4-ep-004 FL-4.2.1 K3 D2 calculation,scenario
+A thermostat reacts to the temperature in whole °C:
+
+| Temperature | Reaction |
+| --- | --- |
+| below 5 | Frost alarm |
+| 5 to 17 | Heating on |
+| 18 to 24 | Off |
+| 25 to 34 | Cooling on |
+| above 34 | Heat alarm |
+
+The tests use 8, 15, 20 and 40. What equivalence partition coverage do they reach?
+= 60%
+- 80% ~ This counts four tests, but 8 and 15 lie in the same partition.
+- 40% ~ Three partitions are covered, not two.
+- 100% ~ The partitions "below 5" and "25 to 34" are not covered.
+> 8 and 15 cover "5 to 17", 20 covers "18 to 24", and 40 covers "above 34". That is 3 of 5 partitions, or 60%.
+
+# 4.2 c4-bva-001 FL-4.2.2 K3 D2 calculation,scenario
+An order form accepts a quantity from 1 to 99 in whole numbers. Which values does 2-value boundary value analysis need?
+= 0, 1, 99, 100
+- 1, 2, 98, 99 ~ These neighbours lie inside the valid partition, not in the adjacent ones.
+- 0, 1, 2, 98, 99, 100 ~ 2 and 98 are extra. Neighbours inside the partition belong to the 3-value version.
+- 0, 50, 100 ~ This misses the boundaries 1 and 99.
+> The boundaries of the valid partition are 1 and 99. In the 2-value version each is tested with its nearest neighbour in the adjacent partition: 0 and 100.
+
+# 4.2 c4-bva-005 FL-4.2.2 K3 D2 calculation,scenario
+The length of a password falls into three partitions: up to 7 characters (too short), 8 to 20 characters (accepted) and from 21 characters (too long). Which lengths does 3-value boundary value analysis need around the limits 8 and 20?
+= 6, 7, 8, 9, 19, 20, 21, 22
+- 7, 8, 9, 19, 20, 21 ~ 7 and 21 are boundaries of their own partitions, so their neighbours 6 and 22 are needed too.
+- 7, 8, 20, 21 ~ This is the set for the 2-value version.
+- 6, 7, 8, 20, 21, 22 ~ This misses 9 and 19, the neighbours inside the accepted partition.
+> The boundary values are 7, 8, 20 and 21. In the 3-value version each is tested with both neighbours: 6, 7, 8 and 7, 8, 9 and 19, 20, 21 and 20, 21, 22. Without duplicates that is 6, 7, 8, 9, 19, 20, 21, 22.
+
+# 4.2 c4-bva-003 FL-4.2.2 K3 D3 calculation,scenario
+A courier charges €4 for parcels of 1 to 5 kg and €8 for parcels of 6 to 20 kg. Only whole numbers can be entered, and other weights are rejected. The 2-value boundary value analysis is applied to both valid partitions. The tests use 1, 5, 6 and 20. What coverage is reached, rounded to a whole number?
+= 67%
+- 100% ~ The neighbours 0 and 21 in the invalid partitions are missing.
+- 50% ~ This assumes 8 different values, but 5 and 6 are each other's neighbours and count once.
+- 80% ~ There are 6 values to cover, not 5.
+> The values to cover are 0, 1, 5, 6, 20 and 21. The tests cover 4 of these 6: 4 ÷ 6 × 100 = 67%.
+
+# 4.2 c4-bva-004 FL-4.2.2 K3 D3 scenario
+The rule is: "Customers aged 18 or older may register." The developer codes the condition by mistake as `age = 18` instead of `age >= 18`. Which test value reveals the defect?
+= 19, used by 3-value but not by 2-value boundary value analysis
+- 17, used by both 2-value and 3-value boundary value analysis ~ 17 is refused by both the right and the wrong condition.
+- 18, used by both 2-value and 3-value boundary value analysis ~ 18 is accepted by both the right and the wrong condition.
+- 16, used by 3-value but not by 2-value boundary value analysis ~ 16 is refused by both conditions, so it reveals nothing.
+> 19 should be accepted but the wrong code refuses it. The 3-value version (16, 17, 18, 19) finds this defect, while the 2-value version (17, 18) misses it.
+
+# 4.2 c4-dt-001 FL-4.2.3 K3 D2 calculation,scenario
+The price of an order depends on three independent conditions:
+
+* Member: yes or no
+* Order over €50: yes or no
+* Delivery: standard, express or pickup
+
+How many rules does the full decision table have?
+= 12
+- 7 ~ This adds the numbers of values (2 + 2 + 3) instead of multiplying them.
+- 8 ~ This treats delivery as a yes/no condition (2 × 2 × 2).
+- 9 ~ This is 3 × 3, which does not match the conditions.
+> A full table has one rule for each combination: 2 × 2 × 3 = 12.
+
+# 4.2 c4-dt-002 FL-4.2.3 K3 D2 scenario
+A library uses this decision table. A dash means that the condition does not matter.
+
+| Condition | R1 | R2 | R3 | R4 |
+| --- | --- | --- | --- | --- |
+| Valid card | F | T | T | T |
+| Unpaid fines | – | T | F | F |
+| More than 5 books on loan | – | – | T | F |
+| **Action** | Refuse | Pay first | Refuse | Lend |
+
+A reader has a valid card, unpaid fines and 7 books on loan. What is the expected result?
+= Pay first
+- Refuse, because of rule R1 ~ R1 applies only when the card is not valid.
+- Refuse, because of rule R3 ~ R3 needs the reader to have no unpaid fines.
+- Lend ~ R4 needs no unpaid fines and at most 5 books on loan.
+> Valid card = T and unpaid fines = T lead to R2. The dash in R2 means that the number of books does not matter.
+
+# 4.2 c4-dt-003 FL-4.2.3 K3 D3 calculation
+A full decision table has 8 columns. Two of them describe combinations that can never occur. The test cases exercise 3 of the remaining columns. What decision table coverage is reached?
+= 50%
+- 37.5% ~ This divides by all 8 columns, but infeasible columns are not coverage items.
+- 62.5% ~ This counts the two infeasible columns as covered (5 ÷ 8).
+- 75% ~ This is the share of feasible columns (6 ÷ 8), not the coverage.
+> Coverage items are the columns with feasible combinations: 8 − 2 = 6. So the coverage is 3 ÷ 6 = 50%.
+
+# 4.2 c4-dt-004 FL-4.2.3 K3 D2 scenario
+A parking app gives free parking to residents and to electric cars. Anyone else pays. In addition, any car that stays for more than 24 hours receives a warning. A tester builds a decision table. Which rule is specified correctly?
+= Resident: no, electric: yes, over 24 h: yes → free parking and warning
+- Resident: no, electric: no, over 24 h: yes → free parking and warning ~ Neither resident nor electric, so this driver must pay.
+- Resident: yes, electric: no, over 24 h: no → payment and no warning ~ Residents park for free.
+- Resident: yes, electric: yes, over 24 h: yes → free parking and no warning ~ Every stay over 24 hours receives a warning.
+> Free parking needs one of the two conditions "resident" or "electric". The warning depends only on the length of the stay.
+
+# 4.2 c4-st-001 FL-4.2.4 K3 D2 scenario
+A subscription starts in the state Trial. A dash marks an invalid transition.
+
+| State | pay | pause | resume | cancel |
+| --- | --- | --- | --- | --- |
+| Trial | Active | – | – | Ended |
+| Active | – | Paused | – | Ended |
+| Paused | – | – | Active | Ended |
+| Ended | – | – | – | – |
+
+Which event sequence contains an INVALID transition?
+= pay, pause, pause
+- pay, pause, resume, cancel ~ Trial, Active, Paused, Active, Ended: every step is valid.
+- pay, pause, cancel ~ Trial, Active, Paused, Ended: every step is valid.
+- cancel ~ Trial, Ended: this step is valid.
+> After "pay" and "pause" the subscription is Paused. The table has a dash for "pause" in that state.
+
+# 4.2 c4-st-002 FL-4.2.4 K3 D3 calculation,scenario
+A subscription starts in the state Trial. A dash marks an invalid transition.
+
+| State | pay | pause | resume | cancel |
+| --- | --- | --- | --- | --- |
+| Trial | Active | – | – | Ended |
+| Active | – | Paused | – | Ended |
+| Paused | – | – | Active | Ended |
+| Ended | – | – | – | – |
+
+Every test case begins in Trial. What is the minimum number of test cases for 100% all states coverage?
+= 1
+- 2 ~ One path through all four states exists, so a second test is not needed.
+- 4 ~ One test case can visit more than one state.
+- 6 ~ This is the number of valid transitions.
+> The sequence pay, pause, cancel visits Trial, Active, Paused and Ended. One test case covers all four states.
+
+# 4.2 c4-st-003 FL-4.2.4 K3 D3 calculation,scenario
+A subscription starts in the state Trial. A dash marks an invalid transition.
+
+| State | pay | pause | resume | cancel |
+| --- | --- | --- | --- | --- |
+| Trial | Active | – | – | Ended |
+| Active | – | Paused | – | Ended |
+| Paused | – | – | Active | Ended |
+| Ended | – | – | – | – |
+
+Two test cases are run:
+
+* T1: pay, pause, resume, cancel
+* T2: pay, cancel
+
+What valid transitions coverage do they reach together, rounded to a whole number?
+= 67%
+- 100% ~ Trial to Ended and Paused to Ended are never exercised.
+- 83% ~ This counts five transitions, but T2 adds nothing new to T1.
+- 25% ~ This divides by all 16 cells of the table instead of the 6 valid transitions.
+> T1 exercises 4 valid transitions. T2 repeats two of them. There are 6 valid transitions, so the coverage is 4 ÷ 6 = 67%.
+
+# 4.2 c4-st-004 FL-4.2.4 K3 D3 calculation,scenario
+A turnstile has three states and three events. A dash marks an invalid transition.
+
+| State | coin | push | service |
+| --- | --- | --- | --- |
+| Locked | Unlocked | – | Repair |
+| Unlocked | – | Locked | Repair |
+| Repair | – | – | Locked |
+
+How many transitions, valid and invalid, must the tests exercise or attempt to reach 100% all transitions coverage?
+= 9
+- 5 ~ These are the valid transitions only, which is valid transitions coverage.
+- 4 ~ These are the invalid transitions only.
+- 3 ~ This is the number of states, which is all states coverage.
+> All transitions coverage includes all valid transitions (5) and attempts to run all invalid ones (4). Together that is 9.
+
+# 4.3 c4-sta-001 FL-4.3.1 K2 D2 calculation
+How many test cases are needed at least to reach 100% statement coverage of this code?
+
+```
+READ total
+IF total > 100 THEN
+  discount = 10
+ENDIF
+PRINT total
+```
+= 1
+- 2 ~ Two are needed for branch coverage, but not for statement coverage.
+- 3 ~ One test with a total over 100 already runs every statement.
+- 0 ~ At least one test must be run to execute any statement.
+> A test with total = 150 runs all the statements, including the one inside the IF.
+
+# 4.3 c4-sta-002 FL-4.3.1 K2 D2 calculation
+A component has 50 executable statements. The test suite executes 40 of them. What is the statement coverage?
+= 80%
+- 125% ~ This divides the total by the executed statements; coverage cannot exceed 100%.
+- 40% ~ This is the number of statements, not the percentage.
+- 20% ~ This is the share of statements that were NOT executed.
+> Statement coverage = executed statements ÷ all executable statements × 100 = 40 ÷ 50 × 100 = 80%.
+
+# 4.3 c4-sta-003 FL-4.3.1 K2 D3
+A test suite reaches 100% statement coverage. Which conclusion is justified?
+= Every executable statement has been run at least once
+- Every outcome of each decision has been run at least once ~ This is branch coverage, which statement coverage does not guarantee.
+- Every defect that is located in a statement has been found ~ Some defects show only with certain data, such as a division by zero.
+- Every requirement has been fully implemented in the code ~ Code coverage does not reveal missing requirements.
+> Full statement coverage ensures that each executable statement has been exercised at least once. It does not show that all the decision logic has been tested.
+
+# 4.3 c4-bra-001 FL-4.3.2 K2 D2 calculation
+How many test cases are needed at least to reach 100% branch coverage of this code?
+
+```
+READ age, member
+IF age > 64 THEN
+  PRINT "Senior"
+ENDIF
+IF member = "yes" THEN
+  PRINT "Member"
+ENDIF
+```
+= 2
+- 1 ~ One test cannot make a decision both true and false.
+- 3 ~ Two tests can already cover both outcomes of both decisions.
+- 4 ~ This is the number of paths, which is not needed for branch coverage.
+> For example, age 70 with member "yes" makes both decisions true, and age 30 with member "no" makes both false.
+
+# 4.3 c4-bra-002 FL-4.3.2 K2 D2
+Which statement about statement coverage and branch coverage is correct?
+= 100% branch coverage guarantees 100% statement coverage
+- 100% statement coverage guarantees 100% branch coverage ~ An IF without ELSE can be fully covered by statements with one outcome only.
+- Both always need exactly the same number of test cases ~ Branch coverage may need more test cases.
+- Neither can be measured until acceptance testing starts ~ Both can be measured as soon as code can be run.
+> Branch coverage subsumes statement coverage: any set of tests with full branch coverage also has full statement coverage, but not the other way round.
+
+# 4.3 c4-bra-003 FL-4.3.2 K2 D2
+In branch testing, what is a branch?
+= A transfer of control between two nodes in the control flow graph
+- A copy of the code base on which one developer works in isolation ~ This is a branch in version control.
+- A single line of source code that can be executed by the computer ~ This is an executable statement.
+- A complete path through the component, from its entry to its exit ~ A path usually consists of many branches.
+> Branches may be unconditional, for straight-line code, or conditional, for the outcomes of a decision. The coverage items are the branches.
+
+# 4.3 c4-wbv-001 FL-4.3.3 K2 D2
+What is a strength of white-box testing compared with black-box testing?
+= It helps to find defects even if the specification is vague or outdated
+- It finds requirements that the developers have forgotten to implement ~ This is a weakness: code that is missing cannot be covered.
+- It can be done by testers who have no access to the internal structure ~ White-box testing needs the internal structure.
+- It shows whether the system meets the real needs of the business users ~ This is validation, which does not come from code structure.
+> The entire implementation is taken into account, so defects can be found even when the specification is vague, outdated or incomplete.
+
+# 4.3 c4-wbv-002 FL-4.3.3 K2 D3
+A team relies only on white-box testing and reaches 100% branch coverage. A specified export function was never implemented. What will most likely happen?
+= The tests will not reveal the omission, because there is no code to cover
+- The coverage tool will list the export function as an uncovered branch ~ The tool only knows about code that exists.
+- Branch coverage will fall below 100% as soon as the tests are repeated ~ Coverage relates to existing code and will not change.
+- The tests will fail, because the export function returns the wrong data ~ No test calls a function that does not exist.
+> Missing requirements are the main blind spot of white-box testing. Black-box tests derived from the specification would reveal the omission.
+
+# 4.4 c4-err-001 FL-4.4.1 K2 D2
+A tester knows that this team often forgets to handle empty lists, and designs tests for that. Which technique is the tester using?
+= Error guessing
+- State transition testing ~ No states or transitions are being modelled.
+- Statement testing ~ The tests are not derived from the code's statements.
+- Decision table testing ~ No combinations of conditions are being analysed.
+> Error guessing anticipates errors, defects and failures from the tester's knowledge: how the application worked before, typical developer errors and failures elsewhere.
+
+# 4.4 c4-err-002 FL-4.4.1 K2 D2
+What is a fault attack?
+= A methodical form of error guessing that uses a list of possible errors, defects and failures
+- An attempt by outsiders to break into a system in order to steal or change confidential data ~ This is a security attack, not a test technique.
+- A review meeting in which the author must defend the work product against severe criticism ~ Reviews should be constructive, and this is not a review type.
+- A load test that adds more and more users until the system under test finally stops working ~ This is stress testing.
+> The tester creates or acquires a list of possible errors, defects and failures, and designs tests that expose them.
+
+# 4.4 c4-exp-001 FL-4.4.2 K2 D2
+When is exploratory testing most useful?
+= When there are few specifications or there is great time pressure
+- When every test must be repeated in exactly the same way ~ Scripted or automated tests suit this better.
+- When testers are new and have no knowledge of the domain ~ It works best with experienced testers who know the domain.
+- When a regulation demands fully documented test procedures ~ This calls for formal, predefined tests.
+> Exploratory testing helps when specifications are few or inadequate, or time is short. It also complements more formal techniques.
+
+# 4.4 c4-exp-002 FL-4.4.2 K2 D2
+What characterises exploratory testing?
+= Tests are designed, executed and evaluated while the tester learns
+- Tests are designed in full detail before the first one is executed ~ This describes scripted testing.
+- Tests are generated by a tool from a formal model of the system ~ This describes model-based testing.
+- Tests are chosen at random without any objective or evaluation ~ Exploratory testing has objectives and is evaluated.
+> Learning, design, execution and evaluation happen at the same time. The tester uses the results to decide what to look at next.
+
+# 4.4 c4-exp-003 FL-4.4.2 K2 D2
+In session-based exploratory testing, what is the role of the test charter?
+= It gives the test objectives that guide the time-boxed session
+- It lists each step and expected result in the order of running ~ This is a test procedure, not a charter.
+- It records the number of hours that each tester has worked on ~ This is a timesheet.
+- It defines who may approve the release of the product to users ~ This is not the purpose of a charter.
+> The tester works in a defined time box, guided by a charter with objectives. A debriefing with stakeholders often follows.
+
+# 4.4 c4-chk-001 FL-4.4.3 K2 D2
+Which item belongs on a good checklist for checklist-based testing?
+= Are all error messages written in language that users understand?
+- Are all of the variables initialised, as checked by the compiler? ~ Items that can be checked automatically should not be on the list.
+- Is the entry criterion "test environment is available" fulfilled? ~ Entry and exit criteria do not belong on the checklist.
+- Is the software good? ~ This is too general to be checked.
+> Checklist items are often phrased as questions and can be checked separately and directly. They come from experience, user needs and knowledge of failures.
+
+# 4.4 c4-chk-002 FL-4.4.3 K2 D2
+Why should checklists be updated regularly?
+= Developers learn to avoid the same errors, so old items find less
+- Each checklist may legally be used only once in the same project ~ There is no such rule.
+- Checklists must get longer with every release to stay effective ~ Checklists that are too long become less useful.
+- The items have to match the statements in the code line by line ~ Checklists are not derived from code statements.
+> Items gradually lose effectiveness, and new ones should be added for newly found high-severity defects. The list should still not grow too long.
+
+# 4.5 c4-usr-001 FL-4.5.1 K2 D2
+What do the "3 Cs" of a user story stand for?
+= Card, conversation, confirmation
+- Code, compile, commit ~ These are coding steps.
+- Cost, coverage, criteria ~ These are not the aspects of a user story.
+- Customer, contract, change ~ These are not the aspects of a user story.
+> Card is the medium that describes the story, conversation explains how the software will be used, and confirmation is the acceptance criteria.
+
+# 4.5 c4-usr-002 FL-4.5.1 K2 D2
+A stakeholder cannot say how to test a user story. What does this most likely indicate?
+= The story is not clear enough, or it has no value for the stakeholder
+- The story is too small, so it must be merged with some other stories ~ Small stories are generally easier to test.
+- The story needs a white-box technique, so developers should test it ~ The problem lies in the story, not in the technique.
+- The story is finished, so it can be moved straight into the release ~ A story that nobody can test is not ready for development.
+> Good stories follow INVEST: independent, negotiable, valuable, estimable, small and testable. Not knowing how to test a story is a warning sign.
+
+# 4.5 c4-acc-001 FL-4.5.2 K2 D2
+Which statement describes acceptance criteria for a user story?
+= Conditions the implementation must meet to be accepted by stakeholders
+- Tasks that developers must finish before they can take a new user story ~ This describes a working rule for the team, not the story's acceptance.
+- Skills a tester must have in order to join the project's acceptance team ~ Acceptance criteria concern the product, not the testers.
+- Defects that the customer agrees to accept in the first product release ~ Known defects are not acceptance criteria.
+> Acceptance criteria define the scope of the story, create consensus, describe positive and negative scenarios and serve as a basis for acceptance testing.
+
+# 4.5 c4-acc-002 FL-4.5.2 K2 D2
+Which acceptance criterion is written in the scenario-oriented format?
+= Given my basket is empty, when I open checkout, then I see a hint to add items
+- Orders of €50 or more are shipped for free; all others cost €4.90 for shipping ~ This is a rule-oriented criterion.
+- The basket shows at most 20 items per page, sorted by the time they were added ~ This is a rule-oriented criterion.
+- As a customer, I want to save my basket, so that I can finish my order later on ~ This is a user story, not an acceptance criterion.
+> The two common formats are scenario-oriented, such as Given/When/Then, and rule-oriented, such as a bullet list or a table of inputs and outputs.
+
+# 4.5 c4-atd-001 FL-4.5.3 K3 D2 scenario
+User story: "As a registered user, I want to reset my password by email, so that I can log in again."
+
+Acceptance criteria: the link is valid for 30 minutes, and it can be used only once.
+
+The team uses ATDD. Which test case should be written FIRST?
+= Use a new link within 30 minutes: the password is changed and login works
+- Use a link after 45 minutes: a message says that the link is no longer valid ~ This is a good negative test, but it comes after the positive ones.
+- Use the same link a second time: a message says that it was already used ~ This is a good negative test, but it comes after the positive ones.
+- Send 5,000 reset requests in one minute: each email arrives in 10 seconds ~ Non-functional tests come later, and no criterion covers this.
+> In ATDD the first test cases are usually positive and confirm the correct behaviour without exceptions. Negative tests follow, and then non-functional ones.
+
+# 4.5 c4-atd-002 FL-4.5.3 K3 D2 scenario
+User story: "As a member, I want to borrow e-books, so that I can read on my phone."
+
+Acceptance criteria:
+
+* A member can borrow up to 5 e-books at the same time.
+* A loan ends automatically after 14 days.
+
+Which test case fits this story and its criteria?
+= A member with 5 loans tries to borrow another e-book and is refused
+- A member pays a late fee because the e-book was returned after 20 days ~ Loans end automatically, and fees are not part of the story.
+- A guest without an account borrows an e-book and reads it on a laptop ~ The story covers members only.
+- A member with 3 loans tries to borrow another e-book and is refused ~ The limit is 5, so this loan must be accepted.
+> Test cases in ATDD must cover the acceptance criteria and must not go beyond the user story. Refusing a sixth loan tests the limit of 5.
+
+# 4.5 c4-atd-003 FL-4.5.3 K3 D3 scenario
+A team applies ATDD to a new story about gift vouchers. In what order should these steps take place?
+
+1. Write the test cases, based on the acceptance criteria
+2. Implement the story, so that the tests pass
+3. Discuss the story in a specification workshop and resolve ambiguities
+4. Automate the test cases, so that they become executable requirements
+= 3, 1, 4, 2
+- 1, 3, 2, 4 ~ The story must be analysed and clarified before test cases are written.
+- 3, 2, 1, 4 ~ ATDD is a test-first approach, so the tests come before the implementation.
+- 2, 3, 1, 4 ~ Implementing first is the opposite of a test-first approach.
+> ATDD starts with a specification workshop. Test cases are then created, and can be automated. The developers implement the story to make them pass.
+
+# 4.2 c4-ep-005 FL-4.2.1 K3 D2 calculation,scenario
+A shop gives a discount on the order total. Totals are in whole euros.
+
+| Total | Discount |
+| --- | --- |
+| below 0 | refused |
+| 0 to 49 | none |
+| 50 to 199 | 5% |
+| 200 and more | 10% |
+
+The tests use the totals 20, 60, 150 and 250. Which one test must be added to reach 100% equivalence partitioning coverage?
+= −5
+- 199 ~ The partition 50 to 199 is already covered by 60 and 150.
+- 0 ~ The partition 0 to 49 is already covered by 20.
+- 1000 ~ The partition from 200 is already covered by 250.
+> There are four partitions. The tests cover three of them: 60 and 150 lie in the same one. The invalid partition below 0 is missing.
+
+# 4.2 c4-ep-006 FL-4.2.1 K3 D3 calculation,scenario
+A form has two inputs, and all the combinations are allowed:
+
+- Age group: child, adult, senior
+- Membership: none, basic, gold, staff
+
+These test cases already exist: child with none, adult with basic, senior with basic. How many more test cases are needed at least for 100% Each Choice coverage?
+= 2
+- 1 ~ Gold and staff are both still missing, and one test case can hold only one membership.
+- 9 ~ This is the number of combinations that are left, which Each Choice does not ask for.
+- 4 ~ This is the size of the larger set. Two of its partitions are already covered.
+> All age groups are covered. For membership, gold and staff are missing. Each needs its own test case, with any age group.
+
+# 4.2 c4-bva-006 FL-4.2.2 K3 D3 calculation,scenario
+A gym accepts members aged 16 to 80. The partitions are: up to 15, 16 to 80, and from 81. The tests use the ages 15, 16, 17, 79, 80 and 81. What is the 3-value boundary value coverage around the limits 16 and 80?
+= 75%
+- 100% ~ 14 and 82 are missing. They are neighbours of the boundaries 15 and 81.
+- 50% ~ All six test values are needed by the technique, so 6 of 8 are covered.
+- 60% ~ There are 8 values to cover, not 10. Duplicates count once.
+> The boundaries are 15, 16, 80 and 81. With both neighbours of each, the values are 14, 15, 16, 17, 79, 80, 81 and 82. The tests cover 6 of 8: 75%.
+
+# 4.2 c4-bva-007 FL-4.2.2 K3 D2 scenario
+The rule is: "Delivery is free for orders of €50 or more." Orders are in whole euros. By mistake, the code uses `total > 50`. Which test value reveals the defect?
+= 50
+- 49 ~ 49 has to pay for delivery under both the rule and the wrong code.
+- 51 ~ 51 gets free delivery under both the rule and the wrong code.
+- 100 ~ 100 gets free delivery under both the rule and the wrong code.
+> At 50 the rule gives free delivery, but the wrong code does not. Defects like this one sit exactly on the boundary.
+
+# 4.2 c4-dt-005 FL-4.2.3 K3 D2 scenario
+A shop uses this decision table.
+
+| Condition | R1 | R2 | R3 | R4 |
+| --- | --- | --- | --- | --- |
+| Order over €100 | T | T | F | F |
+| Member | T | F | T | F |
+| **Action** | | | | |
+| Free delivery | X | X | X | |
+| Gift | X | | | |
+
+A member orders goods for €120. The system gives free delivery but no gift. What follows from this?
+= The result does not match rule R1, so a failure was observed
+- The result matches rule R2, so the test has passed as expected ~ R2 is for customers who are not members.
+- The result matches rule R3, so the test has passed as expected ~ R3 is for orders that are not over €100.
+- The table has no rule for this case, so the test is not valid ~ R1 covers members with orders over €100.
+> Both conditions are true, so R1 applies. It requires free delivery and a gift. The gift is missing.
+
+# 4.2 c4-dt-006 FL-4.2.3 K3 D2 calculation
+A decision table has two conditions with the values yes and no, and one condition with the values low, medium and high. Two of the combinations are infeasible. The test cases exercise 6 different feasible columns. What is the decision table coverage?
+= 60%
+- 50% ~ This divides by all 12 columns. Infeasible ones do not count.
+- 75% ~ This assumes 8 columns. The third condition has three values.
+- 83% ~ This is the share of feasible columns, 10 of 12, not the coverage.
+> A full table has 2 × 2 × 3 = 12 columns. 10 of them are feasible. 6 ÷ 10 × 100 = 60%.
+
+# 4.2 c4-st-005 FL-4.2.4 K3 D3 scenario
+A document starts in the state Draft. A dash marks an invalid transition.
+
+| State | submit | reject | approve | archive |
+| --- | --- | --- | --- | --- |
+| Draft | Review | – | – | – |
+| Review | – | Draft | Published | – |
+| Published | – | – | – | Archived |
+| Archived | – | – | – | – |
+
+Which test case is best suited to test one invalid transition for all transitions coverage?
+= submit, archive
+- submit, approve, archive ~ Every step here is a valid transition.
+- submit, reject, submit ~ Every step here is a valid transition.
+- approve, archive, reject ~ This tries several invalid transitions at once, so one defect could mask another.
+> After submit, the document is in Review, where archive is invalid. Only one invalid transition per test case should be tried, to avoid defect masking.
+
+# 4.2 c4-st-006 FL-4.2.4 K3 D2 calculation,scenario
+A document starts in the state Draft. A dash marks an invalid transition.
+
+| State | submit | reject | approve | archive |
+| --- | --- | --- | --- | --- |
+| Draft | Review | – | – | – |
+| Review | – | Draft | Published | – |
+| Published | – | – | – | Archived |
+| Archived | – | – | – | – |
+
+One test case runs: submit, approve, archive. Which coverage does it reach?
+= All states 100%, valid transitions 75%
+- All states 75%, valid transitions 75% ~ Draft, Review, Published and Archived are all visited.
+- All states 100%, valid transitions 100% ~ The transition from Review back to Draft is never used.
+- All states 100%, valid transitions 19% ~ This divides by all 16 cells, which is the base for all transitions coverage.
+> The test visits all 4 states. It uses 3 of the 4 valid transitions, so 75%. Reject is missing.
+
+# 4.3 c4-sta-004 FL-4.3.1 K2 D2
+A test suite reaches 100% statement coverage, yet a division by zero is found in production. How is that possible?
+= The defect depends on the data, and no test used a divisor of 0
+- The statement with the division was never executed by the tests ~ With 100% statement coverage, every statement has been executed.
+- The coverage tool counts comments and empty lines as statements ~ Only executable statements are counted.
+- Statement coverage measures requirements, not the program code ~ Statement coverage measures code.
+> Executing a statement does not reveal every defect in it. Some defects show only with certain data.
+
+# 4.3 c4-bra-004 FL-4.3.2 K2 D2 calculation
+The control flow graph of a component has 20 branches: 8 conditional and 12 unconditional. The tests exercise 15 branches. What is the branch coverage?
+= 75%
+- 100% ~ Five of the 20 branches have not been exercised.
+- 40% ~ This is the share of conditional branches, 8 of 20.
+- 60% ~ This is the share of unconditional branches, 12 of 20.
+> Branch coverage counts conditional and unconditional branches: 15 ÷ 20 × 100 = 75%.
+
+# 4.3 c4-wbv-003 FL-4.3.3 K2 D2
+A team uses only black-box testing. What does it lack compared with a team that also uses white-box testing?
+= An objective measure of how much of the code was exercised
+- A way to test the system against its specified behaviour ~ This is exactly what black-box testing provides.
+- A way to find requirements that have not been implemented ~ Black-box testing can find these; white-box testing may miss them.
+- A way to design test cases before the code is available ~ Black-box tests can be designed before the code exists.
+> Black-box testing alone gives no measure of actual code coverage. White-box measures show where more tests are needed.
+
+# 4.3 c4-wbv-004 FL-4.3.3 K2 D2
+How can white-box techniques be used in static testing?
+= By walking through code or pseudocode that cannot be executed yet
+- By running the code with a tool that measures the response times ~ Running the code is dynamic testing.
+- By asking users which functions of the system they find useful ~ This has nothing to do with the structure of the code.
+- By generating test data at random and comparing the test results ~ Comparing results needs execution, so it is dynamic testing.
+> White-box techniques suit dry runs and reviews of code that is not ready for execution, and logic that can be drawn as a control flow graph.
+
+# 4.4 c4-err-003 FL-4.4.1 K2 D2
+On which knowledge is error guessing typically based?
+= Failures that have occurred in similar applications
+- The number of branches in the control flow graph ~ This is the basis for branch testing, a white-box technique.
+- The columns of a table with all the business rules ~ This is the basis for decision table testing.
+- The boundaries between ordered equivalence partitions ~ This is the basis for boundary value analysis.
+> Error guessing uses the tester's knowledge: how the application worked before, typical mistakes of developers, and failures in similar applications.
+
+# 4.4 c4-err-004 FL-4.4.1 K2 D2 scenario
+From old defect reports, a tester builds a list of typical failures in upload functions: empty file, very long name, lost connection. The tester then designs one test for each item. What is this called?
+= Fault attacks
+- Exploratory testing ~ There, tests are designed and run while learning, without a prepared list of failures.
+- Statement testing ~ This is based on the code, not on known failures.
+- Equivalence partitioning ~ This divides data into groups that are treated the same way.
+> Fault attacks are a methodical way to do error guessing: make a list of possible errors, defects and failures, and design tests for them.
+
+# 4.4 c4-exp-004 FL-4.4.2 K2 D2
+What usually takes place at the end of an exploratory test session?
+= A debriefing with stakeholders who are interested in the results
+- An approval of the detailed test cases that will be used next ~ Exploratory testing does not need test cases approved in advance.
+- A calculation of the statement coverage reached in the session ~ This is part of white-box testing.
+- An inspection of the test charter with a scribe and a moderator ~ The charter guides the session. It is not inspected at the end.
+> In session-based testing, a time-boxed session is usually followed by a debriefing with interested stakeholders.
+
+# 4.4 c4-chk-003 FL-4.4.3 K2 D2
+What is typical of testing with high-level checklists compared with detailed test cases?
+= Coverage may be greater, but the tests are less repeatable
+- Coverage is always lower, but the tests are more repeatable ~ High-level items leave room for variation, so repeatability goes down.
+- The tests can be run only by tools, because the items are short ~ Checklists should not hold items that tools can check automatically.
+- The tests need no experience, because the list covers everything ~ Checklist-based testing is experience-based, and no list covers everything.
+> High-level checklists lead to some variation in the actual testing. This can increase coverage and reduce repeatability.
+
+# 4.4 c4-chk-004 FL-4.4.3 K2 D2
+Which item should NOT be on a checklist for checklist-based testing?
+= Does the code follow the naming rules that our static analysis tool checks?
+- Does each form keep the data that was typed in when an error is shown? ~ This can be checked separately and directly by a tester.
+- Can the user leave every page without losing the items in the basket? ~ This can be checked separately and directly by a tester.
+- Does each warning tell the user what to do next in simple language? ~ This can be checked separately and directly by a tester.
+> Checklists should not contain items that can be checked automatically, items for entry or exit criteria, or items that are too general.
+
+# 4.5 c4-usr-003 FL-4.5.1 K2 D2 scenario
+"As a user, I want the whole shop to be faster, cheaper and nicer, so that I am happy." Which INVEST properties does this story clearly lack?
+= Small and testable
+- Independent and valuable ~ Nothing in the story shows a dependency, and it names a benefit.
+- Negotiable and valuable ~ The story leaves much open to discussion, and it names a benefit.
+- Independent and negotiable ~ Nothing shows a dependency, and the story is open to discussion.
+> The story covers the whole shop, so it is not small. "Nicer" cannot be checked, so it is not testable. It cannot be estimated well either.
+
+# 4.5 c4-acc-003 FL-4.5.2 K2 D2
+Which acceptance criterion is written in the rule-oriented format?
+= Password: at least 10 characters, one digit, one capital letter
+- Given I am logged in, when I choose "Log out", then I see the start page ~ Given/When/Then is the scenario-oriented format.
+- As a customer, I want to pay by card, so that I do not need any cash ~ This is a user story, not an acceptance criterion.
+- Given my card has expired, when I pay, then I am asked for another card ~ Given/When/Then is the scenario-oriented format.
+> Rule-oriented criteria are, for example, bullet lists to verify, or tables that map inputs to outputs.
+
+# 4.5 c4-atd-004 FL-4.5.3 K3 D2 scenario
+User story: "As a driver, I want to extend my parking time in the app, so that I do not have to walk back to the car."
+
+Acceptance criteria:
+
+- The time can be extended only while the ticket is valid
+- The total time is at most 4 hours
+
+Which test case fits this story best?
+= A driver with a valid 3-hour ticket adds 1 hour; the ticket is now valid for 4 hours
+- A driver with a valid 3-hour ticket adds 2 hours; the ticket is now valid for 5 hours ~ This contradicts the limit of 4 hours.
+- A driver with an expired ticket adds 1 hour; the ticket is now valid for 1 more hour ~ The time can be extended only while the ticket is valid.
+- A driver enters a new licence plate in the profile; the app shows the new plate ~ This behaviour is not part of the story.
+> ATDD test cases follow the acceptance criteria and do not go beyond the story. A valid ticket that ends up at exactly 4 hours meets both criteria.
+
+# 4.5 c4-atd-005 FL-4.5.3 K3 D2 scenario
+User story: "As a manager, I want to approve holiday requests online, so that my team gets an answer quickly."
+
+Acceptance criteria:
+
+- Only the direct manager can approve a request
+- The employee gets an email after the decision
+
+The team has these test cases:
+
+1. The direct manager approves a request; the employee gets an email
+2. A manager of another team tries to approve the request; access is refused
+3. With 200 open requests, the list opens within 2 seconds
+
+In which order are they typically created in ATDD?
+= 1, 2, 3
+- 2, 1, 3 ~ Positive test cases come before negative ones.
+- 3, 1, 2 ~ Non-functional qualities are covered last.
+- 1, 3, 2 ~ Negative test cases come before non-functional ones.
+> Typically the positive test cases come first, then the negative ones, then non-functional qualities such as performance.
+
+# 4.5 c4-atd-006 FL-4.5.3 K3 D3 scenario
+User story: "As a customer, I want to rate a product, so that others can decide more easily."
+
+Acceptance criteria:
+
+- Only customers who bought the product can rate it
+- A rating has 1 to 5 stars
+
+The team already has this test case: "A customer who bought a lamp gives it 4 stars; the rating is shown." Which test case should be added next?
+= A customer who did not buy the lamp tries to rate it and is refused
+- A customer who bought a chair gives it 4 stars; the rating is shown ~ This repeats the same characteristic as the existing test case.
+- A customer who bought the lamp returns it and gets the money back ~ Returning goods is not part of this story.
+- A customer who bought the lamp gives it 6 stars; the rating is shown ~ A rating has at most 5 stars, so this contradicts the criteria.
+> The first criterion has no negative test yet. No two test cases should describe the same characteristic, and none should go beyond the story.

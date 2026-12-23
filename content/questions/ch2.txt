@@ -1,0 +1,303 @@
+# 2.1 c2-sdl-001 FL-2.1.1 K2 D2
+How does a sequential development model usually affect testing?
+= Dynamic testing is not possible in the early phases, because no code exists yet
+- Testers cannot take part in the early phases, because no code has been written ~ Testers can review requirements and design tests in the early phases.
+- Each iteration delivers an increment, which needs fast and frequent regression tests ~ This describes iterative and incremental models.
+- All test documentation can be left out, because the phases are already documented ~ Sequential models usually have more documentation, not less.
+> In sequential models executable code appears late. Testers join early for requirement reviews, test analysis and design, but dynamic testing starts later.
+
+# 2.1 c2-sdl-002 FL-2.1.1 K2 D2
+A team delivers a working increment every two weeks. What does this mean for its testing?
+= Regression testing is needed often, which makes test automation valuable
+- Static testing should be dropped, because each increment is small in size ~ Static testing is useful in every iteration.
+- System testing should wait until the last increment has been delivered ~ Each increment may be tested at all test levels.
+- Extensive test documentation should be written before the first increment ~ Frequent change favours lightweight documentation.
+> Each increment can break what worked before. Fast feedback and extensive, automated regression tests keep up with frequent delivery.
+
+# 2.1 c2-gpr-001 FL-2.1.2 K1 D2
+Which is a good testing practice in every software development lifecycle model?
+= For every development activity there is a corresponding test activity
+- For every developer in the team there is exactly one dedicated tester ~ No fixed ratio is recommended.
+- Test design starts as soon as the related code has been completed ~ Analysis and design should begin during the matching development phase.
+- All test levels share the same test objectives to stay consistent ~ Each level should have its own specific objectives.
+> Good practices: matching test activities for every development activity, specific objectives per level, early test analysis and design, and testers reviewing drafts.
+
+# 2.1 c2-gpr-002 FL-2.1.2 K1 D2
+When should testers become involved in reviewing a work product such as a requirements specification?
+= As soon as drafts of the work product are available
+- After the work product has been formally approved ~ Waiting for approval makes defects more expensive to fix.
+- When the first build is ready for system testing ~ By then, the defects have already been built into the code.
+- Once all test cases for that product are written ~ Reviewing first avoids designing tests from a faulty basis.
+> Reviewing drafts early supports the shift-left approach and finds defects before they spread.
+
+# 2.1 c2-tfd-001 FL-2.1.3 K1 D2
+Which approach writes tests in Given/When/Then form, in simple language that stakeholders understand?
+= Behaviour-driven development (BDD)
+- Test-driven development (TDD) ~ TDD directs coding through developer-written, code-level test cases.
+- Acceptance test-driven development (ATDD) ~ ATDD derives tests from acceptance criteria but does not itself define this format.
+- Feature-driven development (FDD) ~ FDD is a development method, not one of the test-first approaches in the syllabus.
+> BDD expresses the desired behaviour with test cases in simple natural language, usually Given/When/Then. These can be turned into executable tests.
+
+# 2.1 c2-tfd-002 FL-2.1.3 K1 D2
+What do TDD, ATDD and BDD have in common?
+= Tests are defined before the code is written
+- Tests are written by the business stakeholders ~ In TDD, developers write the tests.
+- Tests are discarded once the code passes them ~ The tests remain as automated tests that protect later changes.
+- Tests are run by hand to give early feedback ~ The tests are typically automated.
+> All three are test-first approaches. They support shift left and an iterative model, and their tests may live on as automated regression tests.
+
+# 2.1 c2-dev-001 FL-2.1.4 K2 D2
+Which is a benefit of DevOps for testing?
+= Fast feedback on code quality through continuous integration
+- Manual testing is no longer needed from the users' viewpoint ~ Manual testing is still needed, especially from the user's perspective.
+- The delivery pipeline sets itself up and needs no maintenance ~ The pipeline must be defined and maintained, which is a challenge.
+- Test automation can be left until after the first live release ~ DevOps depends on automation in the pipeline from the start.
+> CI runs component tests and static analysis on each change, so developers learn quickly whether a change harms existing code.
+
+# 2.1 c2-dev-002 FL-2.1.4 K2 D3
+Which is a challenge of introducing DevOps?
+= Test automation needs extra resources and can be hard to establish
+- Non-functional characteristics become less visible to the whole team ~ DevOps increases the view on characteristics such as performance.
+- The risk of regression grows, because fewer tests can be automated ~ Automated regression tests lower this risk.
+- Developers receive feedback on their changes later than they used to ~ Feedback becomes faster.
+> The pipeline must be defined and set up, CI/CD tools introduced and maintained, and automation built. All of this takes effort.
+
+# 2.1 c2-shl-001 FL-2.1.5 K2 D2
+Which is an example of the shift-left approach?
+= Performance testing at component level as soon as components are available
+- Moving system testing to the end of the project to give developers more time ~ This moves testing later, to the right.
+- Replacing the tests at the higher test levels by tests at the component level ~ Shift left does not mean neglecting later testing.
+- Asking users to report failures in the live system during the first few weeks ~ Monitoring in production happens late in the lifecycle.
+> Shift left means testing earlier, for example reviewing specifications, writing tests before code, using CI, running static analysis and starting non-functional tests early.
+
+# 2.1 c2-ret-001 FL-2.1.6 K2 D2
+What is the main testing benefit of holding retrospectives?
+= Process improvements are identified, which raises the effectiveness of testing
+- Defects in the current code are found and corrected before the next iteration ~ Retrospectives look at how the team works, not at the code.
+- Each tester's performance is assessed for the annual review with management ~ Retrospectives are not personal appraisals.
+- The product owner formally accepts the user stories done in the last iteration ~ Acceptance happens elsewhere, for example in an iteration review.
+> Participants discuss what went well, what did not and how to improve. Results are recorded, often in the test completion report, and followed up.
+
+# 2.2 c2-lev-001 FL-2.2.1 K2 D2
+Which test level focuses on the interactions between a system and external services, such as a payment provider?
+= System integration testing
+- Component integration testing ~ This looks at interfaces between components inside one system.
+- Component testing ~ This tests components in isolation.
+- System testing ~ This looks at the behaviour of the whole system itself.
+> System integration testing covers the interfaces of the system under test with other systems and external services, ideally in an environment like the operational one.
+
+# 2.2 c2-lev-002 FL-2.2.1 K2 D2
+Which statement about component testing is correct?
+= It is normally done by developers in their development environment
+- It is normally done by an independent team in a live environment ~ This does not describe a low-level test close to the code.
+- It checks the end-to-end behaviour of the system as users see it ~ End-to-end behaviour is checked in system testing.
+- It confirms that the business is ready to deploy the new system ~ Readiness for deployment is the focus of acceptance testing.
+> Component testing, or unit testing, tests components in isolation. It often needs support such as test harnesses or unit test frameworks.
+
+# 2.2 c2-lev-003 FL-2.2.1 K2 D2
+Potential customers try a new game in their own homes, at their own convenience, before its release. What kind of testing is this?
+= Beta testing
+- Alpha testing ~ Alpha testing takes place at the developing organisation's site.
+- Operational acceptance testing ~ This checks operations tasks such as backup and recovery.
+- System integration testing ~ This checks interfaces with other systems.
+> Alpha and beta testing are forms of acceptance testing. Beta testing is done by potential or existing customers at their own locations.
+
+# 2.2 c2-lev-004 FL-2.2.1 K2 D3
+Which attribute distinguishes one test level from another?
+= The typical defects and failures it is expected to find
+- The number of testers who are available in the project ~ Staffing may vary at any level and does not define it.
+- The test management tool in which its tests are stored ~ One tool can serve every level.
+- The colour scheme of the reports sent to stakeholders ~ Report styling has nothing to do with test levels.
+> Levels differ by test object, test objectives, test basis, typical defects and failures, and approach and responsibilities.
+
+# 2.2 c2-typ-001 FL-2.2.2 K2 D2
+A team measures how many users can log in at the same time before response time exceeds two seconds. Which test type is this?
+= Non-functional testing
+- Functional testing ~ This would check whether login does what it should.
+- White-box testing ~ This would derive tests from the internal structure.
+- Confirmation testing ~ This would check that a defect has been fixed.
+> Response time under load is about how well the system behaves. This is performance efficiency, a non-functional quality characteristic.
+
+# 2.2 c2-typ-002 FL-2.2.2 K2 D2
+Which statement about test types and test levels is correct?
+= All four test types can be applied at every test level
+- White-box testing can be applied only at the component level ~ Structure exists at other levels too, such as menus or call flows.
+- Non-functional testing should start only once system testing is done ~ Late discovery of non-functional defects is a serious threat to a project.
+- Functional testing can be applied only at the acceptance level ~ Functions can be tested at every level.
+> Functional, non-functional, black-box and white-box testing apply at all levels, with a different focus at each.
+
+# 2.2 c2-typ-003 FL-2.2.2 K2 D2
+What is the main objective of black-box testing?
+= To check the system's behaviour against its specifications
+- To cover the internal structure to an acceptable level ~ This is the main objective of white-box testing.
+- To find which developer made the most coding mistakes ~ Testing does not aim to rate people.
+- To check that no code was changed since the last build ~ This is a configuration management concern.
+> Black-box testing derives tests from documentation outside the test object, without looking at its internal structure.
+
+# 2.2 c2-con-001 FL-2.2.3 K2 D2
+Version 2.1 fixes a defect in the tax calculation. The tester repeats the test that failed, then runs tests for invoicing and reports. What are these two activities?
+= First confirmation testing, then regression testing
+- First regression testing, then confirmation testing ~ This is the wrong way round.
+- First debugging, then maintenance testing ~ Repeating a failed test is not debugging.
+- First component testing, then system testing ~ The scenario does not describe test levels.
+> Confirmation testing checks that the defect was fixed. Regression testing checks that the change has not harmed other parts.
+
+# 2.2 c2-con-002 FL-2.2.3 K2 D2
+Why are regression tests usually strong candidates for automation?
+= They are run many times and their number grows with each release
+- They are run only once, directly after a defect has been fixed ~ Regression suites are run repeatedly.
+- They always need a human to judge whether the result is correct ~ Tests that need human judgement are poor candidates.
+- They check new features, which change from one day to the next ~ Regression tests check that existing features still work.
+> Regression suites run often and generally grow with each iteration or release, so automation pays off and should start early.
+
+# 2.3 c2-mnt-001 FL-2.3.1 K2 D2
+Which event is a trigger for maintenance testing?
+= The operational system is moved to a new cloud platform
+- The first prototype of a new product is shown to users ~ Nothing is in operation yet, so nothing is being maintained.
+- A new project team agrees on its definition of done ~ This is planning in new development.
+- A tester joins the team and studies the requirements ~ A staffing change does not alter an operational system.
+> Maintenance testing is triggered by modifications, by upgrades or migrations of the operational environment, and by retirement.
+
+# 2.3 c2-mnt-002 FL-2.3.1 K2 D2
+An old insurance system will be retired. Its records must be kept for ten years. What should maintenance testing cover?
+= Archiving of the data, and restoring it when it is needed
+- Usability of the old screens for first-time customers ~ The screens are about to disappear.
+- Response time of the old system under a rising load ~ Load on a retired system is no longer relevant.
+- Statement coverage of the old system's program code ~ The code will no longer be used.
+> When a system is retired and long data retention is needed, archiving may need testing, as well as restore and retrieval procedures.
+
+# 2.3 c2-mnt-003 FL-2.3.1 K2 D2
+What is the purpose of impact analysis before a maintenance release?
+= To identify the areas that a change may affect, including existing tests
+- To calculate how much the users will pay for the next product version ~ Pricing is not part of impact analysis.
+- To find out which developer should be held responsible for the defect ~ Impact analysis looks at the system, not at blame.
+- To prove that the planned change will not introduce any new defects ~ No analysis can prove this.
+> Impact analysis helps to decide whether a change should be made and how much regression testing is needed.
+
+# 2.3 c2-mnt-004 FL-2.3.1 K2 D3
+Which factors typically determine the scope of maintenance testing?
+= Risk of the change, size of the existing system and size of the change
+- Age of the testers, size of the office and number of defect reports ~ The first two have no bearing on the scope.
+- Number of test levels, colour of the user interface and release date ~ The colour of the interface is irrelevant to the scope.
+- Programming language, brand of test tool and length of the test plan ~ These do not determine how much must be tested.
+> The higher the risk and the larger the change or the system, the more testing is needed.
+
+# 2.3 c2-mnt-005 FL-2.3.1 K2 D2
+A shop's live system crashes on a public holiday. A hot fix is prepared within hours. How is this change classified?
+= As a corrective modification that triggers maintenance testing
+- As a planned enhancement that needs no regression testing ~ It is unplanned, and it can still have side effects.
+- As a retirement of the system that needs data archiving ~ The system stays in operation.
+- As new development, which is outside maintenance testing ~ The system is already in operation.
+> Modifications include planned enhancements, corrective changes and hot fixes. All of them trigger maintenance testing.
+
+# 2.1 c2-sdl-003 FL-2.1.1 K2 D2
+Which kind of manual testing is most typical of Agile software development, and why?
+= Experience-based testing, because it needs little analysis and design in advance
+- Scripted testing, because detailed test cases must be approved before each iteration ~ Agile prefers lightweight documentation.
+- Acceptance testing only, because all of the other levels are fully automated ~ All test levels can include manual tests.
+- None, because Agile teams automate every test before the iteration can start ~ Agile uses much automation, but manual testing remains.
+> Agile expects change, so it favours light documentation, automated regression tests, and manual tests that need no long preparation.
+
+# 2.1 c2-gpr-003 FL-2.1.2 K1 D2
+When should test analysis and design for a test level begin, whatever lifecycle model is used?
+= During the corresponding development phase
+- After the code of that level is complete ~ This is too late for early testing.
+- When the previous test level is finished ~ Analysis and design do not have to wait for another level.
+- Once the test environment has been built ~ The environment is needed for execution, not for analysis.
+> Starting test analysis and design during the matching development phase follows the principle of early testing.
+
+# 2.1 c2-gpr-004 FL-2.1.2 K1 D2
+Why should each test level have its own specific test objectives?
+= Testing can be thorough while redundancy is avoided
+- Each level can then be tested by the same people ~ Objectives do not decide who does the testing.
+- Defects can then be found at one test level only ~ Any level can find defects.
+- The levels can then be run in any order at all ~ Different objectives do not make the order free.
+> Specific and different objectives per level make testing appropriately comprehensive without repeating the same work.
+
+# 2.1 c2-gpr-005 FL-2.1.2 K1 D2
+Which is NOT a good testing practice for all software development lifecycles?
+= Starting to review work products after they have been approved
+- Having a corresponding test activity for each development activity ~ This is a good practice in every lifecycle.
+- Giving the different test levels specific and different objectives ~ This is a good practice in every lifecycle.
+- Beginning test design in the corresponding development phase ~ This is a good practice in every lifecycle.
+> Testers should review work products as soon as drafts are available, not after approval.
+
+# 2.1 c2-gpr-006 FL-2.1.2 K1 D1
+What is the reason for having a test activity for every development activity?
+= All development activities are subject to quality control
+- All test activities can be automated from the start ~ Matching activities do not make automation possible.
+- Developers do not have to test their own components ~ Component testing is normally done by developers.
+- The project can be finished without a test plan ~ Matching activities still have to be planned.
+> With a corresponding test activity for each development activity, quality control covers all of development.
+
+# 2.1 c2-tfd-003 FL-2.1.3 K1 D2
+Which approach derives its tests from acceptance criteria?
+= ATDD
+- TDD ~ TDD directs the coding with small tests written by the developer.
+- XP ~ Extreme Programming is a development method, not a way to derive tests.
+- DevOps ~ DevOps is an organisational approach, not a test-first approach.
+> Acceptance test-driven development derives tests from acceptance criteria as part of the system design process.
+
+# 2.1 c2-tfd-004 FL-2.1.3 K1 D2
+Which sequence describes test-driven development (TDD)?
+= Write a test, write code to satisfy it, refactor the test and the code
+- Write code, write a test for it, repeat until the coverage is reached ~ The test must come before the code.
+- Write the acceptance criteria, write the code, let the users test it ~ This does not describe TDD, where small tests direct the coding.
+- Design the software in full, write all the code, automate the tests ~ TDD directs the coding through tests instead of extensive design.
+> In TDD the test comes first, then the code that satisfies it, and then both are refactored.
+
+# 2.1 c2-tfd-005 FL-2.1.3 K1 D1
+What can happen to the tests written in TDD, ATDD and BDD after the code is finished?
+= They can stay as automated tests that protect later changes
+- They must be deleted because the code already satisfies them ~ They stay useful, for example during refactoring.
+- They must be replaced by tests based on the final source code ~ The approaches do not ask for this.
+- They can be used only for the acceptance test by the customer ~ TDD tests, for example, work at component level.
+> The tests may persist as automated tests and ensure code quality in future changes and refactoring.
+
+# 2.1 c2-tfd-006 FL-2.1.3 K1 D2
+Which principle do TDD, ATDD and BDD all implement?
+= Early testing
+- Defects cluster together ~ This principle is about where defects are found.
+- Tests wear out ~ This principle is about repeating the same tests.
+- Absence-of-defects fallacy ~ This principle is about meeting users' needs.
+> In all three approaches tests are defined before the code, which is early testing and follows shift left.
+
+# 2.1 c2-dev-003 FL-2.1.4 K2 D2 scenario
+A manager says: "With our new DevOps pipeline we can stop all manual testing." Which answer is best?
+= Manual testing is still needed, especially from the user's perspective
+- That is correct, because the pipeline runs every kind of test by itself ~ Some testing, such as judging the user's experience, still needs people.
+- Manual testing is needed only until the first release has been deployed ~ The need does not end with the first release.
+- That is correct, provided that the code reaches 100% branch coverage ~ Code coverage says nothing about the user's experience.
+> DevOps reduces repetitive manual testing through automation, but manual testing remains necessary.
+
+# 2.1 c2-shl-002 FL-2.1.5 K2 D2
+Which statement about shift left is correct?
+= It adds earlier testing without neglecting later testing
+- It moves system testing from the testers to the developers ~ Shift left is about when testing happens, not who does it.
+- It replaces dynamic testing with reviews and static analysis ~ Static testing is added early; dynamic testing remains.
+- It always lowers the cost in the early phases of a project ~ It may need extra training, effort or cost early on.
+> Shift left suggests testing earlier in the lifecycle. Testing later in the lifecycle should not be neglected.
+
+# 2.1 c2-shl-003 FL-2.1.5 K2 D2
+A team wants to apply shift left. Which measure does NOT fit?
+= Starting performance tests only after acceptance testing
+- Reviewing the specification from a tester's perspective ~ This is a typical good practice for shift left.
+- Completing static analysis before dynamic testing starts ~ This is a typical good practice for shift left.
+- Writing test cases before the code has been written ~ This is a typical good practice for shift left.
+> Non-functional testing should start as early as possible, for example at component level. Waiting until the end is the opposite of shift left.
+
+# 2.1 c2-ret-002 FL-2.1.6 K2 D2
+Who typically takes part in a retrospective?
+= Testers, developers, architects, the product owner and business analysts
+- Only testers, because the meeting deals with the results of the testing ~ Retrospectives involve the whole team, not only testers.
+- Only managers, because they decide which improvements are carried out ~ The people who did the work discuss it.
+- Only developers, because they correct the defects found in the iteration ~ Other roles contribute as well.
+> Participants are not only testers but also, for example, developers, architects, the product owner and business analysts.
+
+# 2.1 c2-ret-003 FL-2.1.6 K2 D2 scenario
+A team holds a retrospective after every iteration and writes down good ideas. The same problems come back every time. What is most likely missing?
+= The improvements are not followed up
+- The meetings are not held often enough ~ They are already held after each iteration.
+- The test cases are not discussed one by one ~ Retrospectives look at the way of working, not at single test cases.
+- The defects are not assigned to a person ~ Assigning defects is part of defect management.
+> Retrospectives lead to continuous improvement only if the recommended improvements are followed up.

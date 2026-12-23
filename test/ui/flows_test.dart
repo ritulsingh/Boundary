@@ -1,0 +1,424 @@
+import 'package:boundary/logic/drills/drill.dart';
+import 'package:boundary/logic/models.dart';
+import 'package:boundary/ui/app.dart';
+import 'package:boundary/ui/screens/drills.dart';
+import 'package:boundary/ui/screens/mock_exam.dart';
+import 'package:boundary/ui/screens/session.dart';
+import 'package:boundary/ui/screens/settings.dart';
+import 'package:boundary/ui/widgets/tour.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'harness.dart';
+
+void main() {
+  testWidgets('tour: every step points at something on screen', (tester) async {
+    for (final (w, h) in [
+      (360.0, 640.0),
+      (360.0, 800.0),
+      (390.0, 844.0),
+      (1280.0, 800.0),
+    ]) {
+      size(tester, w, h);
+      final s = await makeState(tester);
+      s.updateSettings(const Settings(onboardingDone: true));
+      await tester.pumpWidget(BoundaryApp(key: UniqueKey(), state: s));
+      await tester.pumpAndSettle();
+      for (var i = 1; i <= 7; i++) {
+        expect(find.text('$i of 7'), findsOneWidget);
+        final overlay = tester.widget<CustomPaint>(
+          find.descendant(
+            of: find.byType(TourOverlay),
+            matching: find.byWidgetPredicate(
+              (x) => x is CustomPaint && x.painter is TourDim,
+            ),
+          ),
+        );
+        final hole = (overlay.painter! as TourDim).hole;
+        expect(hole, isNotNull, reason: 'step $i at $w');
+        // The card must not cover what it explains, where there is room.
+        final card = tester.getRect(
+          find.descendant(
+            of: find.byType(TourOverlay),
+            matching: find.byType(SingleChildScrollView),
+          ),
+        );
+        if (h > 640) {
+          expect(card.overlaps(hole!), isFalse, reason: 'step $i at $w');
+        }
+        await tester.tap(find.text(i < 7 ? 'Next' : 'Start studying'));
+        await tester.pumpAndSettle();
+      }
+      expect(find.byType(TourOverlay), findsNothing);
+      expect(s.settings.tourDone, isTrue);
+      expect(find.text('Read lesson'), findsOneWidget);
+    }
+  });
+
+  testWidgets('tour: skip, repeat from the menu, back button', (tester) async {
+    size(tester, 390, 844);
+    final s = await makeState(tester);
+    s.updateSettings(const Settings(onboardingDone: true));
+    await tester.pumpWidget(BoundaryApp(state: s));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Skip tour'));
+    await tester.pumpAndSettle();
+    expect(s.settings.tourDone, isTrue);
+    await tester.tap(find.byTooltip('Menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('How to use the app'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 of 7'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 7'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(TourOverlay), findsNothing);
+  });
+
+  testWidgets('a tip stays closed', (tester) async {
+    size(tester, 390, 844);
+    final s = await makeState(tester);
+    await tester.pumpWidget(BoundaryApp(state: s));
+    Future<void> tab(String t) async {
+      await tester.tap(find.text(t).last);
+      await tester.pumpAndSettle();
+    }
+
+    await tab('Mock');
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
+    await tab('Home');
+    await tab('Mock');
+    expect(find.text('Got it'), findsNothing);
+    expect(Settings.fromJson(s.settings.toJson()).tipsSeen, {'mock'});
+  });
+
+  testWidgets('onboarding: how it works, setup, tour, then Home', (
+    tester,
+  ) async {
+    size(tester, 390, 844);
+    final s = await makeState(tester, onboarded: false);
+    await tester.pumpWidget(BoundaryApp(state: s));
+    expect(find.text('How Boundary works'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pump();
+    expect(find.text('When is your exam?'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pump();
+    await tester.tap(find.text('40 questions'));
+    await tester.pump();
+    await tester.tap(find.text('Continue'));
+    await tester.pump();
+    await tester.tap(find.textContaining('75 minutes'));
+    await tester.pump();
+    await tester.tap(find.text('Show me around'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start here'), findsWidgets);
+    await tester.tap(find.text('Skip tour'));
+    await tester.pumpAndSettle();
+    expect(find.text('1.1 What is testing?'), findsOneWidget);
+    expect(find.text('Read lesson'), findsOneWidget);
+    expect(
+      (s.settings.dailyGoal, s.settings.timeMode),
+      (40, TimeMode.extended),
+    );
+  });
+
+  testWidgets(
+    'practice: check shows answer, explanation, why wrong and reference',
+    (tester) async {
+      size(tester, 390, 844);
+      final s = await makeState(tester);
+      final q = bank.byId['c1-edf-002']!;
+      final wrong = q.options.firstWhere((o) => o.id != q.correct);
+      await tester.pumpWidget(
+        wrap(
+          s,
+          SessionScreen(
+            title: 'Practice',
+            mode: AnswerMode.practice,
+            questions: [q],
+          ),
+        ),
+      );
+      expect(find.text(q.explanation), findsNothing);
+      await tester.ensureVisible(find.text(wrong.text));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(wrong.text));
+      await tester.pump();
+      await tester.tap(find.text('Check'));
+      await tester.pumpAndSettle();
+      expect(find.text('Your answer', skipOffstage: false), findsOneWidget);
+      expect(find.text('Correct', skipOffstage: false), findsOneWidget);
+      expect(find.text(q.explanation, skipOffstage: false), findsOneWidget);
+      for (final o in q.options.where((o) => o.id != q.correct)) {
+        expect(find.text(o.whyWrong!, skipOffstage: false), findsOneWidget);
+      }
+      expect(find.text('Syllabus 1.2.3', skipOffstage: false), findsOneWidget);
+      expect(s.stats[q.id]!.srsBox, 1);
+      await tester.tap(find.text('See summary'));
+      await tester.pumpAndSettle();
+      expect(find.text('0/1'), findsOneWidget);
+      expect(find.text('Practise mistakes'), findsOneWidget);
+    },
+  );
+
+  testWidgets('learn: read a lesson, test yourself, plan moves on', (
+    tester,
+  ) async {
+    size(tester, 390, 844);
+    final s = await makeState(tester);
+    await tester.pumpWidget(BoundaryApp(state: s));
+    await tester.tap(find.text('Read lesson'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lesson 1.1'), findsOneWidget);
+    expect(find.text('Key points', skipOffstage: false), findsOneWidget);
+    await tester.tap(find.text('Test yourself'));
+    await tester.pumpAndSettle();
+    expect(s.readTopics, {'1.1'});
+    expect(find.text('1/5'), findsOneWidget);
+    await tester.tap(find.byTooltip('End session'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next lesson'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lesson 1.2'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    // One lesson a day without an exam date, so questions come next.
+    expect(find.text('Practise'), findsWidgets);
+    await tester.tap(find.text('Learn').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1 of 22 lessons read'), findsOneWidget);
+  });
+
+  testWidgets('a wrong answer leads to the right part of the lesson', (
+    tester,
+  ) async {
+    size(tester, 390, 844);
+    final s = await makeState(tester);
+    final q = bank.byId['c4-st-005']!;
+    await tester.pumpWidget(
+      wrap(
+        s,
+        SessionScreen(
+          title: 'Practice',
+          mode: AnswerMode.practice,
+          questions: [q],
+        ),
+      ),
+    );
+    final wrong = q.options.firstWhere((o) => o.id != q.correct);
+    await tester.ensureVisible(find.text(wrong.text));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(wrong.text));
+    await tester.pump();
+    await tester.tap(find.text('Check'));
+    await tester.pumpAndSettle();
+    final link = find.text('Read this in the lesson', skipOffstage: false);
+    await tester.ensureVisible(link);
+    await tester.pumpAndSettle();
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    final title = tester.getRect(find.text('State transition testing'));
+    expect(title.top, inInclusiveRange(50, 400));
+  });
+
+  testWidgets('practice: keyboard only', (tester) async {
+    size(tester, 1200, 900);
+    final s = await makeState(tester);
+    await tester.pumpWidget(
+      wrap(
+        s,
+        SessionScreen(
+          title: 'Practice',
+          mode: AnswerMode.practice,
+          questions: bank.questions.take(2).toList(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyB);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(s.stats.length, 1);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyB);
+    expect(s.bookmarkedQuestions.length, 1);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.text('2/2'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.digit3);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(s.stats.length, 2);
+  });
+
+  testWidgets('mock: no feedback, warnings, auto-submit at zero', (
+    tester,
+  ) async {
+    size(tester, 390, 844);
+    final s = await makeState(tester);
+    await tester.pumpWidget(BoundaryApp(state: s));
+    await tester.tap(find.text('Mock'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Start exam'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Start exam'));
+    await tester.pumpAndSettle();
+    expect(find.text('60:00'), findsOneWidget);
+    final m = s.openMock!;
+    final first = bank.byId[m.questionIds.first]!;
+    final target = find.text(first.option(m.optionOrder[first.id]!.first).text);
+    await tester.ensureVisible(target);
+    await tester.tap(target);
+    await tester.pump();
+    expect(s.openMock!.answers.length, 1);
+    expect(find.text('Correct'), findsNothing);
+    expect(find.text('Your answer'), findsNothing);
+
+    Future<void> jump(Duration d) async {
+      now = now.add(d);
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    await jump(const Duration(minutes: 49, seconds: 59));
+    await jump(const Duration(seconds: 2));
+    expect(find.text('10 minutes left'), findsOneWidget);
+    await jump(const Duration(minutes: 5));
+    expect(find.text('5 minutes left'), findsOneWidget);
+    await jump(const Duration(minutes: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Mock results'), findsOneWidget);
+    expect(
+      find.text('Time ran out, so the exam was submitted for you.'),
+      findsOneWidget,
+    );
+    expect(s.mock(m.id)!.submitReason, SubmitReason.timeout);
+  });
+
+  testWidgets('mock: palette jumps, submit names what is open', (tester) async {
+    size(tester, 390, 844);
+    final s = await makeState(tester);
+    s.startMock(TimeMode.standard);
+    await tester.pumpWidget(wrap(s, const MockExamScreen()));
+    await tester.tap(find.byTooltip('Flag for later'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Questions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('40'));
+    await tester.pumpAndSettle();
+    expect(find.text('40/40'), findsOneWidget);
+    await tester.tap(find.text('Submit'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('You have 40 unanswered and 1 flagged question.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Submit').last);
+    await tester.pumpAndSettle();
+    expect(find.text('0/40'), findsOneWidget);
+  });
+
+  testWidgets('the keyboard does not cover Check in a drill', (tester) async {
+    size(tester, 390, 844);
+    final s = await makeState(tester);
+    await tester.pumpWidget(
+      wrap(
+        s,
+        const DrillScreen(
+          type: DrillType.stateTransition,
+          difficulty: Difficulty.easy,
+          length: 1,
+          seed: 1,
+        ),
+      ),
+    );
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    final check = tester.getRect(find.widgetWithText(FilledButton, 'Check'));
+    expect(check.bottom, lessThanOrEqualTo(844 - 300));
+  });
+
+  testWidgets('every drill type can be answered and shows its solution', (
+    tester,
+  ) async {
+    size(tester, 390, 2400);
+    final s = await makeState(tester);
+    for (final t in DrillType.values) {
+      for (final seed in [1, 2, 3]) {
+        final p = generateDrill(t, Difficulty.exam, seed);
+        await tester.pumpWidget(
+          wrap(
+            s,
+            DrillScreen(
+              key: ValueKey('$t$seed'),
+              type: t,
+              difficulty: Difficulty.exam,
+              length: 1,
+              seed: seed,
+            ),
+          ),
+        );
+        switch (p.answer) {
+          case NumberAnswer(:final fields):
+            for (final (i, f) in fields.indexed) {
+              await tester.enterText(
+                find.byType(TextField).at(i),
+                formatNumber(f.value),
+              );
+            }
+          case SetAnswer(:final correct):
+            for (final v in correct) {
+              await tester.tap(find.widgetWithText(FilterChip, '$v'));
+              await tester.pump();
+            }
+          case ChoiceAnswer(:final options, :final correctIndex):
+            await tester.tap(find.text(options[correctIndex]).last);
+          case OrderAnswer(:final correct):
+            for (final id in correct) {
+              await tester.tap(find.widgetWithText(FilterChip, id));
+              await tester.pump();
+            }
+        }
+        await tester.pump();
+        await tester.tap(find.text('Check'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Worked solution'),
+          findsOneWidget,
+          reason: '$t $seed',
+        );
+        expect(
+          s.drillResults.last.isCorrect,
+          isTrue,
+          reason: '$t $seed ${p.scenario}',
+        );
+      }
+      expect(s.drillAccuracy(t), 1);
+    }
+  });
+
+  testWidgets('reset needs the word RESET', (tester) async {
+    size(tester, 390, 2000);
+    final s = await makeState(tester);
+    addHistory(s);
+    await tester.pumpWidget(wrap(s, const SettingsScreen()));
+    await tester.tap(find.text('Reset all progress'));
+    await tester.pumpAndSettle();
+    final button = find.widgetWithText(FilledButton, 'Reset');
+    expect(tester.widget<FilledButton>(button).onPressed, isNull);
+    await tester.enterText(find.byType(TextField), 'RESET');
+    await tester.pump();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(s.hasActivity, isFalse);
+  });
+}

@@ -1,0 +1,107 @@
+# 3.1 | Finding defects without running the software.
+## FL-3.1.1 K1 | What you can examine
+In **static testing** the software is not executed. There are two kinds:
+
+- **Reviews:** people read and examine the work product.
+- **Static analysis:** a tool checks it.
+
+Almost **any** work product can be examined: requirements, source code, test plans, test cases, backlog items, test charters, project documents, contracts and models.
+
+- For a **review**, people must be able to read and understand it.
+- For **static analysis**, it needs a **structure** to check against, such as code, a model, or text with a formal syntax.
+
+**Not suitable:** things that people can hardly interpret and that tools should not analyse, for example **third-party executable code**, for legal reasons.
+
+Static testing can be used for **both verification and validation**. Spelling checkers and readability tools count as static analysis tools too.
+## FL-3.1.2 K2 | Why static testing is worth it
+- It finds defects in the **earliest phases**, before they spread.
+- It finds defects that dynamic testing **cannot**: unreachable code, design patterns not used as intended, defects in documents.
+- It builds confidence in work products, and lets stakeholders check that the requirements describe their **real needs**.
+- It creates a **shared understanding** and better communication, so involve many kinds of stakeholders.
+- Reviews cost time, but the whole project usually costs **less**, because less is spent on fixing later.
+- Static analysis finds certain code defects more efficiently than dynamic testing.
+## FL-3.1.3 K2 | Static compared with dynamic
+They have similar objectives and **complement** each other.
+
+| | Static testing | Dynamic testing |
+| --- | --- | --- |
+| Finds | **Defects directly** | **Failures**, then you look for the defect |
+| Works on | Also non-executable work products | Only executable ones |
+| Rarely used code paths | Easier to check | Hard to reach |
+| Can measure | Qualities that need no execution, such as **maintainability** | Qualities that need execution, such as **performance efficiency** |
+
+### Defects that are easier or cheaper to find statically
+- Requirements: contradictions, ambiguity, gaps, duplicates
+- Design: poor modularisation, inefficient database structures
+- Code: undefined or undeclared variables, unreachable or duplicated code, too much complexity
+- Deviations from standards, such as naming rules
+- Wrong interface specifications, such as the wrong number or type of parameters
+- Some security weaknesses, such as buffer overflows
+- Gaps in coverage of the test basis, such as an acceptance criterion with no test
+
+!trap Static testing never causes failures. An answer in which a review "triggers a failure" is wrong.
++ Static: defects directly. Dynamic: failures first.
++ Static analysis needs structure. Reviews need readability.
++ Maintainability is static. Performance is dynamic.
+
+# 3.2 | How reviews work: steps, roles, types and what makes them succeed. Usually worth two or three exam questions.
+## FL-3.2.1 K1 | Early and frequent feedback
+When stakeholders give feedback early and often:
+
+- Quality problems are noticed early
+- **Misunderstandings about requirements** are prevented
+- **Changes** to requirements are understood and implemented sooner
+- The team understands better what it is building
+- The team can focus on what brings the **most value** and reduces the most risk
+
+Without it, the product may miss the stakeholders' vision. That leads to costly rework, missed deadlines, blame, or a failed project.
+## FL-3.2.2 K2 | The five review activities
+1. **Planning.** Define the scope: purpose, work product, qualities to check, focus areas, **exit criteria**, standards, effort and time.
+2. **Review initiation.** Make sure everyone is **ready to start**: they have access, they know their role, they have what they need.
+3. **Individual review.** Each reviewer examines the work product **alone** and logs anomalies, recommendations and questions. Techniques such as checklists or scenarios help.
+4. **Communication and analysis.** Discuss the anomalies, usually in a **review meeting**. Decide the status, the owner and the action for each. Decide on the quality level and the follow-up.
+5. **Fixing and reporting.** Create a defect report for every defect, correct them, and report the results. When the exit criteria are met, the work product is accepted.
+
+!trap An **anomaly** is not yet a defect. That is decided in communication and analysis.
+!tip Large work products are reviewed in parts, so the process can run several times.
+## FL-3.2.3 K1 | Six review roles
+| Role | Does |
+| --- | --- |
+| **Manager** | Decides **what** is reviewed, provides people and time |
+| **Author** | Creates and **fixes** the work product |
+| **Moderator** (facilitator) | Runs the **meeting**: mediation, time, a safe place to speak |
+| **Scribe** (recorder) | Collects anomalies, writes down decisions |
+| **Reviewer** | Examines the work product. Can be any stakeholder or expert |
+| **Review leader** | Overall responsibility: **who, when, where** |
+
+!trap Three look alike. The **manager** gives resources and decides what is reviewed. The **review leader** organises the review. The **moderator** runs the meeting.
+## FL-3.2.4 K2 | Four review types
+From least to most formal:
+
+| Type | Led by | Main point |
+| --- | --- | --- |
+| **Informal review** | Nobody in particular | No defined process, no formal output. Aim: find anomalies |
+| **Walkthrough** | The **author** | Many aims: teach reviewers, reach consensus, new ideas, find anomalies. Individual review is **optional** |
+| **Technical review** | A **moderator** | **Technically qualified** reviewers reach consensus and **decide** on a technical problem |
+| **Inspection** | A review leader who is not the author | **Most formal**. Follows the whole process. Aim: the **maximum number of anomalies**. **Metrics** are collected |
+
+In an inspection the author **cannot** be the review leader or the scribe.
+
+The right type depends on the objectives, the project's needs, resources, the kind of work product, risks, the business domain and the culture. The same work product can go through several types, for example an informal review first and an inspection later.
+
+!tip Signals: "led by the author" is a walkthrough. "Technical decision" is a technical review. "Metrics" or "maximum anomalies" is an inspection. "A colleague had a quick look" is informal.
+## FL-3.2.5 K1 | What makes reviews succeed
+- **Clear objectives** and **measurable exit criteria**
+- The right review type for the goal, the work product and the people
+- **Small chunks**, so reviewers stay focused
+- **Feedback** to stakeholders and authors
+- **Enough time** to prepare
+- **Support from management**
+- Reviews as part of the **culture**, to learn and improve
+- **Training** for everyone taking part
+- Well-run **meetings**
+
+!trap Evaluating the **participants** must never be an objective of a review.
++ Planning, initiation, individual review, communication and analysis, fixing and reporting.
++ Leader organises, moderator runs the meeting, scribe records, manager pays.
++ Walkthrough: author leads. Inspection: most formal, with metrics.

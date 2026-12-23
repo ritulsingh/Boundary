@@ -1,0 +1,292 @@
+# 4.1 | Three families of test techniques, and how to tell them apart.
+## FL-4.1.1 K2 | Black-box, white-box, experience-based
+A test technique helps you find a **small but sufficient** set of test cases in a **systematic** way. Techniques help in test analysis (what to test) and test design (how to test).
+
+| | Black-box | White-box | Experience-based |
+| --- | --- | --- | --- |
+| Also called | Specification-based | Structure-based | – |
+| Based on | **Specified behaviour** | **Internal structure** | The tester's **knowledge** |
+| If the code changes but not the behaviour | Tests **stay useful** | Tests may need to change | – |
+| Can be made | Before the code exists | Only **after** design or implementation | Any time |
+
+### Which technique belongs where
+- **Black-box:** equivalence partitioning, boundary value analysis, decision table testing, state transition testing
+- **White-box:** statement testing, branch testing
+- **Experience-based:** error guessing, exploratory testing, checklist-based testing
+
+Experience-based techniques can find defects that the other two miss, but they depend strongly on the tester's skill. They **complement** the others and do not replace them.
+
+!trap "Checklist-based testing" sounds formal, but it is experience-based.
++ Black-box: specification. White-box: structure. Experience-based: the tester.
++ Four black-box, two white-box and three experience-based techniques.
+
+# 4.2 | The four black-box techniques. All are K3: you must be able to apply them. Four exam questions.
+## FL-4.2.1 K3 | Equivalence partitioning (EP)
+Divide the data into **partitions** in which every value should be treated **the same way**. If one value of a partition finds a defect, any other value should find it too. So **one test per partition** is enough.
+
+Partitions:
+
+- can be made for inputs, outputs, configuration, internal values, times and interface parameters
+- can be ranges or single values, ordered or not, finite or infinite
+- must **not overlap** and must **not be empty**
+- are **valid** or **invalid**
+
+**Coverage** = partitions tested ÷ all partitions identified × 100%. **Invalid partitions count.**
+
+!example A ticket costs €5 for ages 0 to 12 and €10 for ages 13 to 99. Other ages are refused. The partitions are: below 0 (invalid), 0 to 12, 13 to 99, above 99 (invalid). That is 4. The tests 5, 10 and 40 reach only two of them: 2 ÷ 4 = 50%.
+
+### More than one input: Each Choice
+With several inputs, one test case covers one partition of **each** input at the same time. **Each Choice coverage** needs every partition of every input to be used at least once. Combinations do not matter.
+
+!example Payment has 3 partitions and delivery has 2. Three test cases are enough: card with post, PayPal with pickup, invoice with post. The minimum is the size of the **largest** set, if all combinations are allowed.
+!trap 3 × 2 = 6 is the number of **combinations**. Each Choice does not ask for them.
+
+### Steps in the exam
+1. Write down every partition, including the invalid ones below and above.
+2. Put each test value into its partition.
+3. Count the partitions that were hit. Two values in one partition count once.
+## FL-4.2.2 K3 | Boundary value analysis (BVA)
+Developers often make mistakes at the edges, for example `<` instead of `<=`. BVA tests the edges of **ordered** partitions. The **minimum and maximum** of a partition are its boundary values.
+
+### 2-value and 3-value
+- **2-value:** each boundary, plus its nearest neighbour in the **adjacent partition**.
+- **3-value:** each boundary, plus **both** of its neighbours.
+
+!example A field accepts 10 to 20. There are three partitions: up to 9, 10 to 20, and from 21. The boundary values are 9, 10, 20 and 21.
+
+**2-value:** 9, 10, 20, 21. Each boundary's neighbour is already a boundary of the next partition.
+
+**3-value:** take each boundary with both neighbours.
+- 9 gives 8, 9, 10
+- 10 gives 9, 10, 11
+- 20 gives 19, 20, 21
+- 21 gives 20, 21, 22
+
+Together: **8, 9, 10, 11, 19, 20, 21, 22**.
+
+!trap In 3-value BVA the **invalid** partitions have boundaries too. 9 and 21 are boundary values, so 8 and 22 are needed. Many people stop at 9, 10, 11, 19, 20, 21.
+
+### If the outer partitions have an end
+If a value has a natural minimum, that is a boundary as well. The length of a password cannot be below 0. For "6 to 12 characters", the partition "too short" is 0 to 5, so 0 is a boundary too, and 3-value adds 1.
+
+### Coverage
+Coverage = values tested ÷ all the values the technique asks for × 100%.
+
+!example For 10 to 20 with 2-value BVA, the tests 9, 10 and 15 cover 2 of the 4 values, so 50%. The value 15 adds nothing.
+
+### Why 3-value is stronger
+The rule is `x <= 10`, but the code says `x = 10`. The 2-value tests 10 and 11 both behave correctly, so they miss the defect. The 3-value test **9** finds it.
+## FL-4.2.3 K3 | Decision table testing
+Use it when **combinations of conditions** lead to different results, as in business rules.
+
+- **Rows:** conditions first, then actions
+- **Columns:** rules. Each column is one combination of conditions with its actions
+
+| Notation | Meaning |
+| --- | --- |
+| T / F | The condition is true / false |
+| – | The condition **does not matter** |
+| N/A | The condition is **not possible** in this rule |
+| X | The action happens |
+| blank | The action does not happen |
+
+**Limited-entry** tables use only true and false. **Extended-entry** tables may use several values, such as ranges.
+
+### How many columns?
+A **full** table has a column for every combination: multiply the number of values of each condition. Three yes/no conditions give 2 × 2 × 2 = 8.
+
+The table can be made smaller by **deleting** impossible columns and by **merging** columns in which a condition does not matter.
+
+**Coverage** = columns exercised ÷ **feasible** columns × 100%.
+
+!example Two yes/no conditions and one with three values: 2 × 2 × 3 = 12 columns. Two combinations are impossible, so 10 are feasible. Tests cover 7 of them: 70%.
+
+### Reading a table in the exam
+1. Take the facts of the situation, one condition at a time.
+2. Cross out every column that does not match. A dash matches both.
+3. One column is left. Read its actions.
+
+**Strengths:** it finds combinations nobody thought of, and gaps and contradictions in the requirements. **Weakness:** the number of rules grows **exponentially**.
+## FL-4.2.4 K3 | State transition testing
+Use it when the system reacts differently depending on its **state**, for example a card that is active or blocked.
+
+- A **transition** goes from one state to another (or back to the same one).
+- An **event** triggers it. A **guard condition** may have to be true. An **action** may follow.
+- The label is written `event [guard] / action`.
+
+A **state diagram** shows only the valid transitions. A **state table** also shows the **invalid** ones, as empty cells. Rows are states and columns are events.
+
+### Three kinds of coverage
+| Coverage | What must be exercised | Strength |
+| --- | --- | --- |
+| **All states** | Every state | Weakest |
+| **Valid transitions** (0-switch) | Every valid transition | Most widely used |
+| **All transitions** | Every valid transition, and an **attempt** at every invalid one | Strongest |
+
+Full valid transitions coverage guarantees all states. Full all transitions coverage guarantees both, and is the minimum for mission-critical and safety-critical software.
+
+!example A door has the states Open, Closed and Locked, and the events open, close, lock and unlock.
+
+| State | open | close | lock | unlock |
+| --- | --- | --- | --- | --- |
+| Open | | Closed | | |
+| Closed | Open | | Locked | |
+| Locked | | | | Closed |
+
+There are 3 × 4 = 12 cells: 4 valid transitions and 8 invalid ones. Starting in Open, the single test close, lock, unlock, open covers all 4 valid transitions.
+
+!trap Test only **one invalid transition per test case**. Otherwise one defect can hide another. This is called **defect masking**.
+
+### Steps in the exam
+1. Count the filled cells: those are the valid transitions.
+2. Follow each test event by event and tick what it covers. Repeats count once.
+3. Divide by the total for the coverage that is asked for.
++ EP: one value per partition, and invalid partitions count.
++ 3-value BVA: both neighbours of every boundary, on both sides of the edge.
++ Decision tables: multiply the values, remove the impossible, divide by feasible.
++ States: empty cells are invalid transitions. One per test.
+
+# 4.3 | Testing from the code: statements, branches, and what they can and cannot show.
+## FL-4.3.1 K2 | Statement testing
+The coverage items are **executable statements**.
+
+**Coverage** = statements executed ÷ all executable statements × 100%.
+
+With 100%, every statement has run **at least once**, so every faulty statement was executed. But that does not guarantee that it failed:
+
+- A defect may depend on the **data**, such as a division that fails only when the divisor is 0.
+- Some **decision logic** may be untested, because not all branches were taken.
+
+## FL-4.3.2 K2 | Branch testing
+A **branch** is a transfer of control between two nodes in the **control flow graph**. It is either
+
+- **unconditional:** straight on, or
+- **conditional:** the outcome of a decision, such as if true / if false, a case in a switch, or staying in or leaving a loop.
+
+**Coverage** = branches executed ÷ **all** branches × 100%. Both kinds count.
+
+Branch coverage **subsumes** statement coverage: 100% branch coverage always gives 100% statement coverage. The reverse is **not** true.
+
+!example
+```
+READ age
+price = 10
+IF age < 12 THEN
+  price = 5
+ENDIF
+PRINT price
+```
+One test with age 8 runs **every statement**: 100% statement coverage. The path where the condition is false was never taken, so branch coverage needs a **second test**, such as age 30.
+
+!trap An IF without ELSE is the classic question. Statement: 1 test. Branch: 2 tests.
+!trap Even 100% branch coverage can miss defects that need a particular **path** through the code.
+## FL-4.3.3 K2 | The value of white-box testing
+**Strength:** it looks at the **whole implementation**, so it can find defects even if the specification is vague, old or incomplete.
+
+**Weakness:** if a requirement was **never implemented**, there is no code to cover. White-box testing may miss these **defects of omission**.
+
+- It can also be used in **static testing**, for example in a dry run of code, or for pseudocode that cannot run yet.
+- Black-box testing alone does **not** tell you how much code was covered. White-box coverage gives an **objective measure** and shows where to add tests.
++ Branch 100% means statement 100%. Never the other way round.
++ IF without ELSE: 1 test for statements, 2 for branches.
++ White-box cannot see what is missing.
+
+# 4.4 | Techniques that use the tester's knowledge. Two exam questions.
+## FL-4.4.1 K2 | Error guessing
+You **anticipate** errors, defects and failures from what you know:
+
+- how the application worked in the past
+- the mistakes developers typically make, and the defects that follow
+- failures in similar applications
+
+Typical areas: input, output, logic, computation, interfaces and data.
+
+A **fault attack** is a **methodical** way to do it. Make or get a **list** of possible errors, defects and failures, and design tests that target each one.
+
+!example The last three apps crashed when a name contained an apostrophe. So you test O'Brien.
+## FL-4.4.2 K2 | Exploratory testing
+Tests are **designed, executed and evaluated at the same time**, while you **learn** about the test object.
+
+**Session-based testing** gives it a structure:
+
+- a fixed **time box**
+- a **test charter** with the test objectives, which guides the session
+- optional **session sheets** to note the steps and discoveries
+- a **debriefing** with interested stakeholders at the end
+
+**Useful when** there are few or poor specifications, when time is short, or as an addition to more formal techniques. It works best with experienced testers who know the domain and are analytical, curious and creative. Other techniques, such as equivalence partitioning, can be used inside it.
+
+!trap Exploratory testing is not random clicking. It has objectives.
+## FL-4.4.3 K2 | Checklist-based testing
+You design and run tests to cover the test conditions on a **checklist**. Lists come from experience, from what matters to users, or from knowing why software fails.
+
+**Good items** can be checked one by one and directly, and are often **questions**: "Does every error message tell the user what to do next?"
+
+**Do not include:**
+- things a **tool can check** automatically
+- things that belong in **entry or exit criteria**
+- things that are **too general**
+
+Lists wear out, because developers learn to avoid the same mistakes. **Update** them from defect analysis, but do not let them grow **too long**.
+
+When there are no detailed test cases, a checklist gives guidance and some **consistency**. A high-level list means that testers do slightly different things: possibly **more coverage, but less repeatability**.
++ Fault attack: error guessing with a list.
++ Exploratory: design, run and evaluate together. The charter sets the goal.
++ High-level checklist: more coverage, less repeatability.
+
+# 4.5 | Preventing defects by working together: user stories, acceptance criteria, ATDD.
+## FL-4.5.1 K2 | Writing user stories together
+Other techniques aim to **detect** defects. Collaboration-based approaches also aim to **avoid** them.
+
+A user story describes a feature that is valuable to a user or buyer. It has the **3 Cs**:
+
+- **Card:** the medium, such as an index card or a ticket on a board
+- **Conversation:** how the software will be used, spoken or written
+- **Confirmation:** the **acceptance criteria**
+
+The usual form: "As a [role], I want [goal], so that I can [business value]."
+
+It is written together, from three perspectives: **business, development and testing**. Brainstorming and mind mapping can help.
+
+Good stories are **INVEST**: **I**ndependent, **N**egotiable, **V**aluable, **E**stimable, **S**mall, **T**estable.
+
+!tip If a stakeholder cannot say how to test a story, it may be unclear, it may have no value for them, or they may just need help with testing.
+## FL-4.5.2 K2 | Acceptance criteria
+These are the conditions a story must meet to be **accepted by the stakeholders**. You can see them as the **test conditions** for the story. They usually come out of the **Conversation**.
+
+They are used to:
+
+- define the **scope** of the story
+- reach **consensus** among stakeholders
+- describe **positive and negative** scenarios
+- serve as the basis for **acceptance testing**
+- allow accurate **planning and estimation**
+
+### Two common formats
+- **Scenario-oriented:** Given / When / Then. "Given my basket is empty, when I open the checkout, then I see a hint."
+- **Rule-oriented:** a **bullet list** to verify, or a **table** that maps inputs to outputs.
+
+A team may use its own format, if the criteria are well defined and unambiguous.
+## FL-4.5.3 K3 | Acceptance test-driven development (ATDD)
+ATDD is **test-first**: the test cases are written **before** the story is implemented, by people with different perspectives such as customers, developers and testers.
+
+1. **Specification workshop.** The team analyses, discusses and writes the story and its acceptance criteria. Gaps and ambiguities are solved here.
+2. **Create the test cases**, based on the acceptance criteria. They are **examples** of how the software works.
+3. **Implement** the story. Developers can automate the tests while they build it, and the tests become **executable requirements**.
+
+### Order of the test cases
+1. **Positive** tests: the normal path, no errors
+2. **Negative** tests
+3. **Non-functional** qualities, such as performance and usability
+
+### Rules for good ATDD test cases
+- Written so that **stakeholders** understand them: preconditions, inputs, postconditions
+- Cover **all** the characteristics of the story
+- Do **not go beyond** the story
+- **No two** test cases describe the same characteristic
+
+!example Story: "As a member, I want to reserve a book, so that I can collect it later." Criterion: at most 3 reservations. **Good:** a member with 3 reservations tries a fourth and is refused. **Bad:** a visitor who is not a member searches the catalogue. That is not part of this story.
+!trap In the exam, look for the option that contradicts a criterion, tests something outside the story, or repeats another test.
++ 3 Cs: card, conversation, confirmation (= acceptance criteria).
++ Scenario-oriented: Given/When/Then. Rule-oriented: list or table.
++ ATDD: workshop, test cases, code. Positive, negative, non-functional.

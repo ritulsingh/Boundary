@@ -1,0 +1,170 @@
+# 2.1 | How the way software is built changes the way it is tested.
+## FL-2.1.1 K2 | How the lifecycle affects testing
+A software development lifecycle (SDLC) model describes the phases of development and how they relate.
+
+- **Sequential:** waterfall, V-model
+- **Iterative:** spiral, prototyping
+- **Incremental:** Unified Process
+
+The chosen model affects the scope and timing of testing, how detailed the documents are, the techniques and approach, how much is automated, and the role of the tester.
+
+| | Sequential | Iterative and incremental | Agile |
+| --- | --- | --- | --- |
+| Early phases | Testers review requirements and do test analysis and design | Static and dynamic testing in **every** iteration | Change can come at any time |
+| Dynamic testing | Late, once code exists | At all test levels in each iteration | All the time |
+| Needs | Detailed documents | Fast feedback, much regression testing | Light documents, **much automation**, experience-based manual tests |
+
+!trap In a sequential model, testers are **not** idle in the early phases. Only **dynamic** testing has to wait for the code.
+## FL-2.1.2 K1 | Good practices for every lifecycle
+These four hold for **every** SDLC model:
+
+1. For every development activity there is a **corresponding test activity**.
+2. Different test levels have **different, specific objectives**. This avoids testing the same thing twice.
+3. **Test analysis and design** for a level begin during the **matching development phase**.
+4. Testers review work products **as soon as drafts are available**.
+
+!trap Wrong answers often change one word: testers join after the document is **final**, or test design starts when the **code** is ready.
+## FL-2.1.3 K1 | Test-first approaches: TDD, ATDD, BDD
+In all three, tests are defined **before** the code. All three apply early testing, follow shift left and fit iterative development. The tests can stay as automated regression tests.
+
+| | TDD | ATDD | BDD |
+| --- | --- | --- | --- |
+| Name | Test-driven | Acceptance test-driven | Behaviour-driven |
+| Tests come from | The code to be written | **Acceptance criteria** | The desired **behaviour** |
+| Typical sign | Write a test, write code, **refactor** | Part of system design | **Given / When / Then** in simple language |
+
+!tip TDD directs the **coding**. ATDD starts from **acceptance criteria**. BDD uses **natural language** that stakeholders understand.
+## FL-2.1.4 K2 | DevOps and testing
+DevOps brings development (including testing) and operations together around common goals. It needs a **change of culture**. It promotes team autonomy, fast feedback, integrated tools, **continuous integration (CI)** and **continuous delivery (CD)**.
+
+**Benefits for testing**
+- Fast feedback on code quality and on whether a change broke something
+- CI supports shift left: developers submit code with component tests and static analysis
+- CI/CD helps to set up **stable test environments**
+- **Non-functional** qualities such as performance and reliability become more visible
+- Less repetitive manual testing
+- Lower regression risk, because many regression tests are automated
+
+**Risks and challenges**
+- The delivery pipeline has to be defined and set up
+- CI/CD tools have to be introduced and maintained
+- Test automation needs extra resources and can be hard to build and maintain
+
+!trap DevOps does **not** remove manual testing. It is still needed, especially from the user's point of view.
+## FL-2.1.5 K2 | Shift left
+Shift left means testing **earlier** in the lifecycle. It is the principle of early testing in practice. It does **not** mean that later testing can be skipped.
+
+Good practices:
+
+- Review specifications from a tester's point of view, to find ambiguity, gaps and contradictions
+- Write test cases **before** the code, and run the code in a test harness
+- Use CI, or better CD, with automated component tests for each code submission
+- Finish **static analysis** before dynamic testing, or as part of the automated process
+- Start **non-functional** testing at component level where possible
+
+It may need more training, effort or cost early on, but it is expected to save more later. Stakeholders have to be convinced of the idea.
+## FL-2.1.6 K2 | Retrospectives
+A retrospective is a meeting at the end of a project or iteration, at a milestone, or when needed. Not only testers take part: developers, architects, the product owner and analysts do too. They discuss:
+
+- What went well and should be kept?
+- What went badly and could be better?
+- How do we bring in the improvements and keep the successes?
+
+The results are recorded, normally as part of the **test completion report**. Improvements must be **followed up**, or the meeting was a waste.
+
+**Benefits for testing:** more effective and efficient tests, better testware, team bonding and learning, a **better test basis**, and better cooperation between development and testing.
++ Dynamic testing comes late in sequential models and in every iteration of the others.
++ TDD: code. ATDD: acceptance criteria. BDD: Given/When/Then.
++ Shift left adds early testing. It never removes late testing.
+
+# 2.2 | Five test levels, four test types, and the difference between confirmation and regression testing.
+## FL-2.2.1 K2 | The five test levels
+A **test level** is a group of test activities managed together, for one stage of development.
+
+| Level | Focus | Usually done by |
+| --- | --- | --- |
+| Component (unit) | One component **in isolation** | Developers |
+| Component integration | **Interfaces between components** | Developers |
+| System | The behaviour of the **whole system** | An independent test team |
+| System integration | Interfaces to **other systems and external services** | Test team |
+| Acceptance | **Validation** and readiness for deployment | Intended **users** |
+
+### Notes on each level
+- **Component testing** often needs a test harness or a unit test framework.
+- **Component integration testing** depends on the integration strategy: bottom-up, top-down or big-bang.
+- **System testing** covers end-to-end functions and non-functional qualities. It is based on the system's specifications.
+- **System integration testing** needs an environment close to the real one.
+- **Acceptance testing** has several forms: user (UAT), **operational**, **contractual** and **regulatory** acceptance testing, and alpha and beta testing.
+
+### Alpha and beta
+- **Alpha testing** takes place at the **developer's** site, by users or by people outside the development team.
+- **Beta testing** takes place at the **users'** own locations.
+
+Test levels differ in their **test object**, **objectives**, **test basis**, typical **defects and failures**, and **approach and responsibilities**.
+
+!trap "Two modules of our app exchange wrong data" is component integration. "Our app and the bank's service exchange wrong data" is system integration.
+## FL-2.2.2 K2 | The four test types
+A **test type** groups tests by the quality characteristic they check.
+
+- **Functional testing:** **what** the system does. Completeness, correctness, appropriateness.
+- **Non-functional testing:** **how well** it behaves.
+- **Black-box testing:** based on the **specification**. Checks behaviour against it.
+- **White-box testing:** based on the **structure**, such as code, architecture, work flows or data flows. Aims to cover that structure.
+
+### The non-functional characteristics (ISO/IEC 25010)
+Performance efficiency, compatibility, usability, reliability, security, maintainability, portability, safety.
+
+### What the exam checks
+- **All four types can be used at every test level**, with a different focus.
+- Non-functional testing can start **early**. Finding such defects late is dangerous for the project.
+- Many non-functional tests are built from functional ones: "the search works" becomes "the search answers within one second".
+- Some need a special environment, such as a usability lab.
+
+!trap Component testing is not the same as white-box testing. Levels and types are independent of each other.
+## FL-2.2.3 K2 | Confirmation and regression testing
+Both follow a change.
+
+| | Confirmation testing | Regression testing |
+| --- | --- | --- |
+| Question | Is the original defect **really fixed**? | Did the change **break something else**? |
+| Tests | The tests that **failed** before, or new tests for the fix | Tests that **passed** before |
+| Scope | The defect | The same component, other components, other systems, the environment |
+
+- When time is short, confirmation testing can be reduced to the steps that reproduced the failure.
+- Do an **impact analysis** first, to see how much regression testing is needed.
+- Regression suites run often and grow with every release, so they are **strong candidates for automation**. Start automating early.
+- Both are needed at **all** test levels where something was fixed or changed.
+
+!tip Order: fix, then **confirm**, then **regress**.
++ Component, component integration, system, system integration, acceptance.
++ All test types fit all test levels.
++ Confirmation: is it fixed? Regression: is everything else still fine?
+
+# 2.3 | Testing a system that is already in use.
+## FL-2.3.1 K2 | Maintenance testing and its triggers
+Once a system is live, it still changes. Maintenance can be **corrective**, **adaptive** (a changed environment), or done to improve performance or maintainability. Releases can be **planned** or **unplanned** (a hot fix).
+
+Maintenance testing checks two things:
+
+1. Did the change work?
+2. Did anything that was **not** changed break? This is usually most of the system.
+
+### Three triggers
+| Trigger | Examples | What to test |
+| --- | --- | --- |
+| **Modification** | Planned enhancement, corrective change, hot fix | The change and regressions |
+| **Upgrade or migration** | New platform, data moved from another system | The new environment and the **data conversion** |
+| **Retirement** | The system reaches the end of its life | **Archiving** of data, and **restoring** it later |
+
+### Scope depends on three things
+- The **risk** of the change
+- The **size of the existing system**
+- The **size of the change**
+
+**Impact analysis** can be done before a change, to help decide **whether** to make it, based on what else it could affect.
+
+!trap Retirement is a trigger too. If data must be kept for years, test the archive and the way back.
+!trap A brand-new system that is not live yet is never maintenance testing.
++ Triggers: modification, upgrade or migration, retirement.
++ Scope: risk, size of the system, size of the change.
++ Impact analysis shows what a change could affect.

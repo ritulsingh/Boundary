@@ -1,0 +1,105 @@
+# 6.1 c6-too-001 FL-6.1.1 K2 D2
+Which type of tool increases process efficiency by managing requirements, tests, defects and configuration?
+= Test management tools
+- Static testing tools ~ These support reviews and static analysis.
+- Test design and implementation tools ~ These help to generate test cases, data and procedures.
+- Non-functional testing tools ~ These carry out tests that are hard to do by hand, such as load tests.
+> Test management tools support the management of the lifecycle, requirements, tests, defects and configuration.
+
+# 6.1 c6-too-002 FL-6.1.1 K2 D2
+A team needs to simulate 10,000 users working at the same time. Which category of tool is needed?
+= Non-functional testing tools
+- Collaboration tools ~ These support communication between people.
+- Static testing tools ~ These examine work products without running them.
+- Tools for test design ~ These help to create test cases and test data.
+> Non-functional testing tools allow testing that is difficult or impossible to do manually, such as load and performance testing.
+
+# 6.1 c6-too-003 FL-6.1.1 K2 D2
+A team uses containers to set up identical test environments within minutes. To which group of test tools do the containers belong?
+= Tools for scalability and deployment standardisation
+- DevOps tools that show the workflow of the pipeline ~ These support the delivery pipeline, builds and CI/CD.
+- Test execution and coverage tools for components ~ These run tests and measure the coverage.
+- Test management tools with a requirements module ~ These manage requirements, tests and defects.
+> Virtual machines and containerisation tools form their own category. They make it simple to set up identical environments.
+
+# 6.1 c6-too-004 FL-6.1.1 K2 D2
+Which statement about test tools is correct?
+= Any tool that assists in testing is a test tool, even a spreadsheet
+- Only tools that execute tests automatically can be called test tools ~ Execution is only one of many activities that tools support.
+- Test tools are useful only for the testers, not for the developers ~ Developers use coverage and static analysis tools, for example.
+- Test tools are needed only from the system testing level and upwards ~ Tools support all levels and also static testing.
+> Tools support many test activities. In the context of testing, a spreadsheet is also a test tool.
+
+# 6.2 c6-aut-001 FL-6.2.1 K1 D2
+Which is a potential BENEFIT of test automation?
+= Repetitive manual work is reduced, which saves time
+- Test scripts maintain themselves when the software changes ~ Scripts need maintenance, and its effort is often underestimated.
+- Human critical thinking is no longer needed in the testing ~ Relying on the tool where critical thinking is needed is a risk.
+- Quality is guaranteed as soon as the tool has been bought ~ Buying a tool does not guarantee success.
+> Benefits include less repetitive work, better consistency, objective assessment such as coverage, easier access to information, and faster feedback.
+
+# 6.2 c6-aut-002 FL-6.2.1 K1 D2
+Which is a potential RISK of test automation?
+= Expecting too much from the tool, for example its ease of use
+- Being able to run the same regression tests far more often ~ This is a benefit.
+- Getting objective measures, such as the structural coverage ~ This is a benefit.
+- Giving testers more time to design new and deeper tests ~ This is a benefit.
+> Unrealistic expectations about functionality and ease of use are a common risk, as are poor estimates of the time, cost and effort needed.
+
+# 6.2 c6-aut-003 FL-6.2.1 K1 D2
+A team automates its tests with an open-source tool. After a year, no updates are released any more. Which risk of test automation has become real?
+= The open-source project was abandoned, so there is no more support
+- The tool was used even though manual testing was more appropriate ~ Nothing in the scenario says that automation was the wrong choice.
+- The tool does not comply with the regulatory or safety standards ~ Nothing in the scenario mentions any standards.
+- The effort for introducing the tool was estimated inaccurately ~ The introduction is not the problem here.
+> Risks include dependency on the vendor, who may retire the tool or give poor support, and open-source tools that are abandoned or need frequent updates.
+
+# 6.2 c6-aut-004 FL-6.2.1 K1 D2
+Why can test automation make tests more consistent?
+= Tests are run in the same order and with the same frequency
+- Tests are written by one person, so the style never changes ~ Several people may write automated tests.
+- Tests that fail are repeated by the tool until they succeed ~ This would hide failures instead of adding consistency.
+- Tests are changed by the tool each time that they are run ~ Changing the tests would make them less repeatable.
+> Automation prevents simple human errors through greater consistency and repeatability, for example when creating test data or running tests.
+
+# 6.1 c6-too-005 FL-6.1.1 K2 D2
+A tester needs several thousand realistic customer records for a test. Which type of tool supports this directly?
+= Test design and test implementation tools
+- Test execution and test coverage tools ~ These run the tests and measure coverage.
+- Static testing tools ~ These support reviews and static analysis.
+- Collaboration tools ~ These support communication.
+> Test design and implementation tools help to generate test cases, test data and test procedures.
+
+# 6.1 c6-too-006 FL-6.1.1 K2 D3 matching
+Match each need with the type of tool that supports it best.
+
+Needs:
+1. Find undeclared variables before the code runs
+2. Measure the branch coverage of a test run
+3. Build and deploy each change automatically
+
+Tool types:
+A. DevOps tools
+B. Static testing tools
+C. Test execution and test coverage tools
+= 1B, 2C, 3A
+- 1C, 2B, 3A ~ Undeclared variables are found without running the code, so by static testing tools.
+- 1B, 2A, 3C ~ Coverage is measured by coverage tools. Automated builds are the job of DevOps tools.
+- 1A, 2C, 3B ~ Static testing tools do not deploy software.
+> Static testing tools support static analysis, coverage tools measure coverage, and DevOps tools support the delivery pipeline.
+
+# 6.2 c6-aut-005 FL-6.2.1 K1 D2
+Which of these is a RISK of test automation rather than a benefit?
+= Relying on the tool and neglecting critical thinking
+- Getting feedback on changes in a shorter time ~ Faster feedback is a benefit.
+- Having statistics and graphs about test progress ~ Easier access to information is a benefit.
+- Having more time to design new and deeper tests ~ This is a benefit for the testers.
+> Relying on a tool too much is a typical risk. The other options are typical benefits.
+
+# 6.2 c6-aut-006 FL-6.2.1 K1 D2
+Why does test automation allow a more objective assessment?
+= It can provide measures that are too complicated for humans to determine
+- It decides on its own whether a product is good enough to be released ~ Stakeholders make this decision.
+- It removes defects from the code before they are able to cause failures ~ Removing defects is debugging.
+- It needs no effort for introduction, for maintenance or for training ~ Every tool needs continuous effort.
+> Tools can measure things such as coverage objectively, including measures that people could hardly work out.

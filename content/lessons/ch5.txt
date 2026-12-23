@@ -1,0 +1,299 @@
+# 5.1 | Plans, estimates, priorities and two models. The largest topic of chapter 5.
+## FL-5.1.1 K2 | The test plan
+A test plan describes the objectives, resources and processes for a test project. It:
+
+- documents the **means and the schedule** for reaching the objectives
+- helps to make sure that the activities meet the agreed criteria
+- is a means of **communication** with the team and other stakeholders
+- shows that testing follows the **test policy and test strategy**, or explains why it **deviates**
+
+Making a plan also forces you to think ahead about risks, schedules, people, tools, costs and effort.
+
+### Typical content
+- **Context:** scope, objectives, test basis
+- **Assumptions and constraints**
+- **Stakeholders:** roles, responsibilities, hiring and training needs
+- **Communication:** forms, frequency, templates
+- **Risk register:** product and project risks
+- **Test approach:** levels, types, techniques, deliverables, entry and exit criteria, independence, metrics, data and environment requirements
+- **Budget and schedule**
+
+!trap Test cases, test logs and test results are **not** part of a test plan.
+## FL-5.1.2 K1 | The tester in release and iteration planning
+| Release planning | Iteration planning |
+| --- | --- |
+| Looks ahead to the **release** and the product backlog | Looks ahead to the end of **one iteration** |
+| Write **testable user stories** and acceptance criteria | Detailed risk analysis **of user stories** |
+| Take part in project and quality risk analysis | Decide on the **testability** of stories |
+| Estimate the effort for user stories | **Break stories into tasks**, especially test tasks |
+| Determine the **test approach**, plan the testing for the release | Estimate the effort for **test tasks** |
+| | Refine functional and non-functional aspects of the test object |
+
+!tip Release: large and early. Stories and approach. Iteration: small and detailed. Tasks.
+## FL-5.1.3 K2 | Entry and exit criteria
+- **Entry criteria:** what must be true **before** an activity starts. If they are not met, the work will probably be harder, slower, more costly and riskier.
+- **Exit criteria:** what must be reached to call an activity **finished**.
+
+Define both for **each test level**. They differ with the objectives.
+
+| Typical entry criteria | Typical exit criteria |
+| --- | --- |
+| **Resources** are available: people, tools, environment, data, budget, time | **Thoroughness:** coverage reached, open defects, defect density, failed tests |
+| **Testware** is available: test basis, testable requirements, test cases | **Yes/no:** planned tests run, static testing done, defects reported, regression tests automated |
+| **Initial quality** is good enough: all smoke tests passed | |
+
+In Agile, exit criteria are often called the **Definition of Done**. Entry criteria for a user story are called the **Definition of Ready**.
+
+!trap Running out of **time or budget** can be a valid exit criterion, if the stakeholders have reviewed and accepted the risk.
+## FL-5.1.4 K3 | Estimating the test effort
+An estimate rests on assumptions and is never exact. Small tasks are easier to estimate, so split large ones.
+
+| Technique | Based on | Idea |
+| --- | --- | --- |
+| **Ratios** | Metrics | Use the ratio from **earlier projects** of your organisation |
+| **Extrapolation** | Metrics | Measure early in the **current project** and project it forward |
+| **Wideband Delphi** | Experts | Estimate **alone**, discuss the outliers, repeat until consensus |
+| **Three-point** | Experts | Optimistic, most likely, pessimistic |
+
+**Planning Poker** is a variant of Wideband Delphi, common in Agile teams.
+
+### Ratio
+!example Development to test was 3:2. The new project needs 600 days of development. One part is 600 ÷ 3 = 200 days, so testing is 2 × 200 = **400 days**.
+
+### Extrapolation
+!example The last three iterations needed 30, 34 and 35 hours of testing. The average is 99 ÷ 3 = **33 hours** for the next one.
+
+### Three-point
+With **a** = optimistic, **m** = most likely, **b** = pessimistic:
+
+```
+E  = (a + 4 × m + b) ÷ 6
+SD = (b − a) ÷ 6
+```
+
+!example a = 4, m = 7, b = 16. E = (4 + 28 + 16) ÷ 6 = 48 ÷ 6 = **8**. SD = (16 − 4) ÷ 6 = **2**. The estimate is 8 ± 2, so between 6 and 10.
+!trap Do not forget the factor **4**, and divide by **6**, not by 3. The answer with the plain average is always among the options.
+## FL-5.1.5 K3 | Putting test cases in order
+- **Risk-based:** tests for the **most important risks** first
+- **Coverage-based:** tests with the **highest coverage** first
+- **Additional coverage:** the highest first, then always the test that adds the most coverage that is **still missing**
+- **Requirements-based:** tests for the requirements with the **highest priority**, as set by the stakeholders
+
+### Dependencies win over priority
+If a test with high priority depends on one with low priority, the low one must run **first**. The availability of people, tools and environments also counts.
+
+!example Priorities: T1 = 1 (highest), T2 = 3, T3 = 2. T1 depends on T2. The order is **T2, T1, T3**: T2 comes first only because T1 needs it.
+
+### Additional coverage, step by step
+!example T1 covers A, B, C. T2 covers A, B. T3 covers D. T1 is first with 3. Now T2 would add nothing new, but T3 adds D. The order is **T1, T3, T2**. Plain coverage-based ordering would give T1, T2, T3.
+## FL-5.1.6 K1 | The test pyramid
+The model shows that tests differ in **granularity**. It helps to plan automation and effort.
+
+| | Bottom layer | Top layer |
+| --- | --- | --- |
+| Size | Small piece of functionality | Large piece, end to end |
+| Isolation | High | Low |
+| Speed | Fast | Slow |
+| How many | **Many** | **Few** |
+
+Going **up**: less granularity, less isolation, longer run time. The names and number of layers vary, for example unit, service and UI tests.
+## FL-5.1.7 K2 | The testing quadrants
+Ask two questions about a test. This gives four quadrants.
+
+- Is it **technology facing** or **business facing**?
+- Does it **support the team** (guide the development) or **critique the product** (measure it)?
+
+| | Support the team | Critique the product |
+| --- | --- | --- |
+| **Business facing** | **Q2:** functional tests, examples, user story tests, UX prototypes, API testing, simulations | **Q3:** exploratory testing, usability testing, user acceptance testing |
+| **Technology facing** | **Q1:** component and component integration tests | **Q4:** smoke tests, non-functional tests (not usability) |
+
+- **Q1** is automated and part of CI.
+- **Q2** checks acceptance criteria, manual or automated.
+- **Q3** is user-oriented and often **manual**.
+- **Q4** is often **automated**.
+
+!trap **Usability** testing is non-functional, but it is in **Q3**, not Q4. **Smoke tests** are in Q4.
+!tip Start at the bottom left with Q1 and go clockwise: up to Q2, right to Q3, down to Q4.
++ E = (a + 4m + b) ÷ 6. SD = (b − a) ÷ 6.
++ Dependencies come before priorities.
++ Pyramid: many small fast tests below, few slow ones on top.
++ Q1 component, Q2 functional, Q3 exploratory and usability, Q4 non-functional and smoke.
+
+# 5.2 | What a risk is, and how risk decides what to test.
+## FL-5.2.1 K1 | Risk and risk level
+A **risk** is a possible event that would have a **bad effect**. It has two factors:
+
+- **Likelihood:** how probable it is, more than 0 and less than 1
+- **Impact:** how much harm it does
+
+Together they give the **risk level**. The higher the level, the more important it is to act.
+
+!trap Something that is certain, or that has already happened, is no longer a risk. It is an **issue**.
+
+### The words of risk management
+- Risk **management** = risk **analysis** + risk **control**
+- Risk **analysis** = **identification** + **assessment**
+- Risk **control** = **mitigation** + **monitoring**
+
+**Risk-based testing** is a test approach in which test activities are chosen, prioritised and managed by risk analysis and risk control.
+## FL-5.2.2 K2 | Project risks and product risks
+| | Project risk | Product risk |
+| --- | --- | --- |
+| About | **Managing** the project | The **quality** of the product |
+| Examples | Late deliveries, wrong estimates, cost cutting, missing skills, conflicts, staff shortage, scope creep, poor tools, a supplier goes bankrupt | Missing or wrong functions, wrong calculations, crashes, slow response, poor design, bad user experience, security holes |
+| If it happens | Schedule, **budget** or scope suffer | Unhappy users, lost revenue or reputation, damage to others, high maintenance cost, penalties, injury |
+
+!tip Ask: would the **user of the finished product** notice it directly? Then it is a product risk.
+!trap "The performance test tool arrives late" is a **project** risk. "The app is slow under load" is a **product** risk.
+## FL-5.2.3 K2 | Product risk analysis
+The goal: know the risks, so that testing **leaves as little product risk as possible**. Start early in the lifecycle.
+
+1. **Risk identification:** make a comprehensive list. Brainstorming, workshops, interviews, cause-effect diagrams.
+2. **Risk assessment:** group the risks, find the likelihood, impact and level, **prioritise** them and propose how to handle them.
+
+Assessment can be:
+
+- **Quantitative:** risk level = likelihood × impact, in numbers
+- **Qualitative:** a **risk matrix**, with words such as low, medium, high
+
+!example Likelihood 10%, impact €20,000: level €2,000. Likelihood 50%, impact €3,000: level €1,500. The first risk is higher, although it is less likely.
+
+### What the results are used for
+- Test **scope**
+- Test **levels** and **types**
+- **Techniques** and **coverage**
+- **Effort** for each task
+- **Priority**, to find critical defects early
+- Whether **other activities** besides testing could reduce the risk
+## FL-5.2.4 K2 | Product risk control
+- **Mitigation:** carry out the actions that reduce the risk level.
+- **Monitoring:** check that the actions work, improve the assessment, and watch for **new** risks.
+
+### Four responses to a risk
+| Response | Meaning |
+| --- | --- |
+| **Mitigation by testing** | Test to reduce the risk |
+| **Acceptance** | Know it and live with it |
+| **Transfer** | Give it to someone else, such as an insurer |
+| **Contingency plan** | Prepare what to do **if** it happens |
+
+### Mitigating by testing
+- Choose testers with the right experience and skills
+- Use a suitable level of independence
+- Do reviews and static analysis
+- Use suitable techniques and coverage
+- Use the right test types for the affected qualities
+- Do dynamic testing, including regression testing
+
+!example Risk: the payment page fails on sales day. Load testing is **mitigation**. Insurance is **transfer**. A prepared fallback page is a **contingency plan**. "We take the chance" is **acceptance**.
++ Risk level = likelihood × impact.
++ Analysis = identify + assess. Control = mitigate + monitor.
++ Project risk: the work. Product risk: the result.
+
+# 5.3 | Knowing where testing stands, acting on it, and telling others.
+## FL-5.3.1 K1 | Monitoring, control and metrics
+- **Monitoring** collects information and checks progress against the exit criteria.
+- **Control** uses it to give direction: **control directives**.
+- **Completion** collects experience and testware at milestones: end of a level, iteration, project (also when **cancelled**), release or maintenance release.
+
+Examples of control: reprioritise tests when a risk becomes an issue, check entry or exit criteria again after rework, adjust the schedule because the environment is late, add people.
+
+### Groups of metrics
+| Group | Examples |
+| --- | --- |
+| Project progress | Tasks done, resources used, test effort |
+| **Test progress** | Tests implemented, **run / not run, passed / failed**, execution time |
+| **Product quality** | Availability, response time, **mean time to failure** |
+| **Defect** | Number and priority, found / fixed, **defect density**, **defect detection percentage** |
+| Risk | Residual risk level |
+| Coverage | Requirements coverage, code coverage |
+| Cost | Cost of testing, organisational cost of quality |
+
+!trap Mean time to failure sounds like a defect metric, but it measures the **quality of the product**.
+## FL-5.3.2 K2 | Test reports
+| | Progress report | Completion report |
+| --- | --- | --- |
+| When | **During** testing, regularly | **Once**, at the end of a project, level or type |
+| Purpose | Supports **control** and changes to the plan | **Sums up** and informs later testing |
+| Typical style | Often informal and frequent | Follows a set template |
+
+**A progress report contains:** the period, progress and deviations, **impediments** and workarounds, metrics, **new and changed risks**, and **what is planned next**.
+
+**A completion report contains:** a summary, an **evaluation** of testing and product quality against the plan, **deviations** from the plan, impediments and workarounds, metrics, **risks not mitigated and defects not fixed**, and **lessons learned**.
+
+!tip "Planned for the next period" belongs to progress. "Lessons learned" belongs to completion.
+
+Different audiences need different content, formality and frequency.
+## FL-5.3.3 K2 | Communicating the status
+Options: **talking**, **dashboards** (CI/CD, task boards, burn-down charts), **electronic channels** (email, chat), **online documentation** and **formal test reports**. You can combine them.
+
+The best choice depends on test management concerns, the test strategy, regulations, or in self-organising teams on the team itself.
+
+- **Distributed teams** may need more formal communication, because of distance and time zones.
+- **Adapt** the message to the reader. Managers want risks and dates. Developers want details.
++ Monitoring measures. Control acts.
++ Progress report: during, next steps. Completion report: end, lessons learned.
++ MTTF is product quality. Defect density is a defect metric.
+
+# 5.4 | Keeping track of which version of everything was tested.
+## FL-5.4.1 K2 | Configuration management
+Configuration management (CM) **identifies, controls and tracks** work products as **configuration items**: test plans, strategies, conditions, cases, scripts, results, logs and reports. For a complex item such as a test environment, CM records its parts, their relationships and their versions.
+
+- Once an item is approved for testing, it becomes a **baseline**. It can then only be changed through a **formal change control process**.
+- When a new baseline is made, CM records what changed.
+- You can **go back** to an earlier baseline to **reproduce earlier test results**.
+
+### What CM makes sure of
+- All items, including test items, are **uniquely identified**, **version controlled**, tracked for changes and **related to each other**, so that **traceability** is kept.
+- Testware refers to documents and software **without ambiguity**.
+
+In DevOps, CM is normally an **automated** part of the pipeline.
+
+!example A customer reports a failure in version 3.1. With CM you can rebuild that version, its test data and its environment, and see the failure again.
+!trap CM does not decide which defects to fix, plan the tests or estimate the effort.
++ Identify, version, track, relate.
++ Baseline: changes only through change control.
++ CM makes old results reproducible.
+
+# 5.5 | Writing defect reports that lead to a fix. One K3 question is likely.
+## FL-5.5.1 K3 | Defect management and the defect report
+Reported anomalies may be real defects or something else, such as a **false positive** or a change request. This is found out while handling the report.
+
+The process needs at least a **workflow** from discovery to closure and **rules for classification**: log, analyse and classify, decide on the response, close. Everyone involved must follow it. Treat defects from **static testing** in a similar way.
+
+### Why we write defect reports
+- Give those who fix the defect **enough information**
+- **Track the quality** of the work product
+- Give ideas to **improve** the development and test process
+
+### What a report for dynamic testing contains
+- Unique **identifier**
+- **Title** with a short summary
+- **Date**, organisation, **author** and role
+- **Test object** and **test environment**
+- **Context:** test case, activity, phase, technique, test data
+- **Description** to reproduce it: **steps**, logs, screenshots
+- **Expected** and **actual** results
+- **Severity:** how big is the **impact**?
+- **Priority:** how **soon** should it be fixed?
+- **Status:** open, deferred, duplicate, waiting to be fixed, awaiting confirmation testing, re-opened, closed, rejected
+- **References**, for example to the test case
+
+!example **Title:** Total ignores voucher when the basket has two items
+**Environment:** shop 5.2, test server, Chrome
+**Steps:** 1. Add items A (€60) and B (€40). 2. Enter voucher SAVE10. 3. Open the checkout.
+**Expected:** total €90. **Actual:** total €100.
+**Severity:** high. **Priority:** high.
+
+### Severity is not priority
+| Situation | Severity | Priority |
+| --- | --- | --- |
+| Crash in a function nobody uses any more | High | Low |
+| Wrong company name on the start page | Low | High |
+
+!trap In "what is missing?" questions, compare the report with the list above. The usual gaps are the **steps**, the **expected result**, the **version or environment**, and the **severity**.
+!trap A good report describes facts. It does not guess the cause or blame a person.
++ Enough facts to reproduce: steps, data, environment, expected, actual.
++ Severity: impact. Priority: urgency.
++ An anomaly may turn out not to be a defect.

@@ -1,0 +1,289 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../app_scope.dart';
+import '../theme.dart';
+import '../widgets/common.dart';
+import '../widgets/tour.dart';
+import 'bookmarks.dart';
+import 'glossary.dart';
+import 'home.dart';
+import 'learn.dart';
+import 'mock_results.dart';
+import 'mock_start.dart';
+import 'practice.dart';
+import 'progress.dart';
+import 'settings.dart';
+
+/// Five tabs: a bottom bar on phones, a side rail from 900px.
+class Shell extends StatefulWidget {
+  const Shell({super.key});
+
+  static const learnTab = 1, practiceTab = 2, mockTab = 3, progressTab = 4;
+
+  static void goTo(BuildContext context, int tab) =>
+      context.findAncestorStateOfType<_ShellState>()?.select(tab);
+
+  @override
+  State<Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<Shell> {
+  int tab = 0;
+
+  static const tabs = [
+    ('Home', Icons.home_outlined, Icons.home),
+    ('Learn', Icons.menu_book_outlined, Icons.menu_book),
+    ('Practice', Icons.quiz_outlined, Icons.quiz),
+    ('Mock', Icons.timer_outlined, Icons.timer),
+    ('Progress', Icons.insights_outlined, Icons.insights),
+  ];
+
+  void select(int i) => setState(() => tab = i);
+
+  // ---------------------------------------------------------------- tour
+
+  /// Current step of the guided tour, or null when it is not running.
+  int? tourStep;
+  final _hero = GlobalKey(), _plan = GlobalKey(), _menu = GlobalKey();
+  final _tabKeys = [for (final _ in tabs) GlobalKey()];
+
+  Rect? _rectOf(GlobalKey key) {
+    final box = key.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return null;
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
+
+  Rect? _tabRect(int i) {
+    final r = _rectOf(_tabKeys[i]);
+    if (r == null || !context.wide) return r;
+    // In the rail only the label has a key. Take in its icon as well.
+    return Rect.fromLTRB(12, r.top - 12, 188, r.bottom + 12);
+  }
+
+  List<TourStep> _steps(BuildContext context) {
+    final state = AppScope.read(context);
+    final config = state.config;
+    return [
+      TourStep(
+        () => _rectOf(_hero),
+        'Start here',
+        'This card always shows the best thing to do next. Not sure where to begin? Tap its button.',
+      ),
+      TourStep(
+        () {
+          final r = _rectOf(_plan);
+          // Without the space below the card.
+          return r == null
+              ? null
+              : Rect.fromLTRB(r.left, r.top, r.right, r.bottom - 12);
+        },
+        'Your plan for today',
+        'A few small tasks each day. They tick themselves off as you study.',
+      ),
+      TourStep(
+        () => _tabRect(Shell.learnTab),
+        'First, learn',
+        '${state.lessons.all.length} short lessons cover the whole syllabus. Read one, then tap “Test yourself”.',
+        tab: Shell.learnTab,
+      ),
+      TourStep(
+        () => _tabRect(Shell.practiceTab),
+        'Then, practise',
+        'Answer questions, solve calculation drills and learn the terms. Questions you miss come back here for review.',
+        tab: Shell.practiceTab,
+      ),
+      TourStep(
+        () => _tabRect(Shell.mockTab),
+        'Take mock exams',
+        '${config.questionCount} questions against the clock, like the real exam. Best once you have read all the lessons.',
+        tab: Shell.mockTab,
+      ),
+      TourStep(
+        () => _tabRect(Shell.progressTab),
+        'See where you stand',
+        'Your results for every chapter and topic, so you know what to study again.',
+        tab: Shell.progressTab,
+      ),
+      TourStep(
+        () => _rectOf(_menu),
+        'Everything else',
+        'Bookmarks, the glossary and settings are in this menu. You can repeat this tour from here too.',
+      ),
+    ];
+  }
+
+  void _showStep(int i) {
+    setState(() {
+      tourStep = i;
+      tab = _steps(context)[i].tab;
+    });
+    // The plan can be below the fold on a small screen.
+    final target = i == 0
+        ? _hero
+        : i == 1
+        ? _plan
+        : null;
+    if (target == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final at = target.currentContext;
+      if (at == null || !mounted) return;
+      Scrollable.ensureVisible(at, alignment: .1);
+      setState(() {}); // measure again after the jump
+    });
+  }
+
+  void _endTour() {
+    setState(() {
+      tourStep = null;
+      tab = 0;
+    });
+    final state = AppScope.read(context);
+    state.updateSettings(state.settings.copyWith(tourDone: true));
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final state = AppScope.read(context);
+      final id = state.justTimedOut;
+      if (id != null) {
+        state.justTimedOut = null;
+        push<void>(context, MockResults(mockId: id));
+      } else if (!state.settings.tourDone && state.openMock == null) {
+        _showStep(0);
+      } else if (state.contentUpdated) {
+        state.contentUpdated = false;
+        toast(context, 'New study content added');
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final due = state.dueQuestions.length;
+    final wide = context.wide;
+    Widget icon(int i, IconData data) => i == Shell.practiceTab && due > 0
+        ? Badge(
+            label: Text('$due', semanticsLabel: '$due due for review'),
+            backgroundColor: context.c.primary,
+            textColor: context.c.onPrimary,
+            child: Icon(data),
+          )
+        : Icon(data);
+    final page = switch (tab) {
+      0 => HomeScreen(heroKey: _hero, planKey: _plan),
+      Shell.learnTab => const LearnScreen(),
+      Shell.practiceTab => const PracticeScreen(),
+      Shell.mockTab => const MockStartScreen(),
+      _ => const ProgressScreen(),
+    };
+    final body = Column(
+      children: [
+        if (!state.persistent)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(gutter, 8, gutter, 0),
+            child: Notice(
+              'Storage is not available, so progress won’t be saved.',
+              color: context.c.flag,
+              icon: Icons.warning_amber,
+              action: 'Export',
+              onAction: () => exportProgress(context),
+            ),
+          ),
+        Expanded(child: page),
+      ],
+    );
+    final scaffold = Scaffold(
+      appBar: AppBar(
+        title: const Logo(),
+        actions: [
+          PopupMenuButton<VoidCallback>(
+            key: _menu,
+            icon: const Icon(Icons.menu),
+            tooltip: 'Menu',
+            onSelected: (open) => open(),
+            itemBuilder: (_) => [
+              for (final (label, screen) in const [
+                ('Bookmarks', BookmarksScreen()),
+                ('Glossary', GlossaryScreen()),
+                ('Settings', SettingsScreen()),
+              ])
+                PopupMenuItem(
+                  value: () => push<void>(context, screen),
+                  child: Text(label),
+                ),
+              PopupMenuItem(
+                value: () => _showStep(0),
+                child: const Text('How to use the app'),
+              ),
+            ],
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
+      body: wide
+          ? Row(
+              children: [
+                NavigationRail(
+                  backgroundColor: context.c.surface,
+                  extended: true,
+                  minExtendedWidth: 200,
+                  selectedIndex: tab,
+                  onDestinationSelected: select,
+                  destinations: [
+                    for (final (i, t) in tabs.indexed)
+                      NavigationRailDestination(
+                        icon: icon(i, t.$2),
+                        selectedIcon: icon(i, t.$3),
+                        label: Text(t.$1, key: _tabKeys[i]),
+                      ),
+                  ],
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(child: body),
+              ],
+            )
+          : body,
+      bottomNavigationBar: wide
+          ? null
+          : NavigationBar(
+              selectedIndex: tab,
+              onDestinationSelected: select,
+              destinations: [
+                for (final (i, t) in tabs.indexed)
+                  NavigationDestination(
+                    key: _tabKeys[i],
+                    icon: icon(i, t.$2),
+                    selectedIcon: icon(i, t.$3),
+                    label: t.$1,
+                  ),
+              ],
+            ),
+    );
+    final step = tourStep;
+    return PopScope(
+      canPop: step == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || step == null) return;
+        step == 0 ? _endTour() : _showStep(step - 1);
+      },
+      child: Stack(
+        children: [
+          ExcludeFocus(excluding: step != null, child: scaffold),
+          if (step != null)
+            Positioned.fill(
+              child: TourOverlay(
+                steps: _steps(context),
+                index: step,
+                onStep: _showStep,
+                onDone: _endTour,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

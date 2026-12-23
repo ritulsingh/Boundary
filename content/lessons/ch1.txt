@@ -1,0 +1,273 @@
+# 1.1 | What testing is really for, and why fixing defects is a different job.
+## FL-1.1.1 K1 | What testing is, and its objectives
+Testing is a set of activities that **finds defects** and **evaluates the quality** of work products. Whatever you are testing is called the **test object**. It can be code, but also a requirement, a user story or a design.
+
+Two common beliefs are wrong, and the exam likes both of them:
+
+- "Testing means running the software." Running tests is only one activity. Planning, analysis, design and reporting are testing too.
+- "Testing only checks the specification." That is only half of it, as the next two terms show.
+
+### Verification and validation
+- **Verification** asks: does it meet the **specified requirements**? Did we build it right?
+- **Validation** asks: does it meet the **needs of users** in their real environment? Did we build the right thing?
+
+### Static and dynamic
+- **Dynamic testing** runs the software.
+- **Static testing** does not. It covers reviews and static analysis.
+
+### Typical test objectives
+- Evaluate work products such as requirements, user stories, designs and code
+- Cause failures and find defects
+- Reach the required coverage of a test object
+- Reduce the risk that quality is not good enough
+- Verify that requirements are fulfilled
+- Verify that contracts, laws and regulations are respected
+- Give stakeholders the information they need to decide
+- Build confidence in the quality of the test object
+- Validate that the test object is complete and works as stakeholders expect
+
+Which objectives matter most depends on the context: the work product, the test level, the risks, the lifecycle and the business.
+
+!trap An objective that says testing **proves** there are no defects, or that testing **fixes** defects, is always wrong.
+## FL-1.1.2 K2 | Testing and debugging
+Testing and debugging are separate activities, often done by different people.
+
+- **Testing** triggers failures (dynamic) or finds defects directly (static).
+- **Debugging** finds the cause of a failure, analyses it and removes it.
+
+After a failure in dynamic testing, debugging has three steps:
+
+1. **Reproduce** the failure
+2. **Diagnose** it: find the defect
+3. **Fix** the defect
+
+Then testing takes over again. **Confirmation testing** checks that the fix worked, ideally done by the person who ran the first test. **Regression testing** checks that the fix broke nothing else.
+
+When **static testing** finds a defect, debugging only has to remove it. Static testing points at the defect itself, so there is no failure to reproduce and nothing to diagnose.
+
+!example A tester sees that a basket of €0 crashes the checkout. That is testing. A developer repeats the crash, finds a division by zero and corrects it. That is debugging. The tester runs the same test again. That is confirmation testing.
+!trap Confirmation testing is testing, not the last step of debugging.
++ Testing finds defects and evaluates quality. It does not prove correctness.
++ Verification compares with requirements. Validation compares with user needs.
++ Debugging = reproduce, diagnose, fix. After static testing: only fix.
+
+# 1.2 | How testing helps a project, how it relates to QA, and the chain from error to failure.
+## FL-1.2.1 K2 | Why testing is necessary
+Testing helps to reach the agreed goals within the scope, time, quality and budget of a project. It contributes in four ways:
+
+- **It finds defects cheaply.** Debugging then removes them, so testing raises quality **indirectly**.
+- **It evaluates quality directly** at different points of the lifecycle. The results feed decisions such as "can we release?".
+- **It represents users indirectly.** Testers keep the users' needs in view. Having enough real users in the project all the time would cost too much.
+- **It may be required** by contract, by law or by a regulator.
+
+Contributing to testing is not only the test team's job. Any stakeholder can help.
+
+!example Testers join the requirements review of a banking app and notice that nobody has said what happens when a card has expired. The gap is closed on paper, before any code is written.
+## FL-1.2.2 K1 | Testing and quality assurance
+People use "testing" and "QA" as if they were the same. They are not.
+
+| | Testing | Quality assurance |
+| --- | --- | --- |
+| Focus | The **product** | The **process** |
+| Nature | **Corrective** | **Preventive** |
+| Belongs to | Quality control | Quality management |
+| Uses test results to | Fix defects | Improve processes |
+
+Testing is a major form of **quality control (QC)**. Other forms of QC are simulation, prototyping and formal methods such as proof of correctness.
+
+QA assumes that a good process, followed correctly, gives a good product. It covers both the development and the test process, and it is **everyone's** responsibility.
+
+!tip Remember the pairs: QC, product, correct. QA, process, prevent.
+## FL-1.2.3 K2 | Error, defect, failure, root cause
+These four words form a chain:
+
+1. A person makes an **error** (a mistake), for example because of time pressure, complexity, tiredness or missing training.
+2. The error puts a **defect** (a bug, a fault) into a work product: code, a requirement, a test script or a build file.
+3. When the defect is executed, it **may** cause a **failure**: the system does something wrong, or does not do what it should.
+
+The **root cause** is the basic reason why the problem happened, for example no training on a new tool. Removing the root cause prevents **similar** defects in the future, or makes them rarer.
+
+!example A developer who never learned the tax rules (**root cause**) misunderstands one (**error**) and codes 9% instead of 19% (**defect**). A customer gets a wrong invoice (**failure**).
+
+Three facts that often decide a question:
+
+- Not every defect causes a failure. Some do so only in special circumstances, and some never do.
+- Not every failure comes from a human error. Radiation or electromagnetic fields can cause failures too.
+- A defect in an early work product often leads to more defects in later ones.
+
+!trap Look at **who or what** the sentence describes. A person doing something wrong is an error. Something wrong inside a document or code is a defect. Something wrong you can **observe** while the system runs is a failure.
++ Testing is quality control: product, corrective. QA: process, preventive.
++ Error (person), then defect (work product), then failure (behaviour).
++ Fix the root cause to prevent similar defects.
+
+# 1.3 | Seven principles that hold for all testing. One exam question is always about them.
+## FL-1.3.1 K2 | The seven testing principles
+Exam questions usually describe a situation and ask which principle it shows. Learn the signal for each one.
+
+### 1. Testing shows the presence, not the absence, of defects
+Testing can show that defects exist. It can never prove that there are none. It only makes undiscovered defects less likely.
+
+**Signal:** "All tests passed, so the system is free of defects."
+
+### 2. Exhaustive testing is impossible
+Testing every input and combination is not feasible, except in trivial cases. Use **test techniques**, **prioritisation** and **risk-based testing** to focus.
+
+**Signal:** "Test all the combinations."
+
+### 3. Early testing saves time and money
+A defect removed early does not cause more defects in later work products. Start **static and dynamic testing** as early as possible.
+
+**Signal:** reviewing requirements, or testing before everything is finished.
+
+### 4. Defects cluster together
+A few components usually hold most of the defects or cause most of the failures. This is an example of the **Pareto principle**. Clusters, predicted or observed, are input for risk-based testing.
+
+**Signal:** "80% of the defects were in 20% of the modules."
+
+### 5. Tests wear out
+Repeating the same tests makes them less and less effective at finding **new** defects. Change the tests and the test data, or write new ones. Repetition is still useful in automated regression testing.
+
+**Signal:** "The same suite has found nothing new for months."
+
+### 6. Testing is context dependent
+There is no single approach that fits everywhere. A medical device and a game are tested differently.
+
+**Signal:** two products or projects tested in different ways.
+
+### 7. Absence-of-defects fallacy
+Verifying every requirement and fixing every defect does not guarantee success. The system may still not meet the users' needs or the business goals. **Validate** as well as verify.
+
+**Signal:** "It meets the specification, but nobody wants to use it."
+
+!trap Principles 1 and 7 look alike. Principle 1: you **cannot know** that no defects are left. Principle 7: even **if** none were left, the product could still fail its users.
+!trap "Tests wear out" is about repeating the **same tests**. "Defects cluster" is about **where** the defects are.
+!tip One sentence for all seven: **P**resence, **E**xhaustive, **E**arly, **C**luster, **W**ear out, **C**ontext, **F**allacy.
++ Match the signal in the story to the principle.
++ Passing all tests never proves that a product is correct.
++ Meeting the specification is not the same as meeting the need.
+
+# 1.4 | The activities of a test process, what each one produces, and who does it. Worth three exam questions.
+## FL-1.4.1 K2 | The test activities
+A test process is made of groups of activities. They look like a sequence, but they often overlap or repeat.
+
+| Activity | What happens |
+| --- | --- |
+| Planning | Define the objectives and choose the approach |
+| Monitoring and control | Compare progress with the plan, then act on it |
+| Analysis | Study the test basis: **what** to test? |
+| Design | Turn conditions into test cases: **how** to test? |
+| Implementation | Get everything ready to run |
+| Execution | Run the tests, compare, log, report |
+| Completion | Close, archive, learn, report |
+
+### Details worth knowing
+- **Analysis** identifies testable features, defines and prioritises **test conditions**, and looks for defects in the test basis. It also checks whether things are testable.
+- **Design** makes **test cases** and test charters, identifies coverage items, defines the **requirements** for test data, and **designs** the test environment.
+- **Implementation** creates the test data, writes **test procedures** and scripts, groups them into test suites, makes the execution schedule, and **builds** the environment and checks it.
+- **Execution** runs the tests by hand or by tool, compares actual with expected results, logs the results, analyses anomalies and reports them.
+- **Completion** happens at milestones. It raises change requests or backlog items for unresolved defects, archives useful testware, shuts down the environment, collects lessons learned and writes the test completion report.
+
+!trap The environment is **designed** in test design, but **built and verified** in test implementation. Test data is **specified** in design and **created** in implementation.
+!tip Analysis = what. Design = how. Implementation = "do we have everything we need to run?"
+## FL-1.4.2 K2 | Context shapes the test process
+Testing serves the business needs of the stakeholders who pay for it, so the process depends on its context:
+
+- **Stakeholders:** needs, expectations, willingness to cooperate
+- **Team members:** skills, experience, availability, training needs
+- **Business domain:** criticality, risks, market, regulations
+- **Technical factors:** type of software, architecture, technology
+- **Project constraints:** scope, time, budget, resources
+- **Organisation:** structure, policies, usual practices
+- **Lifecycle:** engineering practices, development methods
+- **Tools:** availability, usability, compliance
+
+These factors influence the test strategy, the techniques, how much is automated, the level of coverage, how detailed the testware is, and the reporting.
+## FL-1.4.3 K2 | Testware: what each activity produces
+**Testware** is everything the test activities produce.
+
+| Activity | Typical testware |
+| --- | --- |
+| Planning | Test plan, schedule, **risk register**, entry and exit criteria |
+| Monitoring and control | Test **progress** reports, control directives |
+| Analysis | **Test conditions**, defect reports about the test basis |
+| Design | **Test cases**, test charters, coverage items, data and environment **requirements** |
+| Implementation | Test **procedures**, scripts, suites, **test data**, execution schedule, stubs, drivers, simulators |
+| Execution | Test **logs**, defect reports |
+| Completion | Test **completion** report, lessons learned, change requests |
+
+A **risk register** is a list of risks with their likelihood, their impact and the planned mitigation.
+
+!trap Test **cases** come from design. Test **procedures** come from implementation. This swap is a popular wrong answer.
+## FL-1.4.4 K2 | Traceability
+Traceability is the set of links between the test basis, the testware, the test results and the defects. Good traceability lets you:
+
+- **Evaluate coverage:** link test cases to requirements and see which requirements have no test
+- **Evaluate residual risk:** link test results to risks and see what is still open
+- **See the impact of a change:** which tests are affected?
+- Make **audits** easier and meet governance rules
+- Write **reports that people understand**, for example the status per requirement
+- Judge product quality, process capability and project progress against business goals
+
+!tip Two pairs to remember: test cases to **requirements** show coverage. Test results to **risks** show residual risk.
+## FL-1.4.5 K2 | Two roles in testing
+| | Test management role | Testing role |
+| --- | --- | --- |
+| Responsible for | The process, the team and leadership | The technical side of testing |
+| Main activities | Planning, monitoring, control, **completion** | Analysis, design, implementation, **execution** |
+
+These are roles, not job titles. A team lead, a test manager or a development manager can take the management role. One person can hold **both** roles at once. In Agile teams, the team itself may do some of the management tasks.
++ Analysis: what to test. Design: how. Implementation: get ready. Execution: run.
++ Conditions come from analysis, cases from design, procedures from implementation, logs from execution.
++ Management role: plan, monitor, control, complete. Testing role: the four in between.
+
+# 1.5 | The skills testers need, working as one team, and how independent testers should be.
+## FL-1.5.1 K2 | Skills every tester needs
+| Skill | Why it matters |
+| --- | --- |
+| Testing knowledge | Makes testing more **effective**, for example with test techniques |
+| Thoroughness, curiosity, attention to detail | Finds defects that are hard to find |
+| Communication, active listening, team play | Works with all stakeholders and reports defects well |
+| Analytical and critical thinking, creativity | Makes testing more effective |
+| Technical knowledge | Makes testing more **efficient**, for example with the right tools |
+| Domain knowledge | Understands and talks to users and business people |
+
+Testers often bring **bad news**, and people tend to blame the messenger. **Confirmation bias** makes it hard to accept information that goes against what we already believe. Some people see testing as destructive. So report defects in a **constructive** and neutral way.
+
+!example Say "the total is €95 instead of €90 when voucher SAVE10 is used". Do not say "you forgot the voucher again".
+## FL-1.5.2 K1 | The whole-team approach
+This practice comes from **Extreme Programming (XP)**.
+
+- Any team member with the right knowledge and skills can do any task.
+- **Everyone** is responsible for quality.
+- The team shares a workspace, physical or virtual, because being together helps communication.
+
+Its advantages: better team dynamics, more communication and collaboration, and **synergy** from using everyone's different skills.
+
+Testers work with **business representatives** to create acceptance tests, and with **developers** to agree on the test strategy and the automation approach. In this way testers pass testing knowledge on to others.
+
+!trap It is not always suitable. **Safety-critical** products may need a high level of test independence instead.
+## FL-1.5.3 K2 | Independence of testing
+A tester who is not the author has different biases, and so finds different defects.
+
+| Who tests | Independence |
+| --- | --- |
+| The author | None |
+| A peer from the **same team** | Some |
+| Testers outside the team, **same organisation** | High |
+| Testers from **outside the organisation** | Very high |
+
+Most projects do best with **several levels**: developers do component testing, a test team does system testing, business representatives do acceptance testing.
+
+**Benefits**
+- Independent testers recognise **different kinds** of failures and defects.
+- They can check, challenge or disprove assumptions made by stakeholders.
+
+**Drawbacks**
+- They can be isolated: less collaboration, communication problems, or an "us against them" feeling.
+- Developers may lose their sense of responsibility for quality.
+- Testers may be seen as a bottleneck or be blamed for delays.
+
+!trap Independence does not replace familiarity. Developers can find many defects in their own code efficiently.
++ Report defects neutrally. Confirmation bias makes bad news hard to accept.
++ Whole team: everyone owns quality. Not ideal for safety-critical work.
++ Independence grows from author, to peer, to other team, to outside company.

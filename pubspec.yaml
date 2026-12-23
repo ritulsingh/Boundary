@@ -1,0 +1,37 @@
+name: boundary
+description: "Study and practice app for the ISTQB CTFL v4.0 exam."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.2
+
+dependencies:
+  file_selector: ^1.1.0
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  package_info_plus: ^10.2.2
+  path: ^1.9.1
+  path_provider: ^2.1.7
+  sembast: ^3.10.3+1
+  sembast_web: ^2.4.7
+  share_plus: ^13.3.1
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/content/exam.config.json
+    - assets/content/glossary.json
+    # Runs bin/boundary.dart, which stops the build if the bank breaks a rule.
+    - path: assets/content/questions.json
+      transformers:
+        - package: boundary
+    - path: assets/content/lessons.json
+      transformers:
+        - package: boundary

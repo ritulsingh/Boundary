@@ -1,0 +1,205 @@
+# exam | How the exam works | The format, where the points are, and how to use your 60 minutes.
+### The format
+- **40 questions**, one point each
+- **26 points** to pass. That is 65%
+- **60 minutes**, or **75 minutes** if the exam is not in your native language
+- Closed book. No points are taken away for wrong answers
+
+### Where the points are
+| Chapter | Questions |
+| --- | --- |
+| 1. Fundamentals | 8 |
+| 2. Lifecycle | 6 |
+| 3. Static testing | 4 |
+| 4. Techniques | 11 |
+| 5. Managing | 9 |
+| 6. Tools | 2 |
+
+Chapters **4 and 5 are half of the exam**.
+
+### Three kinds of questions
+| Level | Questions | You must | Time each |
+| --- | --- | --- | --- |
+| K1 Remember | 8 | Recognise a term or fact | about 1 minute |
+| K2 Understand | 24 | Explain, compare, give examples | about 1 minute |
+| K3 Apply | 8 | Calculate or solve | about 3 minutes |
+
+### The eight K3 questions
+They come from a short, fixed list, so you can prepare for each one:
+
+- Equivalence partitioning
+- Boundary value analysis
+- Decision tables
+- State transitions
+- ATDD
+- Estimation
+- Test case prioritisation
+- Defect reports
+
+The Drills under Practice give you fresh problems for most of them.
+
+### Certain topics
+Every exam has a question on each of these: the seven principles, the whole-team approach, good testing practices in the lifecycle, TDD/ATDD/BDD, test techniques overview, testing quadrants, configuration management, tool types, and benefits and risks of automation.
+
+### On the day
+1. **First pass:** answer what you know. Flag anything that takes over a minute, and move on.
+2. **Second pass:** do the calculations calmly, step by step.
+3. **Last five minutes:** answer **everything**. A guess costs nothing.
+
+### Reading the question
+- Look for **NOT**, **BEST**, **FIRST**, **LEAST** and **minimum**.
+- Answer from the **syllabus**, not from how your company works.
+- Be careful with **always**, **never**, **all**, **only** and **guarantees**. They are often wrong.
+- Some questions ask for **two** answers. Mark both, or you get no point. The mocks in this app use one answer per question.
+- In matching questions, start with the pair you are sure of and remove the options that do not fit.
+- If two options say the same thing in other words, both are probably wrong.
+
+### A week before
+- Take a full mock with the clock running. Aim for **30 or more**, to have a margin.
+- Read the lesson again for each topic you got wrong.
+- Do the **official ISTQB sample exams**. They are free and closest to the real thing.
+# cheat | Cheat sheet | Every formula and list worth knowing by heart. Read it the evening before.
+### Formulas
+| What | Formula |
+| --- | --- |
+| Any coverage | items tested ÷ all items × 100% |
+| Three-point estimate | (a + 4m + b) ÷ 6 |
+| Standard deviation | (b − a) ÷ 6 |
+| Risk level | likelihood × impact |
+| Full decision table | values of condition 1 × condition 2 × … |
+| All transitions | states × events |
+| Each Choice, minimum tests | size of the largest set of partitions |
+
+### What counts for coverage
+- **EP:** all partitions, invalid ones too
+- **2-value BVA:** the boundaries of all partitions
+- **3-value BVA:** the boundaries and both neighbours of each
+- **Decision table:** only the feasible columns
+- **Valid transitions:** the filled cells of the state table
+- **Branch:** conditional and unconditional branches
+
+### Seven principles
+1. Testing shows the presence, not the absence, of defects
+2. Exhaustive testing is impossible
+3. Early testing saves time and money
+4. Defects cluster together
+5. Tests wear out
+6. Testing is context dependent
+7. Absence-of-defects fallacy
+
+### Test activities and their output
+- Planning: **test plan**
+- Monitoring and control: **progress reports**
+- Analysis: **test conditions**
+- Design: **test cases**
+- Implementation: **test procedures**, data, scripts
+- Execution: **logs**, defect reports
+- Completion: **completion report**
+
+### Five test levels
+Component, component integration, system, system integration, acceptance
+
+### Four test types
+Functional, non-functional, black-box, white-box
+
+### Maintenance triggers
+Modification, upgrade or migration, retirement
+
+### Review activities
+Planning, initiation, individual review, communication and analysis, fixing and reporting
+
+### Review types, least to most formal
+Informal review, walkthrough (**author** leads), technical review (**moderator** leads), inspection (**metrics**)
+
+### Techniques
+- Black-box: EP, BVA, decision table, state transition
+- White-box: statement, branch
+- Experience-based: error guessing, exploratory, checklist-based
+
+### Quadrants
+- **Q1** technology, support: component tests
+- **Q2** business, support: functional tests, user story tests
+- **Q3** business, critique: exploratory, usability, UAT
+- **Q4** technology, critique: smoke, non-functional
+
+### Short words
+- **3 Cs:** card, conversation, confirmation
+- **INVEST:** independent, negotiable, valuable, estimable, small, testable
+- **Risk analysis:** identification + assessment
+- **Risk control:** mitigation + monitoring
+- **Risk responses:** mitigate by testing, accept, transfer, contingency plan
+# pairs | Easily confused | Pairs of terms the exam puts next to each other, and how to tell them apart.
+### Verification or validation
+**Verification:** meets the **requirements**. **Validation:** meets the **users' needs**.
+
+### Testing or debugging
+**Testing** finds failures and defects. **Debugging** finds the cause and removes it.
+
+### Testing or quality assurance
+**Testing** is about the **product** and corrects. **QA** is about the **process** and prevents.
+
+### Error, defect or failure
+**Error:** a person's mistake. **Defect:** the flaw in a work product. **Failure:** the wrong behaviour you observe.
+
+### Test analysis or test design
+**Analysis:** what to test, gives **test conditions**. **Design:** how to test, gives **test cases**.
+
+### Test design or test implementation
+**Design** defines the requirements for data and environment. **Implementation** creates the data, builds the environment and writes the **procedures**.
+
+### Monitoring or control
+**Monitoring** collects information. **Control** takes action.
+
+### Confirmation or regression testing
+**Confirmation:** is the defect fixed? **Regression:** did the change break anything else?
+
+### Component integration or system integration
+**Component integration:** interfaces **inside** the system. **System integration:** interfaces to **other** systems.
+
+### Alpha or beta
+**Alpha:** at the **developer's** site. **Beta:** at the **users'** site.
+
+### Test level or test type
+**Level:** a stage, such as system testing. **Type:** a quality, such as performance. Every type can be used at every level.
+
+### Review leader, moderator or manager
+**Leader:** who, when, where. **Moderator:** runs the meeting. **Manager:** decides what is reviewed and gives resources.
+
+### Walkthrough, technical review or inspection
+**Walkthrough:** the author leads. **Technical review:** experts decide. **Inspection:** most formal, collects metrics.
+
+### Anomaly or defect
+An **anomaly** is anything unexpected. It becomes a **defect** only after analysis.
+
+### 2-value or 3-value BVA
+For 10 to 20. **2-value:** 9, 10, 20, 21. **3-value:** 8, 9, 10, 11, 19, 20, 21, 22.
+
+### Statement or branch coverage
+100% **branch** gives 100% statement. 100% **statement** does not give 100% branch.
+
+### Valid transitions or all transitions
+**Valid:** only the allowed ones. **All:** also **attempts** at the invalid ones.
+
+### Error guessing or exploratory testing
+**Error guessing** targets likely defects. **Exploratory testing** learns, designs and runs at the same time.
+
+### TDD, ATDD or BDD
+**TDD:** guides coding. **ATDD:** from acceptance criteria. **BDD:** Given/When/Then.
+
+### Entry or exit criteria
+**Entry:** before you start (Definition of Ready). **Exit:** before you stop (Definition of Done).
+
+### Ratios or extrapolation
+**Ratios** use **earlier projects**. **Extrapolation** uses **this project** so far.
+
+### Project risk or product risk
+**Project:** threatens the schedule, the budget or the scope. **Product:** threatens the quality for users.
+
+### Risk mitigation or contingency plan
+**Mitigation** makes the risk smaller **now**. A **contingency plan** says what to do **if** it happens.
+
+### Progress report or completion report
+**Progress:** regular, with next steps. **Completion:** once, with lessons learned.
+
+### Severity or priority
+**Severity:** how bad is the effect? **Priority:** how soon should it be fixed?

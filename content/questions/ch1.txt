@@ -1,0 +1,416 @@
+# 1.1 c1-obj-001 FL-1.1.1 K1 D1
+Which of the following is a typical objective of testing?
+= Building confidence in the quality of the test object
+- Proving that the test object contains no defects ~ Testing can show that defects are present, never that none remain.
+- Fixing the defects that caused observed failures ~ Fixing defects is part of debugging, not testing.
+- Deciding which developer introduced each defect ~ Testing evaluates work products; it does not assign blame.
+> Building confidence in quality is one of the typical test objectives, along with finding defects, reducing risk, giving stakeholders information and verifying requirements.
+
+# 1.1 c1-obj-002 FL-1.1.1 K1 D2
+A test manager lists reasons for testing a new payroll system. Which one is NOT a typical test objective?
+= Removing the root cause of each defect found
+- Checking compliance with legal requirements ~ Verifying contractual, legal or regulatory compliance is a typical objective.
+- Giving stakeholders data for a release decision ~ Informing stakeholders so they can decide is a typical objective.
+- Ensuring the required coverage of a test object ~ Reaching the required coverage is a typical objective.
+> Testing finds defects and triggers failures. Removing causes belongs to debugging and process improvement.
+
+# 1.1 c1-dbg-001 FL-1.1.2 K2 D2
+A tester reports that a discount is not applied. A developer reproduces the failure, finds a wrong comparison operator and corrects it. The tester then repeats the failed test. Which activity was debugging?
+= Reproducing the failure, finding the cause and correcting it
+- Noticing and reporting that the discount was not applied ~ This is testing: the failure was triggered and reported.
+- Repeating the failed test after the correction was made ~ This is confirmation testing, which checks the result of debugging.
+- All the steps from the first report to the repeated test ~ Only the developer's steps are debugging; the first and last steps are testing.
+> Debugging is concerned with finding causes of failures, analysing them and eliminating them. Testing triggers failures and later checks the fix.
+
+# 1.1 c1-dbg-002 FL-1.1.2 K2 D2
+How does debugging differ when a defect was found by static testing rather than by dynamic testing?
+= No failure has to be reproduced, because the defect was found directly
+- No fix is needed, because static testing finds only cosmetic problems ~ Static testing finds real defects, such as contradictions or security weaknesses.
+- The tester must correct the defect, because no code has been executed ~ Who corrects a defect does not depend on how it was found.
+- A failure must be triggered first, so that the defect can be confirmed ~ Static testing finds defects directly, so there is no need for a failure.
+> Dynamic testing triggers failures whose cause must then be diagnosed. Static testing finds the defect itself, so debugging only has to remove it.
+
+# 1.1 c1-obj-003 FL-1.1.1 K1 D1
+Which statement about testing is correct?
+= It includes activities that do not execute the software
+- It starts once the software has been fully coded ~ Test activities can start with the first work products, such as requirements.
+- It is limited to checking documented requirements ~ Testing also covers validation: whether the system meets users' real needs.
+- It consists only of running tests and logging results ~ Planning, analysis, design and other activities are also testing.
+> Testing can be dynamic, which executes the software, or static, which does not. Reviews and static analysis are testing too.
+
+# 1.2 c1-why-001 FL-1.2.1 K2 D2
+Which example best shows how testing contributes to the success of a project?
+= Testers review draft user stories and find contradictions before coding begins
+- Testers take over the ownership of quality so that developers can work faster ~ Quality is a shared responsibility, not something testers own alone.
+- Testers delay the release until they are certain that no more defects remain ~ Testing can never show that no defects remain.
+- Testers rewrite the acceptance criteria to match how the software now behaves ~ This hides defects instead of finding them.
+> Finding defects early in work products is cost-effective and stops them reaching the code. That is a clear contribution to success.
+
+# 1.2 c1-qa-001 FL-1.2.2 K1 D2
+What is the relationship between testing and quality assurance (QA)?
+= Testing is a form of quality control; QA focuses on processes
+- Testing and QA are two names for the same set of activities ~ They are different: one looks at products, the other at processes.
+- QA is a part of testing that takes place after test execution ~ QA is not part of testing and applies to the whole process.
+- Testing prevents defects, while QA finds and then fixes them ~ QA is the preventive approach; testing is mainly corrective.
+> Testing is product-oriented and corrective, a form of quality control. QA is process-oriented and preventive: a good process followed well produces a good product.
+
+# 1.2 c1-qa-002 FL-1.2.2 K1 D2
+Test results show that 60% of defects come from unclear requirements. How would quality assurance use this result?
+= As feedback on how well the requirements process is working
+- As a list of code defects that developers must now correct ~ Using results to fix defects is quality control, not QA.
+- As evidence that the testing should be stopped at this point ~ The result says nothing about whether testing can stop.
+- As a reason to have testers write all requirements in future ~ QA improves the process; it does not simply move work to testers.
+> Both use test results. In quality control they are used to fix defects; in QA they give feedback on how the development and test processes perform.
+
+# 1.2 c1-edf-001 FL-1.2.3 K2 D2
+A tired analyst writes "over 65" in a specification instead of "65 or over". A developer codes it as written. On release day a 65-year-old customer is refused a senior ticket. Which mapping is correct?
+= Error: the analyst's slip. Defect: the wrong rule. Failure: the refusal.
+- Error: the refusal. Defect: the analyst's slip. Failure: the wrong rule. ~ The refusal is what users see, so it is the failure.
+- Error: the wrong rule. Defect: the refusal. Failure: the analyst's slip. ~ A slip by a person is an error, not a failure.
+- Error: the wrong rule. Defect: the analyst's slip. Failure: the refusal. ~ The rule in the specification and code is the defect; the slip is the error.
+> People make errors, errors introduce defects into work products, and defects may cause failures when the code runs.
+
+# 1.2 c1-edf-002 FL-1.2.3 K2 D2
+In the same project, an investigation finds that analysts regularly work double shifts and make many slips. What is the overwork?
+= A root cause
+- A defect ~ A defect is a flaw in a work product, such as a wrong rule in a specification.
+- A failure ~ A failure is an observable deviation when the system is used.
+- An error ~ The error is the slip itself; the overwork is the reason it happened.
+> A root cause is the fundamental reason for a problem. Removing it can prevent similar errors and defects in future.
+
+# 1.2 c1-edf-003 FL-1.2.3 K2 D3
+Which statement about defects and failures is correct?
+= A failure can be caused by environmental conditions such as radiation
+- Every defect in the code will cause a failure sooner or later ~ Some defects never cause a failure, for example in code that is never run.
+- A failure is always the result of a defect in the program code ~ Environmental conditions can cause failures too.
+- Defects can exist only in source code and in build scripts ~ Defects also occur in requirements, designs and test documentation.
+> Defects are the usual cause of failures, but not the only one. Radiation or electromagnetic fields can change hardware or firmware behaviour.
+
+# 1.3 c1-pri-001 FL-1.3.1 K2 D2
+A regression suite has not found a new defect for a year, although users still report problems. Which testing principle explains this best?
+= Tests wear out
+- Defects cluster together ~ This is about a few components holding most defects, not about ageing tests.
+- Testing is context dependent ~ This says that different contexts need different testing.
+- Early testing saves time and money ~ This is about when to start testing.
+> Repeating the same tests on unchanged code finds fewer and fewer new defects. Existing tests and data may need changing, and new tests may be needed.
+
+# 1.3 c1-pri-002 FL-1.3.1 K2 D2
+In a shop system, 3 of 25 components account for 80% of the defects found. The test lead assigns more effort to those three. Which principle is being used?
+= Defects cluster together
+- Exhaustive testing is impossible ~ This explains why effort must be focused, but not why it goes to these components.
+- Absence-of-defects fallacy ~ This is about a defect-free system that still fails its users.
+- Tests wear out ~ This is about repeated tests losing their effect.
+> A small number of components usually contains most of the defects. Predicted and observed clusters are an important input for risk-based testing.
+
+# 1.3 c1-pri-003 FL-1.3.1 K2 D2
+A booking app meets every documented requirement and has no known defects. Users abandon it because it does not support how they really plan trips. Which principle does this show?
+= Absence-of-defects fallacy
+- Testing shows the presence, not the absence, of defects ~ The problem here is not hidden defects but unmet user needs.
+- Early testing saves time and money ~ Nothing in the scenario is about when testing started.
+- Tests wear out ~ No test suite is losing its effect here.
+> Verifying requirements and fixing all defects does not guarantee success. Validation is also needed, to check that users' needs are met.
+
+# 1.3 c1-pri-004 FL-1.3.1 K2 D2
+A form has 12 fields with 10 possible values each. The team uses test techniques and priorities rather than trying every combination. Which principle justifies this?
+= Exhaustive testing is impossible
+- Testing is context dependent ~ This is about adapting testing to the situation, not about the number of combinations.
+- Defects cluster together ~ The reason here is the number of combinations, not where defects sit.
+- Absence-of-defects fallacy ~ This concerns user needs, not the number of tests.
+> With 10^12 combinations, testing everything is not feasible. Test techniques, prioritisation and risk-based testing focus the effort.
+
+# 1.3 c1-pri-005 FL-1.3.1 K2 D1
+A manager says: "All tests passed, so the software has no defects." Which principle contradicts this?
+= Testing shows the presence, not the absence, of defects
+- Early testing saves time and money ~ This is about the timing of testing.
+- Defects cluster together ~ This is about how defects are spread across components.
+- Testing is context dependent ~ This is about choosing a suitable approach.
+> Testing lowers the probability that defects remain undiscovered. It cannot prove that the test object is correct.
+
+# 1.3 c1-pri-006 FL-1.3.1 K2 D2
+A team tests a pacemaker with strict documentation and formal techniques, and tests a marketing website with short exploratory sessions. Which principle does this follow?
+= Testing is context dependent
+- Exhaustive testing is impossible ~ True for both products, but it does not explain the different approaches.
+- Tests wear out ~ No repeated test suite is involved.
+- Absence-of-defects fallacy ~ This is about meeting user needs despite having no defects.
+> There is no single approach that fits everywhere. Testing is done differently in different contexts, such as safety-critical and commercial software.
+
+# 1.4 c1-act-001 FL-1.4.1 K2 D2
+During which test activity is the test basis studied to identify testable features and to define test conditions?
+= Test analysis
+- Test design ~ Test design turns test conditions into test cases.
+- Test planning ~ Planning defines objectives and an approach.
+- Test implementation ~ Implementation creates or acquires the testware needed to run tests.
+> Test analysis answers "what to test?". It also evaluates the test basis and the test object for defects and testability.
+
+# 1.4 c1-act-002 FL-1.4.1 K2 D2
+A tester groups test procedures into suites, prepares test data and checks that the test environment is set up correctly. Which test activity is this?
+= Test implementation
+- Test design ~ Design elaborates test conditions into test cases and defines data and environment needs.
+- Test execution ~ Execution runs the tests and compares actual with expected results.
+- Test completion ~ Completion happens at milestones and archives or hands over testware.
+> Test implementation creates or acquires the testware needed for execution, including suites, data and a verified environment.
+
+# 1.4 c1-act-003 FL-1.4.1 K2 D2
+Which task belongs to test completion?
+= Creating change requests for defects that are still unresolved
+- Comparing the actual results with the expected results ~ This is done during test execution.
+- Choosing the approach that best meets the objectives ~ This is done during test planning.
+- Deriving test cases from the identified test conditions ~ This is done during test design.
+> Test completion usually happens at milestones. Open defects become change requests or backlog items, testware is archived, the environment is shut down and lessons are recorded.
+
+# 1.4 c1-ctx-001 FL-1.4.2 K2 D2
+Which of these is a contextual factor that influences how testing is carried out in an organisation?
+= The regulations that apply to the business domain
+- The number of failures seen by users last month ~ This is a result of the product's quality, not a factor of the context.
+- The principle that exhaustive testing is impossible ~ This is true in every context, so it does not vary between organisations.
+- The definition of a test case in the ISTQB glossary ~ A definition does not change how one organisation tests compared with another.
+> Context includes stakeholders, team members, business domain, technical factors, project constraints, organisational factors, the lifecycle model and tools.
+
+# 1.4 c1-wre-001 FL-1.4.3 K2 D2
+Which pair matches a test activity with the testware it typically produces?
+= Test analysis: prioritised test conditions
+- Test design: test execution schedule ~ The schedule is produced by test implementation.
+- Test execution: test plan ~ The test plan is produced by test planning.
+- Test planning: test logs ~ Test logs are produced by test execution.
+> Test conditions come from analysis, test cases from design, procedures and schedules from implementation, and logs and defect reports from execution.
+
+# 1.4 c1-wre-002 FL-1.4.3 K2 D2
+Which work products are typical outputs of test execution?
+= Test logs and defect reports
+- Test cases and coverage items ~ These come from test design.
+- Test procedures and test suites ~ These come from test implementation.
+- Risk register and entry criteria ~ These come from test planning.
+> Executing tests produces logs of what was run with which result, and defect reports for the failures.
+
+# 1.4 c1-tra-001 FL-1.4.4 K2 D2
+A requirement changes late in a project. The test lead quickly lists exactly which test cases must be updated. What makes this possible?
+= Traceability between the test basis and the testware
+- Independence between the testers and the developers ~ Independence reduces shared assumptions but does not link requirements to tests.
+- A test completion report from the previous release ~ That report summarises an earlier effort and does not map requirements to tests.
+- A high level of statement coverage in component tests ~ Code coverage does not show which tests belong to a requirement.
+> Traceability between test basis elements, test cases, results and defects supports impact analysis, coverage evaluation and audits.
+
+# 1.4 c1-rol-001 FL-1.4.5 K2 D2
+How do the two principal test roles in the syllabus differ?
+= The test management role leads the process; the testing role does the technical work
+- The test management role writes test cases; the testing role runs and logs them ~ Designing test cases belongs to the testing role.
+- The test management role tests the software; the testing role repairs the defects ~ Repairing defects is not a test role.
+- The test management role exists in Agile teams; the testing role exists elsewhere ~ Both roles exist in all lifecycles, though tasks may be shared differently.
+> Test management covers planning, monitoring, control and completion. The testing role covers analysis, design, implementation and execution. One person can take both.
+
+# 1.4 c1-tra-002 FL-1.4.4 K2 D3
+Which question can be answered by using traceability from test results back to identified risks?
+= What level of residual risk remains in the test object?
+- Which tester was the fastest at running the test cases? ~ Traceability links testware to its basis, not to personal speed.
+- What is the root cause of the most serious failures? ~ Root causes need analysis of the failures, not trace links.
+- How many days will the next testing cycle take? ~ That is a question for test estimation.
+> Linking results to risks shows which risks were covered by passed tests, so the remaining risk can be evaluated.
+
+# 1.5 c1-skl-001 FL-1.5.1 K2 D2
+A tester must report a serious defect to a developer who is proud of the feature. Which behaviour is best?
+= Describe the failure neutrally, with facts and the steps to reproduce it
+- Tell the project manager first, so that the developer has to respond ~ This damages cooperation and does not explain the failure.
+- Leave the defect out of the report to protect the working relationship ~ Hiding information defeats the purpose of testing.
+- Point out how careless the coding was, so that it does not happen again ~ Blame makes people defensive and harms communication.
+> Testers often bring bad news. Constructive, factual communication helps others accept the information and act on it.
+
+# 1.5 c1-skl-002 FL-1.5.1 K2 D2
+Why can people find it hard to accept the results of testing?
+= Confirmation bias makes it difficult to accept facts that disagree with our beliefs
+- Test results are normally written in a language that only testers can understand ~ Good testers write for their audience; this is not the psychological reason.
+- Testers are required to report each defect to the management before the developer ~ There is no such requirement.
+- Most defects found by testing are in fact caused by the test environment itself ~ Some are, but this is not why people resist results.
+> Confirmation bias makes us favour information that fits what we already believe, for example that our own code is correct.
+
+# 1.5 c1-wta-001 FL-1.5.2 K1 D2
+What does the whole-team approach mean?
+= Any team member with the needed skills can do any task, and all are responsible for quality
+- The whole team must take part in the execution of every test before each software release ~ Shared responsibility does not mean that everybody runs every test.
+- Testers and developers report to one manager, who alone is accountable for the quality ~ Quality is the responsibility of everyone, not of a single manager.
+- Each member works only on tasks from their own speciality, so that the quality stays high ~ This is the opposite of the whole-team approach.
+> The whole-team approach comes from Extreme Programming. It builds on shared skills, shared responsibility and close collaboration, often in a shared workspace.
+
+# 1.5 c1-wta-002 FL-1.5.2 K1 D2
+In which situation may the whole-team approach be unsuitable?
+= For safety-critical software that needs a high level of test independence
+- For a small Agile team in which all members share one physical workspace ~ Co-location supports the approach.
+- For a product whose testers help business people to write acceptance tests ~ This is a typical example of the approach in use.
+- For a project in which the developers and testers agree on a test strategy ~ Agreeing on the strategy together is part of the approach.
+> Some contexts, such as safety-critical ones, demand more independence between those who build and those who test.
+
+# 1.5 c1-ind-001 FL-1.5.3 K2 D2
+Which is a benefit of testing by people who are independent of the development team?
+= They are likely to recognise different kinds of failures and defects
+- They know the code better, so they need less time to find defects ~ Authors know the code better; independence usually means less familiarity.
+- They take over the responsibility for quality from the developers ~ This is a drawback: developers may lose their sense of responsibility.
+- They need less communication, because they work on their own ~ Isolation is a drawback, not a benefit.
+> Independent testers have different backgrounds, perspectives and biases. They can verify, challenge or disprove assumptions made during specification and coding.
+
+# 1.5 c1-ind-002 FL-1.5.3 K2 D3
+Which option orders these testers from LOWEST to HIGHEST independence?
+
+1. A tester from an outside organisation
+2. The author of the code
+3. A tester from another team in the same company
+4. Another developer from the author's own team
+= 2, 4, 3, 1
+- 2, 3, 4, 1 ~ A team colleague is less independent than someone from another team.
+- 4, 2, 3, 1 ~ The author has no independence, so the author comes first.
+- 1, 3, 4, 2 ~ This is the order from highest to lowest.
+> Independence rises from the author, to peers in the same team, to testers outside the team but inside the organisation, to testers outside the organisation.
+
+# 1.2 c1-why-002 FL-1.2.1 K2 D2
+Which situation is an example of testing representing the users on a project?
+= A tester points out that the planned login would lock out people who use a screen reader
+- A tester writes a script that deletes old log files from the test server every night ~ This is maintenance of the test environment. It does not speak for users.
+- A developer corrects a wrong tax rate that a tester has reported the day before ~ Correcting a defect is debugging, not testing.
+- A project manager moves the release by a week because two developers are ill ~ This is project management and has nothing to do with testing.
+> Testers make sure that users' needs are considered during development. This represents users indirectly when real users cannot take part all the time.
+
+# 1.2 c1-why-003 FL-1.2.1 K2 D2
+How does testing contribute to higher quality of a test object?
+= Indirectly, because the defects it finds can then be removed by debugging
+- Directly, because running a test corrects the defect that caused the failure ~ Running a test only shows a failure. Correcting it is debugging.
+- Directly, because a tested product is guaranteed to meet its users' needs ~ Testing can never guarantee this.
+- Not at all, because only quality assurance has an influence on the quality ~ Testing is a form of quality control and does contribute.
+> Testing detects defects in a cost-effective way. Removing them is a separate activity, so testing raises quality indirectly.
+
+# 1.2 c1-qa-003 FL-1.2.2 K1 D1
+Which description fits quality assurance (QA)?
+= Process-oriented and preventive
+- Product-oriented and corrective ~ This describes testing, which is a form of quality control.
+- Product-oriented and preventive ~ QA works on processes, not directly on the product.
+- Process-oriented and corrective ~ QA aims to prevent defects, not to correct them.
+> QA improves processes so that fewer defects are made. Testing looks at the product and supports correcting it.
+
+# 1.4 c1-ctx-002 FL-1.4.2 K2 D2 scenario
+Two teams in one company test in different ways. Team A builds software for insulin pumps and writes detailed test cases. Team B builds a quiz game and works with short checklists. Which contextual factor explains the difference best?
+= The business domain, with its risks and regulations
+- The number of testers who work in each of the teams ~ Nothing in the text says that the teams differ in size.
+- The company structure and its general test policy ~ Both teams belong to the same company, so this is the same for both.
+- The programming language used for each product ~ Languages are not mentioned and do not explain the level of detail.
+> A medical product is critical and regulated, so it needs more rigour and documentation. The domain is one of the contextual factors that shape the test process.
+
+# 1.4 c1-ctx-003 FL-1.4.2 K2 D2
+Which of these is typically influenced by the context of a project?
+= The level of detail of the testware and the degree of automation
+- Whether testing can prove that no defects are left in the product ~ This is impossible in every context.
+- Whether an error by a person can lead to a defect in the code ~ This is true in every project.
+- The meaning of the terms verification and validation in testing ~ The definitions are the same in every project.
+> Context affects the test strategy, techniques, degree of automation, required coverage, level of detail of testware and reporting.
+
+# 1.4 c1-wre-003 FL-1.4.3 K2 D2
+Which work product is typically created during test implementation?
+= A test execution schedule
+- A set of test conditions ~ Test conditions come from test analysis.
+- A list of coverage items ~ Coverage items are identified in test design.
+- A test completion report ~ This report is written in test completion.
+> Test implementation prepares everything needed to run: procedures, scripts, suites, test data, the execution schedule and the environment items.
+
+# 1.4 c1-wre-004 FL-1.4.3 K2 D3 matching
+Match each work product with the test activity that typically produces it.
+
+Work products:
+1. Risk register
+2. Test charter
+3. Test log
+4. Stubs and drivers
+
+Activities:
+A. Test planning
+B. Test design
+C. Test implementation
+D. Test execution
+= 1A, 2B, 3D, 4C
+- 1A, 2C, 3D, 4B ~ Test charters come from design; stubs and drivers are environment items made in implementation.
+- 1B, 2A, 3D, 4C ~ The risk register belongs to planning, and the charter to design.
+- 1A, 2B, 3C, 4D ~ Logs are written during execution. Stubs must exist before it.
+> The risk register is a planning product, charters come from design, stubs and drivers from implementation, and logs from execution.
+
+# 1.4 c1-tra-003 FL-1.4.4 K2 D2 scenario
+An auditor asks for proof that every legal requirement of a banking app was tested, and with what result. What helps the test team most to answer quickly?
+= Traceability from the requirements to test cases and results
+- A test plan that lists the budget and the names of the testers ~ This does not show which requirement was tested or how it ended.
+- A high number of automated regression tests in the pipeline ~ The number of tests does not show what they cover.
+- A defect report for every failure that was found in the app ~ Reports show failures, not requirements that were tested and passed.
+> Traceability links the test basis, the testware and the results. It makes audits easier and shows coverage.
+
+# 1.4 c1-tra-004 FL-1.4.4 K2 D2
+Which pair of linked items lets a team check that the requirements are covered?
+= Test cases and requirements
+- Test results and risks ~ This link shows the residual risk.
+- Defects and developers ~ This link says nothing about coverage.
+- Test plans and budgets ~ This link belongs to project control.
+> Tracing test cases to requirements shows whether each requirement has at least one test case.
+
+# 1.4 c1-rol-002 FL-1.4.5 K2 D2
+Which task belongs mainly to the testing role rather than to the test management role?
+= Deriving test cases from the test conditions
+- Writing the test plan and adjusting it later ~ Planning belongs to the test management role.
+- Reporting the test progress to stakeholders ~ Monitoring and reporting belong to the test management role.
+- Leading the test team and its test process ~ Leadership belongs to the test management role.
+> The testing role covers the technical side: test analysis, design, implementation and execution.
+
+# 1.4 c1-rol-003 FL-1.4.5 K2 D2 scenario
+In a small company, Ana plans and monitors the testing. She also designs and runs the tests. Which statement is correct?
+= One person can hold both roles at the same time
+- She holds only the testing role, as she runs the tests ~ Planning and monitoring belong to the test management role.
+- The two roles must be given to two different people ~ The syllabus allows one person to hold both roles.
+- She holds only the management role, as she plans ~ Designing and running tests belongs to the testing role.
+> Roles are not job titles. Different people may take them at different times, and one person can take both at once.
+
+# 1.4 c1-rol-004 FL-1.4.5 K2 D2
+How can the test management role be filled in Agile software development?
+= The Agile team itself can take on some of the test management tasks
+- The role is not needed, because Agile teams do not plan their testing ~ Agile teams plan testing in release and iteration planning.
+- Only a test manager from outside the team may take on any of its tasks ~ External test managers usually handle tasks that span several teams.
+- The customer takes on the role, since they accept the finished stories ~ Accepting stories is not the same as managing the testing.
+> How the role is carried out depends on the context. Tasks across several teams may still go to test managers outside the team.
+
+# 1.5 c1-skl-003 FL-1.5.1 K2 D2
+Which skill helps a tester most to understand and talk to business representatives?
+= Domain knowledge
+- Technical knowledge ~ This mainly makes testing more efficient, for example through tools.
+- Knowledge of test techniques ~ This mainly makes testing more effective.
+- Attention to detail ~ This helps to find defects, not to talk to the business.
+> Domain knowledge lets testers understand end users and business representatives and communicate with them.
+
+# 1.5 c1-wta-003 FL-1.5.2 K1 D1
+Who is responsible for quality in the whole-team approach?
+= Everyone in the team
+- The testers in the team ~ Testers support quality, but they do not carry it alone.
+- The product owner ~ The product owner shares the responsibility with everyone else.
+- An independent test team ~ The approach relies on the team itself, not on a separate one.
+> In the whole-team approach everyone is responsible for quality, and anyone with the right skills can do any task.
+
+# 1.5 c1-wta-004 FL-1.5.2 K1 D2
+Which is an advantage of the whole-team approach?
+= The different skills in the team create synergy
+- The testers reach a very high level of independence ~ Working inside the team lowers independence.
+- The team no longer needs any acceptance tests ~ Testers help business people to create acceptance tests.
+- Developers can leave all of the testing to testers ~ Everyone shares the responsibility for quality.
+> The approach improves team dynamics, communication and collaboration, and uses the various skills for the benefit of the project.
+
+# 1.5 c1-wta-005 FL-1.5.2 K1 D2
+Where does the whole-team approach come from?
+= Extreme Programming (XP)
+- The V-model ~ This is a sequential lifecycle model.
+- The Unified Process ~ This is an incremental development model.
+- The ISO/IEC 25010 standard ~ This standard describes quality characteristics.
+> The whole-team approach is a practice from Extreme Programming.
+
+# 1.5 c1-wta-006 FL-1.5.2 K1 D2
+How do testers typically work with others in the whole-team approach?
+= They help business representatives to create suitable acceptance tests
+- They keep test results to themselves until the release has been approved ~ The approach is built on open communication.
+- They sit apart from the developers so that their view stays independent ~ The team shares a physical or virtual workspace.
+- They decide on test automation alone and then inform the developers ~ Testers and developers agree on automation together.
+> Testers work with business representatives on acceptance tests, and with developers on the test strategy and automation.
+
+# 1.5 c1-ind-003 FL-1.5.3 K2 D2 scenario
+A company moves all its testing to a separate department in another city. After some months, the developers check their own code less carefully than before. Which drawback of independence does this show?
+= Developers may lose a sense of responsibility for quality
+- Testers may recognise different kinds of failures ~ This is a benefit of independence, and it is not what is described.
+- Testers may be blamed for delays in the release ~ This is a drawback, but the text does not mention delays or blame.
+- Testers may disprove assumptions of stakeholders ~ This is a benefit of independence, not a drawback.
+> When others are in charge of testing, developers may feel less responsible for the quality of their work.

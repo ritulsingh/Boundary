@@ -1,0 +1,522 @@
+# 5.1 c5-pln-001 FL-5.1.1 K2 D2
+What is a purpose of a test plan?
+= To document the means and the schedule for reaching the test objectives
+- To list each defect that was found, together with its severity and status ~ This is the purpose of defect reports and their overview.
+- To describe the steps of each test case, together with the expected result ~ This is found in test cases and procedures.
+- To record which tests passed or failed on each day of the test execution ~ This is found in test logs.
+> A test plan describes objectives, resources and processes. It also helps to communicate with stakeholders and shows how testing follows the test policy and strategy.
+
+# 5.1 c5-pln-002 FL-5.1.1 K2 D2
+Which content is typical of a test plan?
+= Test scope, assumptions, constraints, stakeholders and risk register
+- Actual results, log files, screenshots and steps to reproduce failures ~ These belong to test logs and defect reports.
+- Source code, build scripts, unit tests and the results of code reviews ~ These are development work products.
+- Lessons learned, unresolved defects and an evaluation of the past work ~ These are typical of a test completion report.
+> Typical contents are the context of testing, assumptions and constraints, stakeholders, communication, risk register, test approach, budget and schedule.
+
+# 5.1 c5-itr-001 FL-5.1.2 K1 D2
+In which way does a tester add value during iteration planning?
+= By breaking user stories down into tasks, especially testing tasks
+- By writing the release plan and the product backlog for the owner ~ The backlog is the product owner's; release-level work belongs to release planning.
+- By approving the budget for all the iterations up to the release ~ This is not the tester's contribution to iteration planning.
+- By waiting for the first build before giving any estimate at all ~ Testers estimate the test effort during planning.
+> In iteration planning, testers take part in detailed risk analysis of stories, determine their testability, break them into tasks and estimate the test effort.
+
+# 5.1 c5-ent-001 FL-5.1.3 K2 D2
+Which is a typical ENTRY criterion for system testing?
+= All smoke tests have passed
+- The planned statement coverage has been reached ~ Coverage reached is an exit criterion.
+- All of the planned tests have been executed ~ Completing the planned tests is an exit criterion.
+- The number of open defects is below the limit ~ The number of unresolved defects is a typical exit criterion.
+> Entry criteria are preconditions for an activity: available resources and testware, and an initial quality level of the test object, such as passed smoke tests.
+
+# 5.1 c5-ent-002 FL-5.1.3 K2 D2
+What are entry criteria and exit criteria for a user story often called in Agile development?
+= Definition of ready and definition of done
+- Definition of done and definition of ready ~ This is the wrong order: "ready" is the entry and "done" is the exit.
+- Product backlog and iteration backlog ~ These are lists of work, not criteria.
+- Release plan and iteration plan ~ These are plans, not criteria.
+> The definition of ready says when work on a story can start. The definition of done holds the exit criteria for a releasable item.
+
+# 5.1 c5-est-001 FL-5.1.4 K3 D2 calculation,scenario
+A team uses three-point estimation for a test task. The optimistic estimate is 6 days, the most likely is 9 days and the pessimistic is 18 days. What are the estimate and the standard deviation?
+= 10 days, with a standard deviation of 2 days
+- 11 days, with a standard deviation of 2 days ~ 11 is the simple average; the most likely value must be weighted by 4.
+- 10 days, with a standard deviation of 12 days ~ 12 is the difference b − a, which still has to be divided by 6.
+- 9 days, with a standard deviation of 3 days ~ This just takes the most likely value.
+> E = (6 + 4 × 9 + 18) ÷ 6 = 60 ÷ 6 = 10. SD = (18 − 6) ÷ 6 = 2.
+
+# 5.1 c5-est-002 FL-5.1.4 K3 D2 calculation,scenario
+In past projects of a company the ratio of development effort to test effort was 3:2. The development effort of a new, similar project is estimated at 450 person-days. What is the estimated test effort?
+= 300 person-days
+- 180 person-days ~ This takes 2/5 of 450, as if 450 were the total effort.
+- 675 person-days ~ This turns the ratio round (450 × 3 ÷ 2).
+- 900 person-days ~ This multiplies by 2 but does not divide by 3.
+> For every 3 days of development, 2 days are spent on testing: 450 ÷ 3 × 2 = 300 person-days.
+
+# 5.1 c5-est-003 FL-5.1.4 K3 D2 calculation,scenario
+An Agile team extrapolates its test effort from the average of the last three iterations. The test effort so far was:
+
+| Iteration | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| Hours | 50 | 44 | 28 | 30 | 32 |
+
+What is the estimate for iteration 6?
+= 30 hours
+- 32 hours ~ This only repeats the value of the last iteration.
+- 34 hours ~ This continues the trend instead of using the average.
+- 36.8 hours ~ This is the average of all five iterations.
+> The last three iterations took 28, 30 and 32 hours. The average is 90 ÷ 3 = 30 hours.
+
+# 5.1 c5-pri-001 FL-5.1.5 K3 D2 calculation,scenario
+Test cases should run by priority (1 is the highest), but a test case can only run after the one it depends on.
+
+| Test case | Priority | Depends on |
+| --- | --- | --- |
+| TC1 | 2 | – |
+| TC2 | 1 | TC4 |
+| TC3 | 3 | – |
+| TC4 | 4 | – |
+
+Which order runs the highest-priority tests as early as possible?
+= TC4, TC2, TC1, TC3
+- TC2, TC1, TC3, TC4 ~ This ignores that TC2 depends on TC4.
+- TC1, TC3, TC4, TC2 ~ The test with the highest priority should not run last.
+- TC4, TC1, TC2, TC3 ~ TC2 can run directly after TC4, before TC1.
+> TC2 has the highest priority but needs TC4, so TC4 runs first. TC1 and TC3 then follow by priority.
+
+# 5.1 c5-pri-002 FL-5.1.5 K3 D3 calculation,scenario
+A team uses ADDITIONAL coverage-based prioritisation. The table shows which requirements each test case covers.
+
+| Test case | Requirements covered |
+| --- | --- |
+| T1 | R1, R2, R3, R4 |
+| T2 | R1, R2, R3 |
+| T3 | R5, R6 |
+| T4 | R4, R5 |
+
+T1 runs first. Which test case runs second?
+= T3
+- T2 ~ It covers three requirements, but T1 has already covered all of them.
+- T4 ~ It adds only R5, because R4 is already covered.
+- T2 or T4, as both are equal ~ T2 adds nothing and T4 adds one, while T3 adds two.
+> After T1, the test that adds the most new coverage comes next. T3 adds R5 and R6, T4 adds only R5, and T2 adds nothing.
+
+# 5.1 c5-pyr-001 FL-5.1.6 K1 D2
+What does the test pyramid show?
+= Lower layers have many small, fast tests; higher layers have fewer, broader tests
+- Lower layers have few, slow tests; higher layers have many tests that run quickly ~ This is the pyramid turned upside down.
+- Each layer has the same number of tests, so that the effort can be shared equally ~ The layers differ in the number of tests; that gives the pyramid its shape.
+- Each layer stands for one tester role, from the junior tester to the test manager ~ The layers stand for groups of tests, not people.
+> The higher the layer, the lower the granularity and isolation, and the longer the run time. The model helps to decide on automation and effort per level.
+
+# 5.1 c5-qua-001 FL-5.1.7 K2 D2
+In the testing quadrants, which quadrant contains exploratory testing and usability testing?
+= Q3: business facing, critique the product
+- Q1: technology facing, support the team ~ Q1 contains component and component integration tests.
+- Q2: business facing, support the team ~ Q2 contains functional tests, examples and user story tests.
+- Q4: technology facing, critique the product ~ Q4 contains smoke tests and non-functional tests except usability.
+> Q3 is user-oriented and often manual: exploratory testing, usability testing and user acceptance testing.
+
+# 5.2 c5-rsk-001 FL-5.2.1 K1 D1
+Which two factors determine the level of a risk?
+= Likelihood and impact
+- Severity and priority ~ These are attributes of a defect report.
+- Cost and schedule ~ These are project constraints that risks may affect.
+- Coverage and effort ~ These relate to testing, not to the risk level.
+> Risk likelihood is the probability that the risk occurs. Risk impact is the harm that follows if it does.
+
+# 5.2 c5-rsk-002 FL-5.2.1 K1 D2
+In quantitative risk assessment, a risk has a likelihood of 20% and an impact of €50,000. What is its risk level?
+= €10,000
+- €50,000 ~ This is the impact alone.
+- €2,500 ~ This divides 50,000 by 20, which is not the formula.
+- €250,000 ~ This divides the impact by the likelihood.
+> In the quantitative approach the risk level is likelihood multiplied by impact: 0.2 × €50,000 = €10,000.
+
+# 5.2 c5-prr-001 FL-5.2.2 K2 D2
+Which of these is a PRODUCT risk?
+= The app may calculate the wrong dose for a patient
+- The test environment may be delivered too late ~ Delays are a project risk.
+- An experienced tester may leave the team soon ~ Staffing problems are a project risk.
+- A supplier may go out of business in the summer ~ Supplier issues are a project risk.
+> Product risks concern quality characteristics of the product, such as wrong calculations or poor security. Project risks concern the control of the project.
+
+# 5.2 c5-prr-002 FL-5.2.2 K2 D2
+Which consequence is typical of a PROJECT risk that becomes real?
+= The project is delivered late or exceeds its budget
+- Users lose their data because the app has crashed ~ This follows from a product risk.
+- Customers are harmed by a wrong calculated result ~ This follows from a product risk.
+- Private data leaks because of a security weakness ~ This follows from a product risk.
+> When project risks occur, they affect the schedule, budget or scope, and so the ability to reach the project's objectives.
+
+# 5.2 c5-ana-001 FL-5.2.3 K2 D2
+How can the results of product risk analysis influence testing?
+= They help to decide the test levels, techniques and coverage to use
+- They show the defects that the developers have to repair right away ~ Risks are possible problems; defects are found by testing.
+- They replace the exit criteria that were defined in the test plan ~ Risk analysis can inform exit criteria, but does not replace them.
+- They ensure that all parts of the product receive the same effort ~ The aim is the opposite: effort follows risk.
+> Results are used to set the test scope, choose levels, types and techniques, estimate effort, prioritise tests and find other activities that reduce risk.
+
+# 5.2 c5-ana-002 FL-5.2.3 K2 D2
+Stakeholders hold a workshop, create a list of what could go wrong with the product, and note each item. Which activity is this?
+= Risk identification
+- Risk assessment ~ Assessment categorises risks and determines their level.
+- Risk mitigation ~ Mitigation carries out the actions that reduce risk.
+- Risk monitoring ~ Monitoring checks that actions work and looks for new risks.
+> Risk analysis consists of risk identification, which creates a broad list of risks, and risk assessment, which evaluates and prioritises them.
+
+# 5.2 c5-ctl-001 FL-5.2.4 K2 D2
+A company buys insurance that pays if its web shop fails on a peak sales day. Which response to risk is this?
+= Risk transfer
+- Risk acceptance ~ Acceptance means living with the risk without action.
+- Risk mitigation by testing ~ Testing lowers the risk level; insurance moves the damage.
+- Contingency plan ~ A contingency plan says what to do when the risk occurs.
+> Possible responses are mitigation by testing, acceptance, transfer and a contingency plan. Insurance passes the loss on to someone else.
+
+# 5.2 c5-ctl-002 FL-5.2.4 K2 D2
+Which action mitigates a product risk by means of testing?
+= Choosing testers with the right level of experience for that risk
+- Moving the release date so that the marketing team can prepare ~ This does not reduce a product risk through testing.
+- Informing the customer that the risk exists and will be ignored ~ This is risk acceptance, not mitigation.
+- Removing the risk from the register to keep the list manageable ~ Hiding a risk does not reduce it.
+> Testing can mitigate risk by using suitable testers, the right independence, reviews and static analysis, fitting techniques and coverage, and regression testing.
+
+# 5.3 c5-met-001 FL-5.3.1 K1 D2
+Which of these is a product quality metric?
+= Mean time to failure
+- Test environment preparation progress ~ This is a test progress metric.
+- Number of test cases run and not run ~ This is a test progress metric.
+- Cost of testing up to today ~ This is a cost metric.
+> Product quality metrics include availability, response time and mean time to failure.
+
+# 5.3 c5-met-002 FL-5.3.1 K1 D2
+Which of these is a defect metric?
+= Defect detection percentage
+- Requirements coverage ~ This is a coverage metric.
+- Residual risk level ~ This is a risk metric.
+- Resource usage ~ This is a project progress metric.
+> Defect metrics include the number and priority of defects found and fixed, defect density and defect detection percentage.
+
+# 5.3 c5-rep-001 FL-5.3.2 K2 D2
+How does a test progress report differ from a test completion report?
+= It supports ongoing control, while the other sums up a finished stage
+- It is written after the release, while the other is written before it ~ Progress reports are written during testing.
+- It is meant for users, while the other is meant for the testers alone ~ Both address stakeholders according to their needs.
+- It contains defects only, while the other contains only test coverage ~ Both can hold many kinds of information.
+> Progress reports are regular and allow adjustments to the schedule, resources or plan. A completion report covers a project, level or type when its exit criteria are met.
+
+# 5.3 c5-rep-002 FL-5.3.2 K2 D2
+Which information is typical of a test COMPLETION report?
+= Deviations from the test plan and lessons that were learned
+- Testing that is planned for the next daily or weekly period ~ This is typical of a test progress report.
+- Detailed steps for running each of the regression test cases ~ This belongs in test procedures.
+- Names of the reviewers for the next requirements document ~ This belongs to review planning.
+> Completion reports include a summary, an evaluation against the plan, deviations, impediments, metrics, unmitigated risks, unfixed defects and lessons learned.
+
+# 5.3 c5-com-001 FL-5.3.3 K2 D2
+A team is spread over three time zones and rarely meets. Which means of communicating the test status suits it best?
+= Dashboards and electronic channels that are open to everyone at any time
+- Spontaneous conversations at the desks of the testers during the morning ~ People in other time zones and places are left out.
+- One printed report that is kept in the office of the project's test lead ~ Most of the team cannot see it.
+- No status communication until all team members can meet at the same time ~ Information would arrive far too late.
+> The best means depends on the context. For distributed teams, formal, written and asynchronous communication is often more suitable.
+
+# 5.3 c5-com-002 FL-5.3.3 K2 D2
+A test manager sends the same 30-page technical report to the developers and to the board of directors. What is the best improvement?
+= Adapt the content and the form of the report to each group of stakeholders
+- Send the report only to the board, since developers do not need the status ~ Developers need status information too.
+- Add further technical details, so that the board can check each single test ~ The board needs an overview, not more detail.
+- Stop all written reports and tell only those people who ask for information ~ Stakeholders would miss important information.
+> Different stakeholders are interested in different information, so communication should be tailored.
+
+# 5.4 c5-cfg-001 FL-5.4.1 K2 D2
+How does configuration management support testing?
+= All test items are uniquely identified, version controlled and tracked
+- All test cases are automatically prioritised by the level of their risk ~ Prioritisation comes from risk analysis, not from configuration management.
+- All defects are assigned to the developer who has the smallest workload ~ This belongs to defect management and planning.
+- All requirements are reviewed before the design of the test cases begins ~ This is static testing.
+> Items are identified, version controlled, tracked for changes and related to each other, so traceability can be maintained throughout the test process.
+
+# 5.4 c5-cfg-002 FL-5.4.1 K2 D2
+A failure was reported last month. Today nobody can tell which build, test data or environment settings were used. Which process was missing?
+= Configuration management
+- Risk management ~ This deals with possible future problems.
+- Test estimation ~ This deals with predicting effort.
+- Exploratory testing ~ This is a test technique, not a supporting process.
+> Configuration management keeps a record of the versions in a baseline, so earlier test results can be reproduced.
+
+# 5.4 c5-cfg-003 FL-5.4.1 K2 D2
+What is true once a configuration item has been approved for testing and has become part of a baseline?
+= It can be changed only through a formal change control process
+- It can never be changed again until the product is taken out of use ~ Changes are possible, but they are controlled.
+- It can be changed by any tester, provided that no defects are open ~ Uncontrolled changes would make the baseline worthless.
+- It has to be deleted when the next version of the item is approved ~ Earlier baselines are kept, so that results can be reproduced.
+> A baseline is a controlled reference. Configuration management records changed items when a new baseline is created and allows a return to an earlier one.
+
+# 5.4 c5-cfg-004 FL-5.4.1 K2 D3
+How is configuration management usually realised in a DevOps environment?
+= As an automated part of the delivery pipeline
+- As a manual checklist that is filled in at the end of each release ~ DevOps relies on automated processes.
+- As a task for users, who report the version that they have installed ~ Users do not manage the configuration of the test items.
+- As an activity that is left out, because builds change too often ~ Frequent builds make it more important, not less.
+> Continuous integration, delivery and deployment with the related testing are normally part of an automated pipeline that includes automated configuration management.
+
+# 5.5 c5-def-001 FL-5.5.1 K3 D2 scenario
+A tester writes this defect report:
+
+"Title: Search does not work. Build 4.2. When I search for a product, the result is wrong. Severity: high."
+
+Which missing information would help the developer MOST to reproduce the failure?
+= The steps, the search term used, and the expected and actual results
+- The names of all testers who have used the search in the last month ~ This does not help to reproduce the failure.
+- The number of test cases that are planned for the next test cycle ~ This belongs in a test progress report.
+- The priority given by the product owner and the target release date ~ This helps with planning the fix, but not with reproducing the failure.
+> A useful report lets others reproduce and resolve the failure: steps, data, environment, and expected and actual results.
+
+# 5.5 c5-def-002 FL-5.5.1 K3 D2 scenario
+On the start page of a shop, the company's own name is misspelled in large letters. All functions work. The product owner wants it corrected today. Which classification fits best?
+= Severity low, priority high
+- Severity high, priority low ~ No function is affected, yet the correction is urgent; this is the reverse.
+- Severity high, priority high ~ The technical impact on the system is small.
+- Severity low, priority low ~ The product owner needs the correction today.
+> Severity is the degree of impact on the system or the stakeholders' use of it. Priority is the urgency of the fix. The two can differ.
+
+# 5.5 c5-def-003 FL-5.5.1 K3 D2 scenario
+A login test fails with this information:
+
+* Test: a user with a valid account logs in
+* Data: user "maria", password "Sun-2027"
+* Result: the page shows "Error 500"
+* Specification: the user sees the dashboard
+
+Which title is best for the defect report?
+= Login with valid credentials shows "Error 500" instead of the dashboard
+- Login is broken again and the developers should finally look at the server ~ This is emotional and does not describe the failure.
+- User maria has a problem with the password "Sun-2027" on some of the pages ~ This is vague and suggests that the user is the cause.
+- The server configuration has a memory leak that makes all the logins fail ~ This claims a cause that has not been investigated.
+> A good title is a short, factual summary of the anomaly: what was done, what happened and what was expected.
+
+# 5.5 c5-def-004 FL-5.5.1 K3 D2 scenario
+A tester finds that an invoice total is wrong when a voucher is used. Which text gives the ACTUAL result in the defect report?
+= The invoice shows €95.00 after voucher SAVE10 is used on €100.00
+- The invoice should show €90.00 after voucher SAVE10 is applied ~ This is the expected result.
+- Enter voucher SAVE10 in the basket and click on "Create invoice" ~ These are the steps to reproduce.
+- The rounding function in the invoice module is probably incorrect ~ This is an assumption about the cause.
+> The actual result states what was observed. Together with the expected result (€90.00) and the steps, it makes the failure clear.
+
+# 5.5 c5-def-005 FL-5.5.1 K3 D2 scenario
+A defect report for a dynamic test contains a unique ID, title, date, author, the test object with its environment, the steps and the severity. Which important item is still missing?
+= Expected and actual results
+- The source code of the component ~ Code does not belong in the report; the test object's version is enough.
+- The test plan of the whole project ~ The report can refer to a test case, but the plan is not needed.
+- A list of all the defects found so far ~ Related defects can be referenced, but a full list is not needed.
+> Without the expected and actual results, the reader cannot see why the observed behaviour is considered to be a failure.
+
+# 5.5 c5-def-006 FL-5.5.1 K3 D3 scenario
+A tester reports that the app lets users pick a delivery date in the past. The developer answers that this is what the specification says. After discussion, the team agrees that the specification itself is wrong. What should happen to the defect report?
+= Keep it and update it to refer to the specification as the faulty work product
+- Delete it without a record, because the code does what the specification says ~ The defect in the specification would be forgotten.
+- Close it as "not a defect", because testers may only report defects in code ~ Defects can be reported for any work product, including specifications.
+- Leave it as it is, assigned to the developer, until the code has been changed ~ The specification must be corrected first, and others need to know about it.
+> Anomalies may be reported in any phase and for any work product. The report should track the real defect, give useful information and support process improvement.
+
+# 5.1 c5-pln-003 FL-5.1.1 K2 D2
+A project will not follow the test strategy of the organisation in one point. What should the test plan do?
+= Explain why the testing deviates from the test strategy
+- Leave the point out, so that nobody is confused by it ~ Hiding a deviation weakens the plan as a means of communication.
+- Replace the test strategy for the whole organisation ~ A plan for one project does not change the general strategy.
+- List the test results that prove the deviation is right ~ Test results are not part of a test plan.
+> A test plan shows that testing follows the test policy and test strategy, or explains why it deviates from them.
+
+# 5.1 c5-itr-002 FL-5.1.2 K1 D2
+Which activity of a tester belongs to RELEASE planning rather than to iteration planning?
+= Determining the test approach for the release
+- Breaking down user stories into test tasks ~ This is typical of iteration planning.
+- Estimating the effort of single test tasks ~ This is typical of iteration planning.
+- Determining how testable each story is ~ This is typical of iteration planning.
+> In release planning testers help to write testable stories, take part in risk analysis, estimate the effort for stories and determine the test approach.
+
+# 5.1 c5-ent-003 FL-5.1.3 K2 D2 scenario
+The deadline arrives. Two planned tests have not been run. The stakeholders have looked at the remaining risk and agree to go live. Which statement is correct?
+= Testing can end, because the stakeholders accepted the risk
+- Testing must go on until all of the exit criteria are met ~ Running out of time can be a valid reason to stop if the risk is accepted.
+- Testing can end, because entry criteria replace exit criteria ~ The two have different purposes.
+- Testing was useless, because the exit criteria were not met ~ The tests that were run still gave valuable information.
+> Running out of time or budget can be a valid exit criterion if the stakeholders have reviewed and accepted the risk.
+
+# 5.1 c5-est-004 FL-5.1.4 K3 D2 calculation,scenario
+In earlier projects of a company, the ratio of development effort to test effort was 5:3. A new, similar project needs 500 person-days for development. What is the estimated test effort?
+= 300 person-days
+- 833 person-days ~ This multiplies by 5 ÷ 3 instead of 3 ÷ 5.
+- 188 person-days ~ This treats 500 as the total for development and testing.
+- 100 person-days ~ This is only one part of the ratio, 500 ÷ 5.
+> One part is 500 ÷ 5 = 100 person-days. Testing has 3 parts: 300 person-days.
+
+# 5.1 c5-est-005 FL-5.1.4 K3 D2 calculation,scenario
+A team uses three-point estimation: 5 days in the best case, 8 days most likely, 17 days in the worst case. Between which values does the estimate lie, using one standard deviation?
+= 7 and 11 days
+- 8 and 12 days ~ This uses the plain average of 10 instead of the weighted one.
+- 5 and 17 days ~ These are the best and the worst case, not the estimate.
+- 6 and 10 days ~ This uses the most likely value 8 instead of the estimate 9.
+> E = (5 + 4 × 8 + 17) ÷ 6 = 54 ÷ 6 = 9. SD = (17 − 5) ÷ 6 = 2. The estimate is 9 ± 2, so between 7 and 11 days.
+
+# 5.1 c5-est-006 FL-5.1.4 K3 D2 scenario
+Five experts estimate a test task on their own: 10, 11, 10, 25 and 12 days. The team uses Wideband Delphi. What happens next?
+= The experts discuss the outlier, then each makes a new estimate alone
+- The average of 13.6 days is taken as the final estimate of the team ~ Wideband Delphi repeats the rounds until there is consensus.
+- The estimate of 25 days is removed and the others are averaged ~ The reason for the outlier is discussed, not ignored.
+- The expert with the most experience decides on the final estimate ~ The aim is a consensus of the group.
+> In Wideband Delphi, experts estimate in isolation, discuss deviations and estimate again in isolation, until they reach a consensus.
+
+# 5.1 c5-pri-003 FL-5.1.5 K3 D3 calculation,scenario
+A team uses risk-based prioritisation. The risk level is likelihood × impact.
+
+| Test case | Likelihood | Impact |
+| --- | --- | --- |
+| TC1 | 40% | 10 |
+| TC2 | 10% | 60 |
+| TC3 | 70% | 5 |
+| TC4 | 50% | 16 |
+
+In which order should the test cases run?
+= TC4, TC2, TC1, TC3
+- TC3, TC4, TC1, TC2 ~ This sorts by likelihood only.
+- TC2, TC4, TC1, TC3 ~ This sorts by impact only.
+- TC3, TC1, TC2, TC4 ~ This runs the lowest risk level first.
+> The risk levels are TC1 = 4, TC2 = 6, TC3 = 3.5 and TC4 = 8. The highest level runs first.
+
+# 5.1 c5-pri-004 FL-5.1.5 K3 D3 calculation,scenario
+A team uses ADDITIONAL coverage-based prioritisation. The table shows which requirements each test case covers.
+
+| Test case | Requirements |
+| --- | --- |
+| T1 | R1, R2, R3, R4 |
+| T2 | R1, R2, R5 |
+| T3 | R5, R6 |
+| T4 | R7 |
+
+In which order do the test cases run?
+= T1, T3, T4, T2
+- T1, T2, T3, T4 ~ This sorts by total coverage and ignores what is already covered.
+- T1, T3, T2, T4 ~ After T1 and T3, T2 adds nothing new, but T4 adds R7.
+- T4, T3, T2, T1 ~ The test case with the highest coverage must come first.
+> T1 covers the most. T3 then adds R5 and R6, while T2 adds only R5. After that T4 adds R7 and T2 adds nothing.
+
+# 5.1 c5-pri-005 FL-5.1.5 K3 D3 calculation,scenario
+Test cases should run by priority (1 is the highest), but a test case can only run after the one it depends on.
+
+| Test case | Priority | Depends on |
+| --- | --- | --- |
+| TC1 | 3 | – |
+| TC2 | 1 | TC4 |
+| TC3 | 2 | – |
+| TC4 | 4 | TC5 |
+| TC5 | 5 | – |
+
+Which order runs the highest-priority tests as early as possible?
+= TC5, TC4, TC2, TC3, TC1
+- TC2, TC3, TC1, TC4, TC5 ~ This ignores the dependencies of TC2 and TC4.
+- TC4, TC5, TC2, TC3, TC1 ~ TC4 can run only after TC5.
+- TC3, TC1, TC5, TC4, TC2 ~ TC2 has the highest priority and can run much earlier.
+> TC2 comes first by priority. It needs TC4, and TC4 needs TC5. So the order starts with TC5, TC4, TC2, followed by TC3 and TC1.
+
+# 5.1 c5-pri-006 FL-5.1.5 K3 D2 scenario
+The product owner ranks the requirements by their value for customers. The team traces each test case to a requirement and first runs the tests for the highest-ranked requirements. Which strategy is this?
+= Requirements-based prioritisation
+- Coverage-based prioritisation ~ This would start with the tests that reach the highest coverage.
+- Risk-based prioritisation ~ This would start with the tests for the most important risks.
+- Additional coverage prioritisation ~ This would always pick the test that adds the most new coverage.
+> In requirements-based prioritisation, stakeholders set the priorities of the requirements, and the related test cases follow that order.
+
+# 5.1 c5-pyr-002 FL-5.1.6 K1 D2
+What is typical of the tests in the top layer of the test pyramid?
+= They are few, slow and check large pieces of functionality
+- They are many, fast and check small pieces of functionality ~ This describes the bottom layer.
+- They are few, fast and run in isolation from other elements ~ Tests at the top depend on many elements and are slow.
+- They are many, slow and are written before the code exists ~ Usually only a few tests are needed at the top.
+> The higher the layer, the lower the granularity and isolation, and the longer the execution time.
+
+# 5.1 c5-qua-002 FL-5.1.7 K2 D2
+Which quadrant holds component tests and component integration tests?
+= Q1: technology facing, support the team
+- Q2: business facing, support the team ~ Q2 holds functional tests, examples and user story tests.
+- Q3: business facing, critique the product ~ Q3 holds exploratory, usability and user acceptance testing.
+- Q4: technology facing, critique the product ~ Q4 holds smoke tests and non-functional tests.
+> Q1 tests guide the developers. They should be automated and included in the CI process.
+
+# 5.1 c5-qua-003 FL-5.1.7 K2 D2 scenario
+A team measures how the system behaves with 3,000 users at the same time. In which testing quadrant is this test?
+= Q4: technology facing, critique the product
+- Q1: technology facing, support the team ~ Q1 holds component and component integration tests.
+- Q2: business facing, support the team ~ Q2 holds functional tests that check acceptance criteria.
+- Q3: business facing, critique the product ~ Q3 holds usability testing, but not the other non-functional tests.
+> Performance testing is non-functional. Non-functional tests other than usability tests are in Q4.
+
+# 5.1 c5-qua-004 FL-5.1.7 K2 D2
+What do quadrants Q1 and Q2 have in common?
+= Their tests support the team and guide the development
+- Their tests critique the product against expectations ~ This applies to Q3 and Q4.
+- Their tests are business facing and done by the users ~ Only Q2 is business facing, and users mainly appear in Q3.
+- Their tests are always manual and are run only once ~ Q1 tests should be automated, and Q2 tests can be.
+> Q1 and Q2 support the team. Q3 and Q4 critique the product.
+
+# 5.1 c5-qua-005 FL-5.1.7 K2 D3 matching
+Match each test with its testing quadrant.
+
+Tests:
+1. Smoke test
+2. User acceptance testing
+3. Test of a user story
+4. Component test
+
+Quadrants:
+A. Q1
+B. Q2
+C. Q3
+D. Q4
+= 1D, 2C, 3B, 4A
+- 1A, 2C, 3B, 4D ~ Smoke tests are in Q4, and component tests are in Q1.
+- 1D, 2B, 3C, 4A ~ User acceptance testing critiques the product, so it is in Q3.
+- 1C, 2D, 3B, 4A ~ Smoke tests are technology facing. User acceptance testing is business facing.
+> Q1: component tests. Q2: user story tests. Q3: user acceptance testing. Q4: smoke tests.
+
+# 5.1 c5-qua-006 FL-5.1.7 K2 D2
+How does the testing quadrants model help test management?
+= It helps to check that all suitable test types and levels are included
+- It shows how many test cases each of the test levels must contain ~ The model does not give numbers of tests.
+- It calculates the effort that is needed for each of the test types ~ Effort is estimated with estimation techniques.
+- It sets the order in which the defects found should be corrected ~ This is decided by the priority of the defects.
+> The model makes test types and levels visible, helps to include all the appropriate ones, and helps to describe them to stakeholders.
+
+# 5.3 c5-rep-003 FL-5.3.2 K2 D2
+Which information belongs in a test PROGRESS report?
+= The testing planned for the next period
+- The lessons learned in the whole project ~ Lessons learned belong in the test completion report.
+- The final evaluation of product quality ~ The evaluation against the plan belongs in the completion report.
+- The test cases with all of their steps ~ Reports summarise. They do not list every test step.
+> A progress report covers the period, progress and deviations, impediments, metrics, new and changed risks, and what is planned next.
+
+# 5.3 c5-com-003 FL-5.3.3 K2 D2
+Which means of communication fits best to show a whole Agile team the current test status at any time?
+= A task board or CI/CD dashboard
+- A formal report at the end of the project ~ It comes too late to show the current status.
+- A yearly meeting with the management ~ It is too rare and does not reach the team.
+- A signed copy of the approved test plan ~ The plan shows what was intended, not the current status.
+> Dashboards such as CI/CD dashboards, task boards and burn-down charts show the status continuously.
+
+# 5.4 c5-cfg-005 FL-5.4.1 K2 D2 scenario
+A customer reports a failure in version 3.1. The team has already moved on to version 3.4. How does configuration management help?
+= The earlier baseline can be restored to reproduce the failure
+- The failure is corrected automatically in all the versions ~ Configuration management does not correct defects.
+- The severity of the failure is worked out from the version ~ Severity is judged in defect management.
+- The customer is moved to version 3.4 without any new tests ~ This is a decision about deployment, not configuration management.
+> With configuration management it is possible to go back to a previous baseline and reproduce earlier test results.
+
+# 5.4 c5-cfg-006 FL-5.4.1 K2 D2
+What does configuration management record for a complex item such as a test environment?
+= The items it consists of, their relationships and their versions
+- The test cases that have failed in it and who has to fix them ~ This is recorded in defect management.
+- The risks that it causes, with their likelihood and impact ~ This is recorded in the risk register.
+- The effort that was needed to build it and the planned budget ~ This belongs to project management.
+> For complex configuration items, configuration management records the parts, how they relate to each other, and their versions.

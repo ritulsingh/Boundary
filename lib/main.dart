@@ -1,0 +1,38 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'data/db_open.dart';
+import 'data/progress_store.dart';
+import 'logic/models.dart';
+import 'state/app_state.dart';
+import 'ui/app.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(BoundaryApp(state: await loadApp()));
+}
+
+Future<AppState> loadApp() async {
+  Future<Map<String, dynamic>> asset(String name) async =>
+      jsonDecode(await rootBundle.loadString('assets/content/$name'))
+          as Map<String, dynamic>;
+  final config = ExamConfig.fromJson(await asset('exam.config.json'));
+  final bank = QuestionBank.fromJson(await asset('questions.json'));
+  final glossary = [
+    for (final t in (await asset('glossary.json'))['terms'] as List)
+      GlossaryTerm.fromJson((t as Map).cast()),
+  ];
+  final store = await ProgressStore.open(openAppDatabase);
+  final state = AppState(
+    config: config,
+    bank: bank,
+    glossary: glossary,
+    lessons: Lessons.fromJson(await asset('lessons.json')),
+    store: store,
+    data: await store.load(),
+  );
+  await state.start();
+  return state;
+}
