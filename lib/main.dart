@@ -17,7 +17,7 @@ Future<void> main() async {
   runApp(BoundaryApp(state: state));
   // Only the Android app is handed out as a file.
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-    watchForUpdates(state.offerUpdate);
+    UpdateWatcher(state.offerUpdate);
   }
 }
 

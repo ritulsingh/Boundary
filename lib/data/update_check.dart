@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
@@ -24,36 +26,60 @@ bool isNewer(String a, String b) {
   return false;
 }
 
-/// The published version if it is later than the installed one. Null when
-/// there is none, or no connection: the app must work offline.
+/// The published version if it is later than the installed one, else null.
+/// Throws when there is no connection.
 Future<String?> findUpdate(http.Client client) async {
-  try {
-    final reply = await client
-        .get(Uri.parse('$_releases/version.txt'))
-        .timeout(const Duration(seconds: 15));
-    if (reply.statusCode != 200) return null;
-    final latest = reply.body.trim();
-    final installed = (await PackageInfo.fromPlatform()).version;
-    return isNewer(latest, installed) ? latest : null;
-  } catch (_) {
-    return null;
-  }
+  final reply = await client
+      .get(Uri.parse('$_releases/version.txt'))
+      .timeout(const Duration(seconds: 15));
+  if (reply.statusCode != 200) return null;
+  final latest = reply.body.trim();
+  final installed = (await PackageInfo.fromPlatform()).version;
+  return isNewer(latest, installed) ? latest : null;
 }
 
 /// Looks for an update now, and again when the app comes back after a while.
-void watchForUpdates(void Function(String version) onUpdate) {
-  const pause = Duration(hours: 6);
-  DateTime? last;
-  Future<void> check() async {
-    final now = DateTime.now();
-    if (last != null && now.difference(last!) < pause) return;
-    last = now;
-    final client = http.Client();
-    final version = await findUpdate(client);
-    client.close();
-    if (version != null) onUpdate(version);
+/// Without a connection it stays quiet and keeps trying: the app must work
+/// offline, but an update should show soon after the phone is online.
+class UpdateWatcher {
+  UpdateWatcher(this.onUpdate, {http.Client Function()? client})
+    : _client = client ?? http.Client.new {
+    _lifecycle = AppLifecycleListener(onResume: check);
+    check();
   }
 
-  AppLifecycleListener(onResume: check);
-  check();
+  static const pause = Duration(hours: 6), retry = Duration(minutes: 2);
+
+  final void Function(String version) onUpdate;
+  final http.Client Function() _client;
+  late final AppLifecycleListener _lifecycle;
+  DateTime? _reached;
+  Timer? _again;
+  bool _busy = false;
+
+  Future<void> check() async {
+    final reached = _reached;
+    if (_busy ||
+        reached != null && DateTime.now().difference(reached) < pause) {
+      return;
+    }
+    _busy = true;
+    _again?.cancel();
+    final client = _client();
+    try {
+      final version = await findUpdate(client);
+      _reached = DateTime.now();
+      if (version != null) onUpdate(version);
+    } catch (_) {
+      _again = Timer(retry, check);
+    } finally {
+      client.close();
+      _busy = false;
+    }
+  }
+
+  void dispose() {
+    _again?.cancel();
+    _lifecycle.dispose();
+  }
 }

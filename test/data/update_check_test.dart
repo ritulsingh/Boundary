@@ -13,24 +13,46 @@ void main() {
     expect(isNewer('<html>', '0.1.9'), isFalse);
   });
 
-  test('finds an update, and stays quiet when it cannot', () async {
-    PackageInfo.setMockInitialValues(
+  Future<String?> reply(String body, [int status = 200]) =>
+      findUpdate(MockClient((_) async => http.Response(body, status)));
+
+  setUp(
+    () => PackageInfo.setMockInitialValues(
       appName: 'Boundary',
       packageName: 'b',
       version: '0.1.4',
       buildNumber: '5',
       buildSignature: '',
-    );
-    Future<String?> reply(String body, [int status = 200]) =>
-        findUpdate(MockClient((_) async => http.Response(body, status)));
+    ),
+  );
+
+  test('finds a later version only', () async {
     expect(await reply('0.1.5\n'), '0.1.5');
     expect(await reply('0.1.4'), isNull);
     expect(await reply('0.1.5', 404), isNull);
-    expect(
-      await findUpdate(
-        MockClient((_) async => throw http.ClientException('offline')),
-      ),
-      isNull,
+  });
+
+  testWidgets('offline at first: tries again, then rests', (tester) async {
+    var online = false, calls = 0;
+    final found = <String>[];
+    final watcher = UpdateWatcher(
+      found.add,
+      client: () => MockClient((_) async {
+        calls++;
+        if (!online) throw http.ClientException('offline');
+        return http.Response('0.1.5', 200);
+      }),
     );
+    await tester.pump();
+    expect(calls, 1);
+    expect(found, isEmpty);
+    online = true;
+    await tester.pump(UpdateWatcher.retry);
+    await tester.pump();
+    expect(calls, 2);
+    expect(found, ['0.1.5']);
+    await watcher.check();
+    expect(calls, 2);
+    watcher.dispose();
   });
 }
