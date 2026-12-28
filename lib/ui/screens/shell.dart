@@ -46,7 +46,10 @@ class _ShellState extends State<Shell> {
 
   /// Current step of the guided tour, or null when it is not running.
   int? tourStep;
-  final _hero = GlobalKey(), _plan = GlobalKey(), _menu = GlobalKey();
+  final _hero = GlobalKey(),
+      _plan = GlobalKey(),
+      _game = GlobalKey(),
+      _menu = GlobalKey();
   final _tabKeys = [for (final _ in tabs) GlobalKey()];
 
   Rect? _rectOf(GlobalKey key) {
@@ -81,6 +84,16 @@ class _ShellState extends State<Shell> {
         },
         'Your plan for today',
         'A few small tasks each day. They tick themselves off as you study.',
+      ),
+      TourStep(
+        () {
+          final r = _rectOf(_game);
+          return r == null
+              ? null
+              : Rect.fromLTRB(r.left, r.top, r.right, r.bottom - 12);
+        },
+        'Learn by playing',
+        'Bug Hunt has mini-games, points and a map of the syllabus with a boss bug in every chapter.',
       ),
       TourStep(
         () => _tabRect(Shell.learnTab),
@@ -124,6 +137,8 @@ class _ShellState extends State<Shell> {
         ? _hero
         : i == 1
         ? _plan
+        : i == 2
+        ? _game
         : null;
     if (target == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -176,7 +191,7 @@ class _ShellState extends State<Shell> {
           )
         : Icon(data);
     final page = switch (tab) {
-      0 => HomeScreen(heroKey: _hero, planKey: _plan),
+      0 => HomeScreen(heroKey: _hero, planKey: _plan, gameKey: _game),
       Shell.learnTab => const LearnScreen(),
       Shell.practiceTab => const PracticeScreen(),
       Shell.mockTab => const MockStartScreen(),

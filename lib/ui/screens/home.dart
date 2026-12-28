@@ -7,6 +7,7 @@ import '../../logic/study_plan.dart';
 import '../app_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'bug_hunt.dart';
 import 'lesson.dart';
 import 'mock_exam.dart';
 import 'mock_results.dart';
@@ -102,11 +103,17 @@ class _TaskView {
   }
 }
 
+String _greeting(int hour) => switch (hour) {
+  >= 5 && < 12 => 'Good morning',
+  >= 12 && < 18 => 'Good afternoon',
+  _ => 'Good evening',
+};
+
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, this.heroKey, this.planKey});
+  const HomeScreen({super.key, this.heroKey, this.planKey, this.gameKey});
 
   /// Marks the parts that the guided tour points at.
-  final Key? heroKey, planKey;
+  final Key? heroKey, planKey, gameKey;
 
   @override
   Widget build(BuildContext context) {
@@ -122,31 +129,47 @@ class HomeScreen extends StatelessWidget {
 
     return PageBody(
       children: [
-        if (fresh) ...[
-          Text('Welcome to Boundary', style: context.text.headlineSmall),
-          const SizedBox(height: 12),
-        ] else ...[
-          const _StatusLine(),
-          const SizedBox(height: 12),
-        ],
+        Text(
+          fresh ? 'Welcome to Boundary' : _greeting(state.now.hour),
+          style: context.text.headlineSmall,
+        ),
+        const SizedBox(height: 10),
+        if (!fresh) ...[const _StatusLine(), const SizedBox(height: 14)],
         HeroCard(
           key: heroKey,
           label: next == null
               ? 'All done'
               : fresh
               ? 'Start here'
-              : 'Next',
+              : 'Next for today',
+          steps: plan.length,
+          stepsDone: done,
           title: view?.title ?? 'You finished today’s plan',
           detail: view?.detail ?? 'Rest, or go on with some questions.',
           action: view?.action ?? 'Keep practising',
           onAction: view?.open ?? () => Shell.goTo(context, Shell.practiceTab),
         ),
-        SectionTitle('Today’s plan', trailing: '$done of ${plan.length} done'),
-        Panel(
-          key: planKey,
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Column(children: [for (final t in plan) _PlanRow(t)]),
-        ),
+        // The card above already shows the next task.
+        if (plan.length > 1 || next == null) ...[
+          SectionTitle(
+            next == null ? 'Today’s plan' : 'Also today',
+            trailing: '$done of ${plan.length} done',
+          ),
+          Panel(
+            key: planKey,
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(
+              children: [
+                for (final t in plan)
+                  if (t != next) _PlanRow(t),
+              ],
+            ),
+          ),
+        ],
+        const SectionTitle('Learn by playing'),
+        BugHuntCard(key: gameKey),
+        const GameStrip(),
+        const SectionTitle('Your last 7 days'),
         const _Week(),
         const SectionTitle('Your way to the exam'),
         const _Path(),
@@ -287,6 +310,14 @@ class _PlanRow extends StatelessWidget {
   const _PlanRow(this.task);
   final PlanTask task;
 
+  IconData get _icon => switch (task.kind) {
+    PlanKind.resumeMock || PlanKind.mock => Icons.timer_outlined,
+    PlanKind.review => Icons.replay,
+    PlanKind.lessons => Icons.menu_book_outlined,
+    PlanKind.practice => Icons.quiz_outlined,
+    PlanKind.cheatSheet => Icons.fact_check_outlined,
+  };
+
   @override
   Widget build(BuildContext context) {
     final c = context.c;
@@ -300,15 +331,15 @@ class _PlanRow extends StatelessWidget {
         child: InkWell(
           onTap: v.open,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: Row(
               children: [
-                Icon(
-                  task.isDone
-                      ? Icons.check_circle
-                      : Icons.radio_button_unchecked,
-                  color: task.isDone ? c.correct : c.inkMuted,
-                  semanticLabel: task.isDone ? 'Done' : 'To do',
+                Semantics(
+                  label: task.isDone ? 'Done' : 'To do',
+                  child: IconBadge(
+                    task.isDone ? Icons.check : _icon,
+                    color: task.isDone ? c.correct : null,
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(

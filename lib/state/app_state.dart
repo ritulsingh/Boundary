@@ -9,6 +9,12 @@ import '../data/progress_store.dart';
 import '../logic/analytics.dart';
 import '../logic/dates.dart';
 import '../logic/drills/drill.dart';
+import '../logic/games/boundary_game.dart';
+import '../logic/games/game.dart';
+import '../logic/games/rule_machine.dart';
+import '../logic/games/sort_game.dart';
+import '../logic/games/state_maze.dart';
+import '../logic/games/term_match.dart';
 import '../logic/mock_generator.dart';
 import '../logic/models.dart';
 import '../logic/practice.dart';
@@ -78,6 +84,7 @@ class AppState extends ChangeNotifier {
   bool get hasActivity =>
       _data.events.isNotEmpty ||
       _data.drills.isNotEmpty ||
+      _data.games.isNotEmpty ||
       _data.lessons.isNotEmpty;
 
   bool isRead(String topic) => _data.lessons.containsKey(topic);
@@ -312,6 +319,60 @@ class AppState extends ChangeNotifier {
     _data.flashcards[termId] = next;
     store.write((b) => b.flashcard(next));
     notifyListeners();
+  }
+
+  // --------------------------------------------------------------- games
+
+  static final gameLevelCount =
+      BoundaryLevel.values.length +
+      sortLevels.length +
+      MazeLevel.values.length +
+      RuleLevel.values.length +
+      termLevels.length;
+
+  GameBest? game(String id) => _data.games[id];
+
+  Rank get rank => Rank.of(
+    pointsFor(bank, _data.stats, _data.games.values),
+    maxPoints(bank, gameLevelCount),
+  );
+
+  int lessonsLeftIn(int chapter) =>
+      bank.chapter(chapter).topics.where((t) => !isRead(t.id)).length;
+
+  /// Keeps the best result. The day counts as studied, but a whole game fills
+  /// the daily goal by one only: the goal is about exam questions.
+  void recordGame(String id, int right, int total, int msSpent) {
+    final result = GameBest(
+      id,
+      starsFor(right, total),
+      right,
+      total,
+      now.millisecondsSinceEpoch,
+    );
+    final better = result.beats(_data.games[id]);
+    if (better) _data.games[id] = result;
+    final day = _logDay(1, min(msSpent, maxMsPerLesson));
+    store.write((b) {
+      if (better) b.game(result);
+      b.daily(day);
+    });
+    _changed();
+  }
+
+  /// A boss fight. Its answers were already recorded one by one.
+  void recordBoss(int chapter, int right) {
+    final result = GameBest(
+      bossId(chapter),
+      starsFor(right, bossQuestions),
+      right,
+      bossQuestions,
+      now.millisecondsSinceEpoch,
+    );
+    if (!result.beats(_data.games[result.id])) return;
+    _data.games[result.id] = result;
+    store.write((b) => b.game(result));
+    _changed();
   }
 
   // ----------------------------------------------------------- mock exams

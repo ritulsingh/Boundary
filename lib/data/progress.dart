@@ -1,3 +1,4 @@
+import '../logic/games/game.dart';
 import '../logic/models.dart';
 
 const currentSchemaVersion = 1;
@@ -13,13 +14,15 @@ class ProgressData {
     Map<String, FlashcardState>? flashcards,
     Map<String, DailyLog>? daily,
     Map<String, LessonRead>? lessons,
+    Map<String, GameBest>? games,
   }) : stats = stats ?? {},
        events = events ?? {},
        mocks = mocks ?? {},
        drills = drills ?? {},
        flashcards = flashcards ?? {},
        daily = daily ?? {},
-       lessons = lessons ?? {};
+       lessons = lessons ?? {},
+       games = games ?? {};
 
   factory ProgressData.fromJson(Map<String, dynamic> j) {
     Map<String, T> table<T>(
@@ -28,8 +31,9 @@ class ProgressData {
       String Function(T) key,
     ) {
       final out = <String, T>{};
-      // Backups made before lessons existed have no such table.
-      final rows = name == 'lessonReads' ? j[name] ?? const [] : j[name];
+      // Older backups were made before these tables existed.
+      const later = {'lessonReads', 'gameBests'};
+      final rows = later.contains(name) ? j[name] ?? const [] : j[name];
       for (final row in rows as List) {
         final value = parse((row as Map).cast<String, dynamic>());
         out[key(value)] = value;
@@ -46,6 +50,7 @@ class ProgressData {
       flashcards: table('flashcards', FlashcardState.fromJson, (v) => v.termId),
       daily: table('dailyLog', DailyLog.fromJson, (v) => v.date),
       lessons: table('lessonReads', LessonRead.fromJson, (v) => v.topic),
+      games: table('gameBests', GameBest.fromJson, (v) => v.id),
     );
   }
 
@@ -57,6 +62,7 @@ class ProgressData {
   final Map<String, FlashcardState> flashcards;
   final Map<String, DailyLog> daily;
   final Map<String, LessonRead> lessons;
+  final Map<String, GameBest> games;
 
   Map<String, dynamic> toJson() => {
     'settings': settings.toJson(),
@@ -67,6 +73,7 @@ class ProgressData {
     'flashcards': [for (final v in flashcards.values) v.toJson()],
     'dailyLog': [for (final v in daily.values) v.toJson()],
     'lessonReads': [for (final v in lessons.values) v.toJson()],
+    'gameBests': [for (final v in games.values) v.toJson()],
   };
 
   MockAttempt? get openMock {
@@ -120,6 +127,7 @@ class ProgressData {
         other.lessons,
         (a, b) => a.readAt <= b.readAt ? a : b,
       ),
+      games: join(games, other.games, (a, b) => b.beats(a) ? b : a),
     );
   }
 }

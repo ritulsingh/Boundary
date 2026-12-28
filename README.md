@@ -18,6 +18,7 @@ It works offline, needs no account, and keeps your progress on your own device.
 - **22 lessons** that cover all 64 learning objectives, with worked examples and exam traps
 - **260 practice questions** that explain why each option is right or wrong
 - **Mock exams** with 40 questions and a clock, drawn to match the official exam structure
+- **Bug Hunt**: a map of the syllabus with a boss bug in every chapter, points and ranks, and five mini-games
 - **Calculation drills** with fresh problems: boundary values, decision tables, state transitions, estimation and more
 - **149 glossary terms** with flashcards
 - **Reviews**: questions you miss come back after 1, 3, 7, 14 and 30 days

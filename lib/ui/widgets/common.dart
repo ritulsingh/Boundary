@@ -80,8 +80,10 @@ class Panel extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 12),
     child: Material(
       color: context.c.surface,
+      elevation: 1.5,
+      shadowColor: context.c.ink.withValues(alpha: .25),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: context.c.line),
       ),
       clipBehavior: Clip.antiAlias,
@@ -257,17 +259,35 @@ class MasteryBar extends StatelessWidget {
     child: SizedBox(
       height: height + 8,
       width: double.infinity,
-      child: CustomPaint(
-        painter: _BarPainter(
-          value.clamp(0, 1),
-          mark,
-          color ?? context.c.primary,
-          context.c.line,
-          context.c.ink,
-          height,
+      child: Growing(
+        value: value,
+        builder: (context, value) => CustomPaint(
+          painter: _BarPainter(
+            value,
+            mark,
+            color ?? context.c.primary,
+            context.c.line,
+            context.c.ink,
+            height,
+          ),
         ),
       ),
     ),
+  );
+}
+
+/// Moves to a new [value] smoothly. The first one shows at once.
+class Growing extends StatelessWidget {
+  const Growing({super.key, required this.value, required this.builder});
+  final double value;
+  final Widget Function(BuildContext context, double value) builder;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(end: value.clamp(0, 1).toDouble()),
+    duration: Duration(milliseconds: context.reduceMotion ? 0 : 500),
+    curve: Curves.easeOutCubic,
+    builder: (context, value, _) => builder(context, value),
   );
 }
 
@@ -340,12 +360,15 @@ class ProgressRing extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         ExcludeSemantics(
-          child: CircularProgressIndicator(
-            value: value.clamp(0, 1),
-            strokeWidth: size * .09,
-            strokeCap: StrokeCap.round,
-            color: color ?? context.c.primary,
-            backgroundColor: track ?? context.c.line,
+          child: Growing(
+            value: value,
+            builder: (context, value) => CircularProgressIndicator(
+              value: value,
+              strokeWidth: size * .09,
+              strokeCap: StrokeCap.round,
+              color: color ?? context.c.primary,
+              backgroundColor: track ?? context.c.line,
+            ),
           ),
         ),
         Padding(
@@ -368,6 +391,8 @@ class HeroCard extends StatelessWidget {
     this.onAction,
     this.ring,
     this.ringText,
+    this.steps,
+    this.stepsDone = 0,
   });
   final String? label;
   final String title;
@@ -376,6 +401,10 @@ class HeroCard extends StatelessWidget {
   final VoidCallback? onAction;
   final double? ring;
   final String? ringText;
+
+  /// Shown as short marks beside the label, filled for [stepsDone] of them.
+  final int? steps;
+  final int stepsDone;
 
   @override
   Widget build(BuildContext context) {
@@ -416,6 +445,27 @@ class HeroCard extends StatelessWidget {
                               ),
                             ),
                           ),
+                          if (steps case final steps?)
+                            Semantics(
+                              label: '$stepsDone of $steps done today',
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  for (var i = 0; i < steps; i++)
+                                    Container(
+                                      width: 22,
+                                      height: 8,
+                                      margin: const EdgeInsets.only(left: 5),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(4),
+                                        color: i < stepsDone
+                                            ? c.correct
+                                            : c.onHero.withValues(alpha: .16),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
                         ],
                       ),
                       const SizedBox(height: 8),
@@ -674,15 +724,23 @@ void toast(BuildContext context, String message) =>
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
 
-/// Page transition: a short fade, or nothing under reduced motion.
+/// Page transition: a short fade while the page moves up a little, or nothing under reduced motion.
 Route<T> pageRoute<T>(BuildContext context, Widget page) => PageRouteBuilder<T>(
   pageBuilder: (_, _, _) => page,
   transitionDuration: Duration(milliseconds: context.reduceMotion ? 0 : 180),
   reverseTransitionDuration: Duration(
     milliseconds: context.reduceMotion ? 0 : 150,
   ),
-  transitionsBuilder: (_, animation, _, child) =>
-      FadeTransition(opacity: animation, child: child),
+  transitionsBuilder: (_, animation, _, child) => FadeTransition(
+    opacity: animation,
+    child: SlideTransition(
+      position: Tween(
+        begin: const Offset(0, .03),
+        end: Offset.zero,
+      ).chain(CurveTween(curve: Curves.easeOutCubic)).animate(animation),
+      child: child,
+    ),
+  ),
 );
 
 Future<T?> push<T>(BuildContext context, Widget page) =>

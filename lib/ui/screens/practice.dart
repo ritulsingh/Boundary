@@ -7,6 +7,7 @@ import '../app_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'bookmarks.dart';
+import 'bug_hunt.dart';
 import 'drills.dart';
 import 'glossary.dart';
 import 'home.dart';
@@ -34,27 +35,32 @@ class PracticeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
+        const BugHuntCard(),
         _Tools([
           _Tool(
             Icons.shuffle,
+            1,
             'Mixed practice',
             'Questions from every chapter',
             () => showSetup(context),
           ),
           _Tool(
             Icons.calculate_outlined,
+            5,
             'Calculation drills',
             'With worked solutions',
             () => push<void>(context, const DrillsScreen()),
           ),
           _Tool(
             Icons.style_outlined,
+            2,
             'Flashcards',
             '${state.glossary.length} terms to know',
             () => push<void>(context, const GlossaryScreen()),
           ),
           _Tool(
             Icons.bookmark_border,
+            3,
             'Bookmarks',
             'Questions you saved',
             () => push<void>(context, const BookmarksScreen()),
@@ -93,7 +99,10 @@ class PracticeScreen extends StatelessWidget {
 }
 
 class _Tool {
-  const _Tool(this.icon, this.title, this.subtitle, this.onTap);
+  const _Tool(this.icon, this.color, this.title, this.subtitle, this.onTap);
+
+  /// Number of the chapter whose colour it wears.
+  final int color;
   final IconData icon;
   final String title, subtitle;
   final VoidCallback onTap;
@@ -112,6 +121,7 @@ class _Tools extends StatelessWidget {
           for (final t in tools)
             LinkPanel(
               icon: t.icon,
+              color: context.c.chapter(t.color),
               title: t.title,
               subtitle: t.subtitle,
               onTap: t.onTap,
@@ -135,7 +145,7 @@ class _Tools extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          IconBadge(t.icon),
+                          IconBadge(t.icon, color: context.c.chapter(t.color)),
                           const SizedBox(height: 12),
                           Text(
                             t.title,

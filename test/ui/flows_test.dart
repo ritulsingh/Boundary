@@ -25,8 +25,8 @@ void main() {
       s.updateSettings(const Settings(onboardingDone: true));
       await tester.pumpWidget(BoundaryApp(key: UniqueKey(), state: s));
       await tester.pumpAndSettle();
-      for (var i = 1; i <= 7; i++) {
-        expect(find.text('$i of 7'), findsOneWidget);
+      for (var i = 1; i <= 8; i++) {
+        expect(find.text('$i of 8'), findsOneWidget);
         final overlay = tester.widget<CustomPaint>(
           find.descendant(
             of: find.byType(TourOverlay),
@@ -47,7 +47,7 @@ void main() {
         if (h > 640) {
           expect(card.overlaps(hole!), isFalse, reason: 'step $i at $w');
         }
-        await tester.tap(find.text(i < 7 ? 'Next' : 'Start studying'));
+        await tester.tap(find.text(i < 8 ? 'Next' : 'Start studying'));
         await tester.pumpAndSettle();
       }
       expect(find.byType(TourOverlay), findsNothing);
@@ -71,10 +71,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('2 of 7'), findsOneWidget);
+    expect(find.text('2 of 8'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('1 of 7'), findsOneWidget);
+    expect(find.text('1 of 8'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(TourOverlay), findsNothing);

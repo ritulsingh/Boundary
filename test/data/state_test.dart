@@ -258,4 +258,25 @@ void main() {
       (true, false, false),
     );
   });
+
+  test('games: best result is kept, survives a restart and a merge', () async {
+    var s = await open();
+    s.recordGame('sort-1', 8, 10, 1000);
+    s.recordGame('sort-1', 3, 10, 1000);
+    s.recordBoss(2, 7);
+    await s.store.close();
+    s = await open();
+    expect((s.game('sort-1')!.right, s.game('boss-2')!.stars), (8, 1));
+    expect(s.streak.current, 1);
+    final backup = (jsonDecode(s.exportJson()) as Map).cast<String, dynamic>();
+    s.recordBoss(2, 10);
+    s.recordGame('sort-2', 10, 10, 1000);
+    await s.importProgress(parseExport(backup), merge: true);
+    expect(s.game('boss-2')!.stars, 3);
+    expect(s.game('sort-2')!.stars, 3);
+    // Backups from before the games existed still work.
+    (backup['data'] as Map).remove('gameBests');
+    await s.importProgress(parseExport(backup), merge: false);
+    expect(s.game('boss-2'), isNull);
+  });
 }

@@ -91,43 +91,35 @@ class _MockStartScreenState extends State<MockStartScreen> {
       children: [
         Text('Mock exam', style: context.text.headlineSmall),
         const SizedBox(height: 12),
-        Panel(
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: context.c.hero,
+            borderRadius: BorderRadius.circular(24),
+          ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final rule in [
-                '${config.questionCount} questions, one right answer each',
-                '${config.minutesFor(settings.timeMode)} minutes, and the clock never stops',
-                '${config.passMark} correct answers to pass',
-                'No points lost for wrong answers, so answer everything',
-                'Results and explanations only at the end',
-              ])
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 5),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 3,
-                        height: 18,
-                        margin: const EdgeInsets.only(top: 3, right: 12),
-                        color: context.c.primary,
-                      ),
-                      Expanded(child: Text(rule)),
-                    ],
-                  ),
-                ),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  _Fact('${config.questionCount}', 'questions'),
+                  _Fact('${config.minutesFor(settings.timeMode)}', 'minutes'),
+                  _Fact('${config.passMark}', 'right to pass'),
+                ],
+              ),
+              const SizedBox(height: 18),
+              FilledButton(
+                onPressed: () {
+                  state.startMock(settings.timeMode);
+                  push<void>(context, const MockExamScreen());
+                },
+                child: const Text('Start exam'),
+              ),
             ],
           ),
-        ),
-        Text(
-          'Questions are drawn like the real exam: the same number per chapter, per group of learning objectives and per knowledge level.',
-          style: context.text.bodySmall,
-        ),
-        const SizedBox(height: 12),
-        const Tip(
-          'mock',
-          'Stuck on a question during the exam? Flag it, go on, and come back to it before you submit.',
         ),
         const SectionTitle('Exam time'),
         ChoiceList<TimeMode>(
@@ -140,15 +132,47 @@ class _MockStartScreenState extends State<MockStartScreen> {
           onChanged: (v) =>
               state.updateSettings(settings.copyWith(timeMode: v)),
         ),
-        const SizedBox(height: 8),
-        FilledButton(
-          onPressed: () {
-            state.startMock(settings.timeMode);
-            push<void>(context, const MockExamScreen());
-          },
-          child: const Text('Start exam'),
+        const SectionTitle('Good to know'),
+        const Tip(
+          'mock',
+          'Stuck on a question during the exam? Flag it, go on, and come back to it before you submit.',
         ),
-        const SizedBox(height: 12),
+        Panel(
+          child: Column(
+            children: [
+              for (final (icon, rule) in const [
+                (
+                  Icons.timer_outlined,
+                  'The clock never stops, even if you close the app',
+                ),
+                (
+                  Icons.edit_outlined,
+                  'Wrong answers cost no points, so answer everything',
+                ),
+                (
+                  Icons.visibility_outlined,
+                  'Results and explanations come at the end',
+                ),
+                (
+                  Icons.balance,
+                  'Chapters and difficulty are mixed like in the real exam',
+                ),
+              ])
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    children: [
+                      Icon(icon, size: 22, color: context.c.primary),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Text(rule, style: context.text.labelMedium),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
         if (state.lessons.guide('exam') case final guide?)
           LinkPanel(
             icon: Icons.tips_and_updates_outlined,
@@ -172,4 +196,32 @@ class _MockStartScreenState extends State<MockStartScreen> {
       ],
     );
   }
+}
+
+/// A number of the exam and what it counts.
+class _Fact extends StatelessWidget {
+  const _Fact(this.number, this.what);
+  final String number, what;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          number,
+          style: context.text.displaySmall!.copyWith(
+            fontSize: 34,
+            color: context.c.onHero,
+          ),
+        ),
+        Text(
+          what,
+          style: context.text.labelMedium!.copyWith(
+            color: context.c.onHeroMuted,
+          ),
+        ),
+      ],
+    ),
+  );
 }

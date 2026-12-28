@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:sembast/sembast_memory.dart';
 
+import '../logic/games/game.dart';
 import '../logic/models.dart';
 import 'progress.dart';
 
@@ -38,6 +39,7 @@ class ProgressStore {
       'flashcards',
       'dailyLog',
       'lessonReads',
+      'gameBests',
     ])
       n: stringMapStoreFactory.store(n),
   };
@@ -85,6 +87,7 @@ class ProgressStore {
     data.flashcards.values.forEach(b.flashcard);
     data.daily.values.forEach(b.daily);
     data.lessons.values.forEach(b.lesson);
+    data.games.values.forEach(b.game);
   });
 
   Future<void> close() async {
@@ -113,6 +116,7 @@ class Batch {
   void flashcard(FlashcardState f) => _put('flashcards', f.termId, f.toJson());
   void daily(DailyLog d) => _put('dailyLog', d.date, d.toJson());
   void lesson(LessonRead l) => _put('lessonReads', l.topic, l.toJson());
+  void game(GameBest g) => _put('gameBests', g.id, g.toJson());
   void meta(String key, Object? value) =>
       _ops.add((t) => ProgressStore._meta.record(key).put(t, value));
   void deleteStat(String id) => _ops.add(

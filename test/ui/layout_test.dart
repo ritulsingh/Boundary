@@ -2,19 +2,30 @@ import 'dart:ui' show CheckedState, SemanticsAction, Tristate;
 
 import 'package:boundary/data/app_updater.dart';
 import 'package:boundary/logic/drills/drill.dart';
+import 'package:boundary/logic/games/boundary_game.dart';
+import 'package:boundary/logic/games/rule_machine.dart';
+import 'package:boundary/logic/games/sort_game.dart';
+import 'package:boundary/logic/games/state_maze.dart';
+import 'package:boundary/logic/games/term_match.dart';
 import 'package:boundary/logic/models.dart';
 import 'package:boundary/state/app_state.dart';
 import 'package:boundary/ui/app.dart';
 import 'package:boundary/ui/screens/about.dart';
 import 'package:boundary/ui/screens/bookmarks.dart';
+import 'package:boundary/ui/screens/boundary_game.dart';
+import 'package:boundary/ui/screens/bug_hunt.dart';
 import 'package:boundary/ui/screens/drills.dart';
 import 'package:boundary/ui/screens/glossary.dart';
 import 'package:boundary/ui/screens/lesson.dart';
 import 'package:boundary/ui/screens/mock_exam.dart';
 import 'package:boundary/ui/screens/mock_results.dart';
 import 'package:boundary/ui/screens/question_detail.dart';
+import 'package:boundary/ui/screens/rule_machine.dart';
 import 'package:boundary/ui/screens/session.dart';
 import 'package:boundary/ui/screens/settings.dart';
+import 'package:boundary/ui/screens/sort_game.dart';
+import 'package:boundary/ui/screens/state_maze.dart';
+import 'package:boundary/ui/screens/term_match.dart';
 import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,6 +67,33 @@ void main() {
       'bookmarks': (_) => const BookmarksScreen(),
       'settings': (_) => const SettingsScreen(),
       'about': (_) => const AboutScreen(),
+      'bug hunt': (s) {
+        for (final t in bank.chapter(1).topics) {
+          s.finishLesson(t.id, 1000);
+        }
+        s.recordBoss(1, 8);
+        return const BugHuntScreen();
+      },
+      'boundary levels': (_) => const BoundaryLevels(),
+      'sort levels': (_) => const SortLevels(),
+      for (final l in BoundaryLevel.values)
+        'boundary game ${l.name}': (_) => BoundaryGameScreen(level: l, seed: 3),
+      for (final l in sortLevels)
+        'sort game ${l.id}': (_) => SortGameScreen(level: l, seed: 3),
+      'maze levels': (_) => const MazeLevels(),
+      'rule levels': (_) => const RuleLevels(),
+      'term levels': (_) => const TermLevels(),
+      for (final l in MazeLevel.values)
+        'maze ${l.name}': (_) => MazeScreen(level: l, seed: 3),
+      for (final l in RuleLevel.values)
+        'rules ${l.name}': (_) => RuleScreen(level: l, seed: 3),
+      'term match': (_) => TermScreen(level: termLevels.last, seed: 3),
+      'boss fight': (_) => SessionScreen(
+        title: 'Edge Beetle',
+        mode: AnswerMode.practice,
+        boss: 4,
+        questions: bank.inChapter(4).take(10).toList(),
+      ),
     };
 
     Future<void> checkA11y(WidgetTester tester) async {
@@ -152,7 +190,7 @@ void main() {
         for (final next in [
           for (var i = 0; i < 4; i++) 'Continue',
           'Show me around',
-          for (var i = 0; i < 6; i++) 'Next',
+          for (var i = 0; i < 7; i++) 'Next',
           'Start studying',
         ]) {
           await tester.pumpAndSettle();

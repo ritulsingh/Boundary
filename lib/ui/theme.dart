@@ -239,6 +239,22 @@ ThemeData buildTheme(Brightness brightness) {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       shape: shape,
     ),
+    // The default outline is too faint on paper to see a switch that is off.
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? c.onPrimary : c.inkMuted,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected)
+            ? c.primary.withValues(
+                alpha: s.contains(WidgetState.disabled) ? .6 : 1,
+              )
+            : c.surface,
+      ),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? c.primary : c.inkMuted,
+      ),
+    ),
     inputDecorationTheme: InputDecorationTheme(
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
       enabledBorder: OutlineInputBorder(

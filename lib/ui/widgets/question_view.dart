@@ -104,11 +104,14 @@ class OptionTile extends StatelessWidget {
                                   children: [
                                     Icon(icon, size: 18, color: accent),
                                     const SizedBox(width: 6),
-                                    Text(
-                                      word,
-                                      style: context.text.labelMedium!.copyWith(
-                                        color: accent,
-                                        fontWeight: FontWeight.w700,
+                                    Flexible(
+                                      child: Text(
+                                        word,
+                                        style: context.text.labelMedium!
+                                            .copyWith(
+                                              color: accent,
+                                              fontWeight: FontWeight.w700,
+                                            ),
                                       ),
                                     ),
                                   ],
