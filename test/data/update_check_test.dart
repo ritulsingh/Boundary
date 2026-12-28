@@ -55,4 +55,29 @@ void main() {
     expect(calls, 2);
     watcher.dispose();
   });
+
+  testWidgets('a check by hand does not wait, and says what it found', (
+    tester,
+  ) async {
+    var latest = '0.1.4', online = true;
+    final found = <String>[];
+    final watcher = UpdateWatcher(
+      found.add,
+      client: () => MockClient((_) async {
+        if (!online) throw http.ClientException('offline');
+        return http.Response(latest, 200);
+      }),
+    );
+    await tester.pump();
+    expect(await watcher.checkNow(), UpdateAnswer.latest);
+    // Published while the app is open.
+    latest = '0.1.5';
+    await watcher.check();
+    expect(found, isEmpty);
+    expect(await watcher.checkNow(), UpdateAnswer.found);
+    expect(found, ['0.1.5']);
+    online = false;
+    expect(await watcher.checkNow(), UpdateAnswer.offline);
+    watcher.dispose();
+  });
 }

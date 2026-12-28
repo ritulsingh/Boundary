@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/app_updater.dart';
 import 'common.dart';
 
-/// Where a new version of the app stands, on top of the Home screen.
+/// Where a new version of the app stands, on top of every tab.
 class UpdateNotice extends StatelessWidget {
   const UpdateNotice(this.updater, {super.key});
   final AppUpdater updater;

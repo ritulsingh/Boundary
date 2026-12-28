@@ -1,3 +1,5 @@
+import 'package:boundary/data/update_check.dart';
+import 'package:boundary/data/app_updater.dart';
 import 'package:boundary/logic/drills/drill.dart';
 import 'package:boundary/logic/models.dart';
 import 'package:boundary/ui/app.dart';
@@ -440,5 +442,35 @@ void main() {
     await tester.tap(button);
     await tester.pumpAndSettle();
     expect(s.hasActivity, isFalse);
+  });
+
+  testWidgets('menu: check for updates', (tester) async {
+    size(tester, 390, 844);
+    final s = await makeState(tester);
+    final updater = s.updater = AppUpdater();
+    var answer = UpdateAnswer.latest;
+    updater.look = () async {
+      if (answer == UpdateAnswer.found) await updater.offer('0.1.6');
+      return answer;
+    };
+    await tester.pumpWidget(BoundaryApp(state: s));
+    Future<void> check() async {
+      await tester.tap(find.byTooltip('Menu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Check for updates'));
+      await tester.pumpAndSettle();
+    }
+
+    await check();
+    expect(find.text('You have the latest version, 0.1.0'), findsOneWidget);
+    answer = UpdateAnswer.offline;
+    await check();
+    expect(find.text('Could not check. Are you online?'), findsOneWidget);
+    await tester.tap(find.text('Learn'));
+    await tester.pumpAndSettle();
+    answer = UpdateAnswer.found;
+    await check();
+    expect(find.textContaining('Version 0.1.6 is out'), findsOneWidget);
+    expect(find.text('Download'), findsOneWidget);
   });
 }

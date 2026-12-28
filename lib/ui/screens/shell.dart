@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../data/update_check.dart';
 import '../app_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -149,6 +151,23 @@ class _ShellState extends State<Shell> {
     });
   }
 
+  Future<void> _lookForUpdate(Future<UpdateAnswer> Function() look) async {
+    toast(context, 'Looking for a new version…');
+    final answer = await look();
+    final installed = (await PackageInfo.fromPlatform()).version;
+    if (!mounted) return;
+    // At once: hiding it slowly could swallow the answer.
+    ScaffoldMessenger.of(context).removeCurrentSnackBar();
+    switch (answer) {
+      case UpdateAnswer.found:
+        break; // The notice on top of the page takes over.
+      case UpdateAnswer.latest:
+        toast(context, 'You have the latest version, $installed');
+      case UpdateAnswer.offline:
+        toast(context, 'Could not check. Are you online?');
+    }
+  }
+
   void _endTour() {
     setState(() {
       tourStep = null;
@@ -211,7 +230,7 @@ class _ShellState extends State<Shell> {
             ),
           ),
         // Not during the tour: it would push the parts it points at away.
-        if (state.updater case final updater? when tab == 0 && tourStep == null)
+        if (state.updater case final updater? when tourStep == null)
           UpdateNotice(updater),
         Expanded(child: page),
       ],
@@ -234,6 +253,11 @@ class _ShellState extends State<Shell> {
                 PopupMenuItem(
                   value: () => push<void>(context, screen),
                   child: Text(label),
+                ),
+              if (state.updater?.look case final look?)
+                PopupMenuItem(
+                  value: () => _lookForUpdate(look),
+                  child: const Text('Check for updates'),
                 ),
               PopupMenuItem(
                 value: () => _showStep(0),

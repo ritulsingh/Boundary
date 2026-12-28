@@ -24,6 +24,10 @@ class AppUpdater extends ChangeNotifier {
   final http.Client Function() _client;
   final Future<Directory> Function() _dir;
 
+  /// Asks for a new version right now. Null where the app does not update
+  /// itself.
+  Future<UpdateAnswer> Function()? look;
+
   String? version;
   UpdatePhase phase = UpdatePhase.available;
 

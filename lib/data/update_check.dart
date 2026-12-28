@@ -38,6 +38,8 @@ Future<String?> findUpdate(http.Client client) async {
   return isNewer(latest, installed) ? latest : null;
 }
 
+enum UpdateAnswer { found, latest, offline }
+
 /// Looks for an update now, and again when the app comes back after a while.
 /// Without a connection it stays quiet and keeps trying: the app must work
 /// offline, but an update should show soon after the phone is online.
@@ -48,7 +50,7 @@ class UpdateWatcher {
     check();
   }
 
-  static const pause = Duration(hours: 6), retry = Duration(minutes: 2);
+  static const pause = Duration(minutes: 10), retry = Duration(seconds: 30);
 
   final void Function(String version) onUpdate;
   final http.Client Function() _client;
@@ -63,15 +65,24 @@ class UpdateWatcher {
         reached != null && DateTime.now().difference(reached) < pause) {
       return;
     }
+    await checkNow();
+  }
+
+  /// Looks without waiting for the pause to end.
+  Future<UpdateAnswer> checkNow() async {
     _busy = true;
     _again?.cancel();
     final client = _client();
     try {
       final version = await findUpdate(client);
       _reached = DateTime.now();
-      if (version != null) onUpdate(version);
+      if (version == null) return UpdateAnswer.latest;
+      onUpdate(version);
+      return UpdateAnswer.found;
     } catch (_) {
+      _again?.cancel();
       _again = Timer(retry, check);
+      return UpdateAnswer.offline;
     } finally {
       client.close();
       _busy = false;
