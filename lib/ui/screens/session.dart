@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../logic/games/game.dart';
+import '../../logic/games/guild.dart';
 import '../../logic/models.dart';
 import '../../logic/rng.dart';
 import '../app_scope.dart';
@@ -15,6 +16,7 @@ import '../widgets/tour.dart';
 import '../widgets/question_view.dart';
 import 'bug_hunt.dart';
 import 'question_detail.dart';
+import 'victory.dart';
 
 /// Practice and review: answer, check, read the explanation, go on.
 class SessionScreen extends StatefulWidget {
@@ -58,6 +60,7 @@ class _SessionScreenState extends State<SessionScreen> {
   bool checked = false;
   bool showExplanation = false;
   bool finished = false;
+  bool celebrated = false;
 
   Question get question => widget.questions[index];
 
@@ -205,6 +208,17 @@ class _SessionScreenState extends State<SessionScreen> {
   @override
   Widget build(BuildContext context) {
     if (finished) {
+      final stars = starsFor(hits, widget.questions.length);
+      if (widget.boss case final boss? when stars > 0 && !celebrated) {
+        return VictoryScreen(
+          title: 'BOSS CLEARED',
+          boss: bossNames[boss]!,
+          result: bossResult(hits),
+          color: BColors.light.chapter(boss),
+          stars: stars,
+          onDone: () => setState(() => celebrated = true),
+        );
+      }
       return SessionSummary(
         title: widget.title,
         questions: widget.questions
@@ -215,6 +229,7 @@ class _SessionScreenState extends State<SessionScreen> {
         ms: totalMs,
         before: before,
         boss: widget.boss,
+        review: widget.mode == AnswerMode.review,
       );
     }
     final state = AppScope.of(context);
@@ -453,6 +468,7 @@ class SessionSummary extends StatelessWidget {
     required this.ms,
     required this.before,
     this.boss,
+    this.review = false,
   });
   final String title;
   final List<Question> questions;
@@ -466,8 +482,12 @@ class SessionSummary extends StatelessWidget {
   /// The chapter whose boss was fought.
   final int? boss;
 
+  /// Whether to offer the next set when more reviews are waiting.
+  final bool review;
+
   @override
   Widget build(BuildContext context) {
+    final next = review ? AppScope.of(context).reviewSet : const <Question>[];
     final wrong = questions.where((q) => chosen[q.id] != q.correct).toList();
     final right = questions.length - wrong.length;
     return Scaffold(
@@ -516,6 +536,21 @@ class SessionSummary extends StatelessWidget {
             FilledButton(
               onPressed: () => startBoss(context, boss, replace: true),
               child: const Text('Fight again'),
+            )
+          else if (next.isNotEmpty)
+            FilledButton(
+              onPressed: () => Navigator.pushReplacement(
+                context,
+                pageRoute<void>(
+                  context,
+                  SessionScreen(
+                    title: 'Review',
+                    mode: AnswerMode.review,
+                    questions: next,
+                  ),
+                ),
+              ),
+              child: Text('Review ${next.length} more'),
             )
           else if (wrong.isNotEmpty)
             FilledButton(

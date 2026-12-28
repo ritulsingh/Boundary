@@ -28,8 +28,8 @@ class PracticeScreen extends StatelessWidget {
         if (due > 0) ...[
           HeroCard(
             label: 'Due now',
-            title: 'Review ${plural(due, 'question')}',
-            detail: 'You missed these before. Now is the best time to see them again.',
+            title: reviewTitle(due),
+            detail: reviewDetail(due),
             action: 'Start review',
             onAction: () => startReview(context),
           ),

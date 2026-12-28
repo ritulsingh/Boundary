@@ -52,6 +52,33 @@ void main() {
     }
   });
 
+  test('the length of an option does not give the answer away', () {
+    // How often a guess is right when it always takes the longest (or the
+    // shortest) option. Pure chance is 25%.
+    double guess(Iterable<Question> all, bool longest) {
+      var hits = 0.0;
+      for (final q in all) {
+        final sizes = [for (final o in q.options) o.text.length]..sort();
+        final pick = longest ? sizes.last : sizes.first;
+        if (q.option(q.correct).text.length == pick) {
+          hits += 1 / sizes.where((s) => s == pick).length;
+        }
+      }
+      return hits / all.length;
+    }
+
+    for (final longest in [true, false]) {
+      expect(guess(bank.questions, longest), lessThan(.3));
+      for (final c in config.chapterWeights.keys) {
+        expect(
+          guess(bank.questions.where((q) => q.chapter == c), longest),
+          lessThan(.35),
+          reason: 'chapter $c, longest: $longest',
+        );
+      }
+    }
+  });
+
   test('exam questions per topic', () {
     expect(config.questionsOn('4.2'), (4, 4));
     expect(config.questionsOn('4.5'), (2, 2));

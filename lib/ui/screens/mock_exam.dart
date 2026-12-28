@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../logic/games/game.dart';
+import '../../logic/games/guild.dart';
 import '../../logic/models.dart';
 import '../../logic/scoring.dart';
 import '../app_scope.dart';
@@ -11,6 +14,7 @@ import '../widgets/common.dart';
 import '../widgets/question_view.dart';
 import 'mock_results.dart';
 import 'session.dart';
+import 'victory.dart';
 
 /// The exam itself. Everything is saved as it changes, and the timer only ever
 /// compares the clock with the stored end time.
@@ -95,9 +99,35 @@ class _MockExamScreenState extends State<MockExamScreen>
     final state = AppScope.read(context);
     go(state.openMock!.currentIndex);
     state.submitMock(reason);
-    Navigator.of(context)
-      ..popUntil((r) => r.isFirst)
-      ..push(pageRoute<void>(context, MockResults(mockId: mockId)));
+    final navigator = Navigator.of(context)..popUntil((r) => r.isFirst);
+    final m = state.mock(mockId)!;
+    final results = MockResults(mockId: mockId);
+    if (!m.passed!) {
+      navigator.push(pageRoute<void>(context, results));
+      return;
+    }
+    final total = m.questionIds.length;
+    navigator.push(
+      pageRoute<void>(
+        context,
+        Builder(
+          builder: (context) => VictoryScreen(
+            title: 'EXAM CLEARED',
+            boss: examBoss,
+            result: '${m.score} of $total right',
+            note: 'This was a practice exam. The certificate comes from the real one.',
+            color: BColors.light.chapter(4),
+            crown: true,
+            // The pass mark decides. Stars only make the scene bigger.
+            stars: max(1, starsFor(m.score!, total)),
+            onDone: () => Navigator.pushReplacement(
+              context,
+              pageRoute<void>(context, results),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> submit() async {

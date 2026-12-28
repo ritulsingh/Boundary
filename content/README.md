@@ -67,6 +67,8 @@ valid, `-` is invalid and `*` marks a boundary value.
   its meaning changes.
 - Change `version.txt` whenever content changes.
 - All text is original. Never copy from sample exams, books or prep sites.
+- The right option must not stand out by its length. A test fails when always
+  picking the longest (or the shortest) option pays off.
 - For a calculation question, add its numbers to `test/logic/content_test.dart`,
   which recomputes them with the drill code.
 

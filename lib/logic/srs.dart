@@ -44,6 +44,10 @@ QuestionStat applyAnswer(
 bool isDue(QuestionStat s, DateTime now) =>
     s.dueAt != null && s.dueAt! <= now.millisecondsSinceEpoch;
 
+/// How many of the [due] questions to review in one go. A long queue is split
+/// into sets, without leaving a tiny one for the end.
+int reviewSetSize(int due) => due <= 20 ? due : 15;
+
 /// Flashcards use the same boxes. A card known on first sight skips box 1, so
 /// unknown cards always come back sooner than known ones.
 FlashcardState applyFlashcard(

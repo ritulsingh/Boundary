@@ -250,6 +250,49 @@ void main() {
     expect(title.top, inInclusiveRange(50, 400));
   });
 
+  testWidgets('a long review queue comes in sets', (tester) async {
+    size(tester, 390, 844);
+    final s = await makeState(tester);
+    for (final q in bank.questions.take(32)) {
+      s.recordAnswer(
+        question: q,
+        chosen: q.correct == 'a' ? 'b' : 'a',
+        mode: AnswerMode.practice,
+        sessionId: 's',
+        msSpent: 1000,
+      );
+    }
+    now = now.add(const Duration(days: 1));
+    await tester.pumpWidget(BoundaryApp(state: s));
+    await tester.pumpAndSettle();
+    expect(find.text('Review 15 questions'), findsOneWidget);
+    expect(find.textContaining('32 are waiting'), findsOneWidget);
+    await tester.tap(find.text('Start review'));
+    await tester.pumpAndSettle();
+
+    Future<void> answerSet(int count) async {
+      for (var i = 0; i < count; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.digit1);
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+      }
+    }
+
+    // 15 done and 17 left, which is short enough for one last set.
+    await answerSet(15);
+    expect(find.text('Review summary'), findsOneWidget);
+    expect(s.dueQuestions.length, 17);
+    await tester.tap(find.text('Review 17 more'));
+    await tester.pumpAndSettle();
+    await answerSet(17);
+    expect(find.text('Review summary'), findsOneWidget);
+    expect(s.dueQuestions, isEmpty);
+    expect(find.textContaining(RegExp(r'^Review \d+ more')), findsNothing);
+  });
+
   testWidgets('practice: keyboard only', (tester) async {
     size(tester, 1200, 900);
     final s = await makeState(tester);

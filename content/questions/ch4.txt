@@ -27,7 +27,7 @@ Which group contains only black-box test techniques?
 = Equivalence partitioning, decision table testing, state transition testing
 - Boundary value analysis, branch testing, exploratory testing ~ Branch testing is white-box; exploratory testing is experience-based.
 - Statement testing, branch testing, state transition testing ~ Statement and branch testing are white-box techniques.
-- Error guessing, checklist-based testing, equivalence partitioning ~ The first two are experience-based techniques.
+- Error guessing, checklist-based testing, equivalence partitioning, decision table testing ~ The first two are experience-based techniques.
 > The four black-box techniques in the syllabus are equivalence partitioning, boundary value analysis, decision table testing and state transition testing.
 
 # 4.1 c4-ovw-005 FL-4.1.1 K2 D2
@@ -41,7 +41,7 @@ Which statement about experience-based test techniques is correct?
 # 4.1 c4-ovw-006 FL-4.1.1 K2 D2
 How do test techniques support the tester?
 = They help to find a small but sufficient set of test cases in a systematic way
-- They guarantee that the selected test cases will find every remaining defect ~ No technique can guarantee this.
+- They guarantee that the selected test cases will find every defect that still remains ~ No technique can guarantee this.
 - They make it possible to run all combinations of inputs within a short time ~ Exhaustive testing stays impossible; techniques help to choose.
 - They remove the need to look at the test basis when designing the test cases ~ Black-box techniques are built on the test basis.
 > Test techniques support test analysis (what to test) and test design (how to test), and help to define conditions, coverage items and test data.
@@ -331,7 +331,7 @@ What is a strength of white-box testing compared with black-box testing?
 A team relies only on white-box testing and reaches 100% branch coverage. A specified export function was never implemented. What will most likely happen?
 = The tests will not reveal the omission, because there is no code to cover
 - The coverage tool will list the export function as an uncovered branch ~ The tool only knows about code that exists.
-- Branch coverage will fall below 100% as soon as the tests are repeated ~ Coverage relates to existing code and will not change.
+- Branch coverage will fall below 100% as soon as the same tests are repeated later ~ Coverage relates to existing code and will not change.
 - The tests will fail, because the export function returns the wrong data ~ No test calls a function that does not exist.
 > Missing requirements are the main blind spot of white-box testing. Black-box tests derived from the specification would reveal the omission.
 
@@ -356,7 +356,7 @@ When is exploratory testing most useful?
 = When there are few specifications or there is great time pressure
 - When every test must be repeated in exactly the same way ~ Scripted or automated tests suit this better.
 - When testers are new and have no knowledge of the domain ~ It works best with experienced testers who know the domain.
-- When a regulation demands fully documented test procedures ~ This calls for formal, predefined tests.
+- When a regulation demands test procedures that are documented in full detail ~ This calls for formal, predefined tests.
 > Exploratory testing helps when specifications are few or inadequate, or time is short. It also complements more formal techniques.
 
 # 4.4 c4-exp-002 FL-4.4.2 K2 D2
@@ -396,7 +396,7 @@ What do the "3 Cs" of a user story stand for?
 = Card, conversation, confirmation
 - Code, compile, commit ~ These are coding steps.
 - Cost, coverage, criteria ~ These are not the aspects of a user story.
-- Customer, contract, change ~ These are not the aspects of a user story.
+- Customer, contract, change request ~ These are not the aspects of a user story.
 > Card is the medium that describes the story, conversation explains how the software will be used, and confirmation is the acceptance criteria.
 
 # 4.5 c4-usr-002 FL-4.5.1 K2 D2
@@ -588,7 +588,7 @@ The control flow graph of a component has 20 branches: 8 conditional and 12 unco
 # 4.3 c4-wbv-003 FL-4.3.3 K2 D2
 A team uses only black-box testing. What does it lack compared with a team that also uses white-box testing?
 = An objective measure of how much of the code was exercised
-- A way to test the system against its specified behaviour ~ This is exactly what black-box testing provides.
+- A way to test the system against the behaviour that was specified ~ This is exactly what black-box testing provides.
 - A way to find requirements that have not been implemented ~ Black-box testing can find these; white-box testing may miss them.
 - A way to design test cases before the code is available ~ Black-box tests can be designed before the code exists.
 > Black-box testing alone gives no measure of actual code coverage. White-box measures show where more tests are needed.
@@ -636,7 +636,7 @@ What is typical of testing with high-level checklists compared with detailed tes
 # 4.4 c4-chk-004 FL-4.4.3 K2 D2
 Which item should NOT be on a checklist for checklist-based testing?
 = Does the code follow the naming rules that our static analysis tool checks?
-- Does each form keep the data that was typed in when an error is shown? ~ This can be checked separately and directly by a tester.
+- Does each form keep the data that was typed in when an error message is shown? ~ This can be checked separately and directly by a tester.
 - Can the user leave every page without losing the items in the basket? ~ This can be checked separately and directly by a tester.
 - Does each warning tell the user what to do next in simple language? ~ This can be checked separately and directly by a tester.
 > Checklists should not contain items that can be checked automatically, items for entry or exit criteria, or items that are too general.

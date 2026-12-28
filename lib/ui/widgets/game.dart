@@ -35,61 +35,77 @@ class _BugPainter extends CustomPainter {
   final bool beaten;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 100);
-    final line = Paint()
-      ..color = ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
-      ..strokeCap = StrokeCap.round;
-    for (final side in [-1.0, 1.0]) {
-      double x(double d) => 50 + side * d;
-      for (final (y, foot) in [(50.0, 40.0), (64.0, 66.0), (76.0, 90.0)]) {
-        canvas.drawPath(
-          Path()
-            ..moveTo(x(24), y)
-            ..lineTo(x(38), (y + foot) / 2 - 3)
-            ..lineTo(x(44), foot),
-          line,
-        );
-      }
-      canvas.drawPath(
-        Path()
-          ..moveTo(x(8), 20)
-          ..quadraticBezierTo(x(12), 7, x(22), 6),
-        line,
-      );
-    }
-    canvas.drawCircle(const Offset(50, 29), 17, Paint()..color = ink);
-    final body = Rect.fromLTRB(20, 34, 80, 94);
-    canvas.drawOval(body, Paint()..color = color);
-    canvas.drawLine(
-      const Offset(50, 36),
-      const Offset(50, 93),
-      line..strokeWidth = 3,
-    );
-    final spot = Paint()..color = light.withValues(alpha: .55);
-    for (final side in [-1.0, 1.0]) {
-      canvas.drawCircle(Offset(50 + side * 15, 56), 5, spot);
-      canvas.drawCircle(Offset(50 + side * 13, 75), 4, spot);
-      final eye = Offset(50 + side * 8, 25);
-      if (beaten) {
-        final cross = Paint()
-          ..color = light
-          ..strokeWidth = 2.5
-          ..strokeCap = StrokeCap.round;
-        canvas.drawLine(eye.translate(-3, -3), eye.translate(3, 3), cross);
-        canvas.drawLine(eye.translate(-3, 3), eye.translate(3, -3), cross);
-      } else {
-        canvas.drawCircle(eye, 5, Paint()..color = light);
-        canvas.drawCircle(eye.translate(0, 1), 2.4, Paint()..color = ink);
-      }
-    }
-  }
+  void paint(Canvas canvas, Size size) => paintBug(
+    canvas,
+    size,
+    color: color,
+    light: light,
+    ink: ink,
+    beaten: beaten,
+  );
 
   @override
   bool shouldRepaint(_BugPainter old) =>
       old.color != color || old.beaten != beaten || old.ink != ink;
+}
+
+void paintBug(
+  Canvas canvas,
+  Size size, {
+  required Color color,
+  required Color light,
+  required Color ink,
+  required bool beaten,
+}) {
+  canvas.scale(size.width / 100);
+  final line = Paint()
+    ..color = ink
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 4
+    ..strokeCap = StrokeCap.round;
+  for (final side in [-1.0, 1.0]) {
+    double x(double d) => 50 + side * d;
+    for (final (y, foot) in [(50.0, 40.0), (64.0, 66.0), (76.0, 90.0)]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(x(24), y)
+          ..lineTo(x(38), (y + foot) / 2 - 3)
+          ..lineTo(x(44), foot),
+        line,
+      );
+    }
+    canvas.drawPath(
+      Path()
+        ..moveTo(x(8), 20)
+        ..quadraticBezierTo(x(12), 7, x(22), 6),
+      line,
+    );
+  }
+  canvas.drawCircle(const Offset(50, 29), 17, Paint()..color = ink);
+  final body = Rect.fromLTRB(20, 34, 80, 94);
+  canvas.drawOval(body, Paint()..color = color);
+  canvas.drawLine(
+    const Offset(50, 36),
+    const Offset(50, 93),
+    line..strokeWidth = 3,
+  );
+  final spot = Paint()..color = light.withValues(alpha: .55);
+  for (final side in [-1.0, 1.0]) {
+    canvas.drawCircle(Offset(50 + side * 15, 56), 5, spot);
+    canvas.drawCircle(Offset(50 + side * 13, 75), 4, spot);
+    final eye = Offset(50 + side * 8, 25);
+    if (beaten) {
+      final cross = Paint()
+        ..color = light
+        ..strokeWidth = 2.5
+        ..strokeCap = StrokeCap.round;
+      canvas.drawLine(eye.translate(-3, -3), eye.translate(3, 3), cross);
+      canvas.drawLine(eye.translate(-3, 3), eye.translate(3, -3), cross);
+    } else {
+      canvas.drawCircle(eye, 5, Paint()..color = light);
+      canvas.drawCircle(eye.translate(0, 1), 2.4, Paint()..color = ink);
+    }
+  }
 }
 
 /// Three stars, filled up to [count]. With [pop] they arrive one by one.

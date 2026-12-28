@@ -317,6 +317,18 @@ void main() {
     expect(buildSession(q, stats, 10, 1).length, 10);
   });
 
+  test('review sets are small and never end on a tiny one', () {
+    expect([0, 1, 20, 21, 73].map(reviewSetSize), [0, 1, 20, 15, 15]);
+    for (var due = 21; due < 300; due++) {
+      var left = due, last = 0;
+      while (left > 0) {
+        last = reviewSetSize(left);
+        left -= last;
+      }
+      expect(last, greaterThanOrEqualTo(6), reason: '$due');
+    }
+  });
+
   group('study plan', () {
     final now = DateTime(2027, 1, 10, 9);
     Map<PlanKind, PlanTask> plan({

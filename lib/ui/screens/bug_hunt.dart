@@ -2,17 +2,22 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../logic/games/boundary_game.dart';
 import '../../logic/games/game.dart';
+import '../../logic/games/guild.dart';
 import '../../logic/games/rule_machine.dart';
 import '../../logic/games/sort_game.dart';
 import '../../logic/games/state_maze.dart';
 import '../../logic/games/term_match.dart';
+import '../../logic/games/ticket_machine.dart';
 import '../../logic/models.dart';
 import '../../logic/practice.dart';
 import '../app_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/game.dart';
+import '../widgets/hero.dart';
 import 'boundary_game.dart';
+import 'briefing.dart';
+import 'city.dart';
 import 'lesson.dart';
 import 'rule_machine.dart';
 import 'session.dart';
@@ -45,6 +50,14 @@ class MiniGame {
 }
 
 final games = [
+  const MiniGame(
+    Icons.location_city,
+    5,
+    'Bug City',
+    'Walk around, test a machine, report the bug',
+    [ticketMachineId],
+    CityScreen(),
+  ),
   MiniGame(
     Icons.straighten,
     4,
@@ -159,7 +172,7 @@ class BugHuntCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   rank.points == 0
-                      ? 'Five mini-games and a boss bug in every chapter'
+                      ? 'Mini-games and a boss bug in every chapter'
                       : '${rank.title}, ${rank.points} points',
                   style: context.text.bodySmall,
                 ),
@@ -223,16 +236,38 @@ class _RankCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Your rank',
-            style: context.text.labelMedium!.copyWith(
-              color: c.onHeroMuted,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          Text(
-            rank.title,
-            style: context.text.headlineSmall!.copyWith(color: c.onHero),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      guildName,
+                      style: context.text.labelMedium!.copyWith(
+                        color: c.onHeroMuted,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      rank.title,
+                      style: context.text.headlineSmall!.copyWith(
+                        color: c.onHero,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      guildStory,
+                      style: context.text.bodySmall!.copyWith(
+                        color: c.onHeroMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              const AgentPicture(size: 108),
+            ],
           ),
           const SizedBox(height: 8),
           MasteryBar(value: rank.progress, label: 'Way to the next rank'),
@@ -352,7 +387,12 @@ class _World extends StatelessWidget {
                     ? 'Best try: ${boss.right} of ${boss.total}. You need $bossHealth'
                     : 'Get $bossHealth of $bossQuestions right to beat it',
                 below: boss == null ? null : Stars(boss.stars),
-                onTap: left > 0 ? null : () => startBoss(context, chapter.id),
+                onTap: left > 0
+                    ? null
+                    : () => push<void>(
+                        context,
+                        BriefingScreen(chapter: chapter.id),
+                      ),
               ),
             ],
           ),

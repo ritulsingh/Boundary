@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../logic/analytics.dart';
 import '../../logic/dates.dart';
 import '../../logic/models.dart';
+import '../../logic/srs.dart';
 import '../../logic/study_plan.dart';
 import '../app_scope.dart';
 import '../theme.dart';
@@ -21,9 +22,17 @@ void startReview(BuildContext context) => push<void>(
   SessionScreen(
     title: 'Review',
     mode: AnswerMode.review,
-    questions: AppScope.read(context).dueQuestions,
+    questions: AppScope.read(context).reviewSet,
   ),
 );
+
+/// What the review cards say when [due] questions are waiting.
+String reviewTitle(int due) =>
+    'Review ${plural(reviewSetSize(due), 'question')}';
+
+String reviewDetail(int due) => reviewSetSize(due) < due
+    ? '$due are waiting. Do them in small sets, there is no rush.'
+    : 'You missed these before. Now is the best time to see them again.';
 
 /// How a plan task reads and what it opens.
 class _TaskView {
@@ -45,8 +54,8 @@ class _TaskView {
         );
       case PlanKind.review:
         return _TaskView(
-          'Review ${plural(task.total, 'question')}',
-          'You missed these before. Now is the best time to see them again.',
+          reviewTitle(task.total),
+          reviewDetail(task.total),
           'Start review',
           () => startReview(context),
         );

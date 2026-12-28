@@ -11,7 +11,7 @@ For which item is static testing NOT suitable?
 = Third-party executable code that may not be analysed for legal reasons
 - A user story that has been written on a card by the product owner ~ A user story can be reviewed.
 - A test plan that is still waiting for approval by the management ~ A test plan can be reviewed.
-- A database model drawn in a notation with a clearly defined syntax ~ Models with a formal syntax even suit static analysis.
+- A database model that is drawn in a notation with a clearly defined syntax ~ Models with a formal syntax even suit static analysis.
 > Work products that are hard for people to interpret and must not be analysed by tools, such as third-party executables, are not suitable.
 
 # 3.1 c3-val-001 FL-3.1.2 K2 D2
@@ -59,7 +59,7 @@ What is a benefit of early and frequent stakeholder feedback?
 = Misunderstandings about requirements are noticed and corrected sooner
 - Stakeholders no longer need to be present at acceptance testing ~ Acceptance testing still needs stakeholders.
 - Requirements can be frozen before the first feedback has arrived ~ Feedback is meant to influence the requirements.
-- The team can leave out reviews, because the stakeholders decide ~ Reviews are one way to collect this feedback.
+- The team can leave out reviews, because the stakeholders make all the decisions ~ Reviews are one way to collect this feedback.
 > Frequent feedback prevents misunderstandings, makes changes visible early and helps the team focus on what brings most value.
 
 # 3.2 c3-pro-001 FL-3.2.2 K2 D2
@@ -121,7 +121,7 @@ Which factor contributes to successful reviews?
 # 3.2 c3-suc-002 FL-3.2.5 K1 D2
 What should management do to help reviews succeed?
 = Support the review process and allow enough time for it
-- Attend each review meeting to judge the authors' work ~ This makes reviews threatening and less open.
+- Attend each review meeting to judge the quality of the authors' work ~ This makes reviews threatening and less open.
 - Reward the reviewer who reports the most anomalies ~ This encourages quantity and competition over usefulness.
 - Require the same formal review type for all products ~ The type should fit the objectives, product and context.
 > Management support and adequate preparation time are named success factors. Reviews should be part of the organisation's culture.
@@ -203,5 +203,5 @@ Which situation is the strongest reason for choosing a more FORMAL type of revie
 = A regulator asks for an audit trail for a safety-critical specification
 - A developer wants a quick opinion on a small change from a colleague ~ An informal review is enough for a quick opinion.
 - An author wants to teach new team members how a component works ~ A walkthrough serves this aim. High formality is not required.
-- A team wants to collect ideas for a prototype that it will throw away ~ Low criticality calls for little formality.
+- A team wants to collect ideas for a prototype that it will throw away afterwards ~ Low criticality calls for little formality.
 > Formality depends on the lifecycle, process maturity, criticality and complexity, legal or regulatory requirements, and the need for an audit trail.

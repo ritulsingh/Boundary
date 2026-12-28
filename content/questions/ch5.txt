@@ -19,7 +19,7 @@ In which way does a tester add value during iteration planning?
 = By breaking user stories down into tasks, especially testing tasks
 - By writing the release plan and the product backlog for the owner ~ The backlog is the product owner's; release-level work belongs to release planning.
 - By approving the budget for all the iterations up to the release ~ This is not the tester's contribution to iteration planning.
-- By waiting for the first build before giving any estimate at all ~ Testers estimate the test effort during planning.
+- By waiting for the first build before giving any estimate of the effort ~ Testers estimate the test effort during planning.
 > In iteration planning, testers take part in detailed risk analysis of stories, determine their testability, break them into tasks and estimate the test effort.
 
 # 5.1 c5-ent-001 FL-5.1.3 K2 D2
@@ -137,7 +137,7 @@ In quantitative risk assessment, a risk has a likelihood of 20% and an impact of
 # 5.2 c5-prr-001 FL-5.2.2 K2 D2
 Which of these is a PRODUCT risk?
 = The app may calculate the wrong dose for a patient
-- The test environment may be delivered too late ~ Delays are a project risk.
+- The test environment may be delivered later than planned ~ Delays are a project risk.
 - An experienced tester may leave the team soon ~ Staffing problems are a project risk.
 - A supplier may go out of business in the summer ~ Supplier issues are a project risk.
 > Product risks concern quality characteristics of the product, such as wrong calculations or poor security. Project risks concern the control of the project.
@@ -147,7 +147,7 @@ Which consequence is typical of a PROJECT risk that becomes real?
 = The project is delivered late or exceeds its budget
 - Users lose their data because the app has crashed ~ This follows from a product risk.
 - Customers are harmed by a wrong calculated result ~ This follows from a product risk.
-- Private data leaks because of a security weakness ~ This follows from a product risk.
+- Private data of users leaks because of a security weakness ~ This follows from a product risk.
 > When project risks occur, they affect the schedule, budget or scope, and so the ability to reach the project's objectives.
 
 # 5.2 c5-ana-001 FL-5.2.3 K2 D2
@@ -179,7 +179,7 @@ Which action mitigates a product risk by means of testing?
 = Choosing testers with the right level of experience for that risk
 - Moving the release date so that the marketing team can prepare ~ This does not reduce a product risk through testing.
 - Informing the customer that the risk exists and will be ignored ~ This is risk acceptance, not mitigation.
-- Removing the risk from the register to keep the list manageable ~ Hiding a risk does not reduce it.
+- Removing the risk from the risk register to keep the list short and manageable ~ Hiding a risk does not reduce it.
 > Testing can mitigate risk by using suitable testers, the right independence, reviews and static analysis, fitting techniques and coverage, and regression testing.
 
 # 5.3 c5-met-001 FL-5.3.1 K1 D2
@@ -194,7 +194,7 @@ Which of these is a product quality metric?
 Which of these is a defect metric?
 = Defect detection percentage
 - Requirements coverage ~ This is a coverage metric.
-- Residual risk level ~ This is a risk metric.
+- Residual risk level of the product ~ This is a risk metric.
 - Resource usage ~ This is a project progress metric.
 > Defect metrics include the number and priority of defects found and fixed, defect density and defect detection percentage.
 
@@ -332,7 +332,7 @@ A project will not follow the test strategy of the organisation in one point. Wh
 # 5.1 c5-itr-002 FL-5.1.2 K1 D2
 Which activity of a tester belongs to RELEASE planning rather than to iteration planning?
 = Determining the test approach for the release
-- Breaking down user stories into test tasks ~ This is typical of iteration planning.
+- Breaking down user stories into small test tasks ~ This is typical of iteration planning.
 - Estimating the effort of single test tasks ~ This is typical of iteration planning.
 - Determining how testable each story is ~ This is typical of iteration planning.
 > In release planning testers help to write testable stories, take part in risk analysis, estimate the effort for stories and determine the test approach.
@@ -364,7 +364,7 @@ A team uses three-point estimation: 5 days in the best case, 8 days most likely,
 # 5.1 c5-est-006 FL-5.1.4 K3 D2 scenario
 Five experts estimate a test task on their own: 10, 11, 10, 25 and 12 days. The team uses Wideband Delphi. What happens next?
 = The experts discuss the outlier, then each makes a new estimate alone
-- The average of 13.6 days is taken as the final estimate of the team ~ Wideband Delphi repeats the rounds until there is consensus.
+- The average of 13.6 days is taken as the final estimate of the whole team ~ Wideband Delphi repeats the rounds until there is consensus.
 - The estimate of 25 days is removed and the others are averaged ~ The reason for the outlier is discussed, not ignored.
 - The expert with the most experience decides on the final estimate ~ The aim is a consensus of the group.
 > In Wideband Delphi, experts estimate in isolation, discuss deviations and estimate again in isolation, until they reach a consensus.
@@ -485,7 +485,7 @@ D. Q4
 How does the testing quadrants model help test management?
 = It helps to check that all suitable test types and levels are included
 - It shows how many test cases each of the test levels must contain ~ The model does not give numbers of tests.
-- It calculates the effort that is needed for each of the test types ~ Effort is estimated with estimation techniques.
+- It calculates the effort that is needed for each of the suitable test types ~ Effort is estimated with estimation techniques.
 - It sets the order in which the defects found should be corrected ~ This is decided by the priority of the defects.
 > The model makes test types and levels visible, helps to include all the appropriate ones, and helps to describe them to stakeholders.
 
@@ -508,7 +508,7 @@ Which means of communication fits best to show a whole Agile team the current te
 # 5.4 c5-cfg-005 FL-5.4.1 K2 D2 scenario
 A customer reports a failure in version 3.1. The team has already moved on to version 3.4. How does configuration management help?
 = The earlier baseline can be restored to reproduce the failure
-- The failure is corrected automatically in all the versions ~ Configuration management does not correct defects.
+- The failure is corrected automatically in all the versions in use ~ Configuration management does not correct defects.
 - The severity of the failure is worked out from the version ~ Severity is judged in defect management.
 - The customer is moved to version 3.4 without any new tests ~ This is a decision about deployment, not configuration management.
 > With configuration management it is possible to go back to a previous baseline and reproduce earlier test results.
@@ -516,7 +516,7 @@ A customer reports a failure in version 3.1. The team has already moved on to ve
 # 5.4 c5-cfg-006 FL-5.4.1 K2 D2
 What does configuration management record for a complex item such as a test environment?
 = The items it consists of, their relationships and their versions
-- The test cases that have failed in it and who has to fix them ~ This is recorded in defect management.
+- The test cases that have failed in it and the people who have to fix them ~ This is recorded in defect management.
 - The risks that it causes, with their likelihood and impact ~ This is recorded in the risk register.
 - The effort that was needed to build it and the planned budget ~ This belongs to project management.
 > For complex configuration items, configuration management records the parts, how they relate to each other, and their versions.

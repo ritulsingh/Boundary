@@ -3,15 +3,19 @@ import 'package:boundary/logic/games/rule_machine.dart';
 import 'package:boundary/logic/games/sort_game.dart';
 import 'package:boundary/logic/games/state_maze.dart';
 import 'package:boundary/logic/games/term_match.dart';
+import 'package:boundary/logic/games/ticket_machine.dart';
 import 'package:boundary/logic/models.dart';
 import 'package:boundary/ui/app.dart';
 import 'package:boundary/ui/screens/boundary_game.dart';
 import 'package:boundary/ui/screens/bug_hunt.dart';
+import 'package:boundary/ui/screens/city.dart';
 import 'package:boundary/ui/screens/rule_machine.dart';
 import 'package:boundary/ui/screens/session.dart';
 import 'package:boundary/ui/screens/sort_game.dart';
 import 'package:boundary/ui/screens/state_maze.dart';
 import 'package:boundary/ui/screens/term_match.dart';
+import 'package:boundary/ui/screens/ticket_mission.dart';
+import 'package:boundary/ui/screens/victory.dart';
 import 'package:boundary/ui/widgets/game.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,6 +44,9 @@ void main() {
     }
     await tester.pumpAndSettle();
     await tester.tap(find.text('Boss: Myth Moth'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your mission'), findsOneWidget);
+    await tester.tap(find.text('Start the fight'));
     await tester.pumpAndSettle();
     expect(find.text('7 more hits to beat it'), findsOneWidget);
     expect(find.text('15:00'), findsOneWidget);
@@ -71,6 +78,15 @@ void main() {
         await tester.tap(find.text('Check'));
         await tester.pumpAndSettle();
         await tester.tap(find.text(i < 9 ? 'Next' : 'See summary'));
+        await tester.pumpAndSettle();
+      }
+      // The scene plays for a win only, and never changes the result.
+      expect(
+        find.text('BOSS CLEARED'),
+        stars > 0 ? findsOneWidget : findsNothing,
+      );
+      if (stars > 0) {
+        await tester.tap(find.text('See result'));
         await tester.pumpAndSettle();
       }
       expect(s.game('boss-4')!.stars, stars);
@@ -345,6 +361,8 @@ void main() {
     expect(find.text('Read lesson'), findsOneWidget);
     expect(find.textContaining(RegExp(r'^Read \d+ lesson')), findsNothing);
     expect(find.text('0 of ${s.plan.length} done'), findsOneWidget);
+    await tester.ensureVisible(find.text('Bug or not?'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Bug or not?'));
     await tester.pumpAndSettle();
     expect(find.byType(SortLevels), findsOneWidget);
@@ -385,4 +403,190 @@ void main() {
       }
     },
   );
+
+  for (final right in [25, 26, 40]) {
+    testWidgets('mock exam with $right right: scene only for a pass', (
+      tester,
+    ) async {
+      size(tester, 390, 844);
+      final s = await makeState(tester);
+      final m = s.startMock(TimeMode.standard);
+      for (final (i, id) in m.questionIds.indexed) {
+        final q = bank.byId[id]!;
+        s.answerMock(
+          id,
+          i < right
+              ? q.correct
+              : q.options.firstWhere((o) => o.id != q.correct).id,
+        );
+      }
+      await tester.pumpWidget(BoundaryApp(state: s));
+      await tester.tap(find.text('Mock'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Resume'));
+      await tester.pumpAndSettle();
+      now = now.add(const Duration(hours: 2)); // time runs out
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(milliseconds: 500));
+      if (right >= config.passMark) {
+        expect(find.text('Mock results'), findsNothing);
+        await tester.tap(find.text('Skip'));
+        await tester.pumpAndSettle();
+        expect(find.text('EXAM CLEARED'), findsOneWidget);
+        expect(find.text('$right of 40 right'), findsOneWidget);
+        expect(find.textContaining('practice exam'), findsOneWidget);
+        await tester.tap(find.text('See result'));
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('EXAM CLEARED'), findsNothing);
+      expect(find.text('Mock results'), findsOneWidget);
+      expect(s.mock(m.id)!.score, right);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Mock exam'), findsOneWidget);
+    });
+  }
+
+  testWidgets('victory: no animation under reduced motion', (tester) async {
+    size(tester, 390, 844);
+    final s = await makeState(tester);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(
+      wrap(
+        s,
+        VictoryScreen(
+          title: 'BOSS CLEARED',
+          boss: 'Edge Beetle',
+          result: '7 of 10 right',
+          color: Colors.pink,
+          stars: 1,
+          onDone: () {},
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('See result'), findsOneWidget);
+  });
+
+  Future<void> typeAge(WidgetTester tester, int age) async {
+    for (final d in '$age'.split('')) {
+      await tester.tap(find.widgetWithText(OutlinedButton, d));
+      await tester.pump();
+    }
+    await tester.tap(find.text('Insert coin and test'));
+    await tester.pumpAndSettle();
+  }
+
+  // Seeds with and without a second bug in the repaired machine.
+  for (final again in [true, false]) {
+    final seed = [
+      for (var i = 0; i < 50; i++)
+        if ((TicketMachine.of(i).broken != null) == again) i,
+    ].first;
+    testWidgets('ticket machine: perfect mission, second bug: $again', (
+      tester,
+    ) async {
+      size(tester, 390, 2400);
+      final s = await makeState(tester);
+      final m = TicketMachine.of(seed);
+      await tester.pumpWidget(wrap(s, TicketMission(seed: seed)));
+      await typeAge(tester, 40);
+      expect(find.textContaining('Is that right?'), findsOneWidget);
+      await tester.tap(find.text('Works right'));
+      await tester.pumpAndSettle();
+      expect(find.text('Right!'), findsOneWidget);
+      expect(find.text('Write the report'), findsNothing);
+      // The same age twice is a wasted coin.
+      await tester.tap(find.widgetWithText(OutlinedButton, '4'));
+      await tester.tap(find.widgetWithText(OutlinedButton, '0'));
+      await tester.pump();
+      expect(find.text('You tested age 40 already.'), findsOneWidget);
+      await tester.tap(find.byTooltip('Delete'));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Delete'));
+      await tester.pump();
+      await typeAge(tester, m.bug);
+      await tester.tap(find.text('That is a bug'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Write the report'));
+      await tester.pumpAndSettle();
+      for (final f in m.report(seed)) {
+        await tester.tap(find.text(f.right.text, findRichText: true).last);
+        await tester.pump();
+        await tester.tap(find.text('Check'));
+        await tester.pumpAndSettle();
+        expect(find.text('Right!'), findsOneWidget);
+        await tester.tap(find.byType(FilledButton));
+        await tester.pumpAndSettle();
+      }
+      expect(find.textContaining('built version 2'), findsOneWidget);
+      for (final age in m.edges) {
+        await typeAge(tester, age);
+      }
+      await tester.tap(find.text(again ? 'Send it back' : 'Open it'));
+      await tester.pumpAndSettle();
+      expect(find.text('Right!'), findsOneWidget);
+      await tester.tap(find.text('Go on'));
+      await tester.pumpAndSettle();
+      for (final q in ticketQuestions(bank, seed)) {
+        final o = q.options.firstWhere((o) => o.id == q.correct);
+        await tester.tap(find.text(o.text, findRichText: true).first);
+        await tester.pump();
+        await tester.tap(find.text('Check'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(FilledButton));
+        await tester.pumpAndSettle();
+        expect(s.stats[q.id]!.correct, 1);
+      }
+      expect(find.text('Perfect!'), findsOneWidget);
+      expect(find.text('10 of 10 checks right'), findsOneWidget);
+      expect(s.game(ticketMachineId)!.stars, 3);
+    });
+  }
+
+  testWidgets('ticket machine: a hint once the coins are gone', (tester) async {
+    size(tester, 390, 2400);
+    final s = await makeState(tester);
+    final m = TicketMachine.of(1);
+    await tester.pumpWidget(wrap(s, const TicketMission(seed: 1)));
+    for (var i = 0; i < firstCoins; i++) {
+      await typeAge(tester, 30 + i);
+      await tester.tap(find.text(i == 0 ? 'That is a bug' : 'Works right'));
+      await tester.pumpAndSettle();
+      if (i == 0) expect(find.text('Not quite'), findsOneWidget);
+    }
+    expect(find.textContaining('test at the edges'), findsOneWidget);
+    await typeAge(tester, m.bug);
+    // Missing the bug is explained, and the mission still goes on.
+    await tester.tap(find.text('Works right'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not quite'), findsOneWidget);
+    expect(find.text('Write the report'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Leave the mission?'), findsOneWidget);
+  });
+
+  testWidgets('Bug City: walk by button, sign and ground, then start', (
+    tester,
+  ) async {
+    size(tester, 390, 844);
+    final s = await makeState(tester);
+    await tester.pumpWidget(wrap(s, const CityScreen()));
+    await tester.tap(find.text('Bank door'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bank door: not open yet.'), findsOneWidget);
+    await tester.tapAt(const Offset(195, 560));
+    await tester.pumpAndSettle();
+    expect(find.text('Bank door: not open yet.'), findsNothing);
+    await tester.tap(find.text('Walk to the ticket machine'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Start testing'), findsNothing);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start testing'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TicketMission), findsOneWidget);
+  });
 }

@@ -11,7 +11,7 @@ A team needs to simulate 10,000 users working at the same time. Which category o
 = Non-functional testing tools
 - Collaboration tools ~ These support communication between people.
 - Static testing tools ~ These examine work products without running them.
-- Tools for test design ~ These help to create test cases and test data.
+- Tools for test design and implementation ~ These help to create test cases and test data.
 > Non-functional testing tools allow testing that is difficult or impossible to do manually, such as load and performance testing.
 
 # 6.1 c6-too-003 FL-6.1.1 K2 D2
@@ -43,14 +43,14 @@ Which is a potential RISK of test automation?
 = Expecting too much from the tool, for example its ease of use
 - Being able to run the same regression tests far more often ~ This is a benefit.
 - Getting objective measures, such as the structural coverage ~ This is a benefit.
-- Giving testers more time to design new and deeper tests ~ This is a benefit.
+- Giving testers more time to design new, deeper and better tests ~ This is a benefit.
 > Unrealistic expectations about functionality and ease of use are a common risk, as are poor estimates of the time, cost and effort needed.
 
 # 6.2 c6-aut-003 FL-6.2.1 K1 D2
 A team automates its tests with an open-source tool. After a year, no updates are released any more. Which risk of test automation has become real?
 = The open-source project was abandoned, so there is no more support
 - The tool was used even though manual testing was more appropriate ~ Nothing in the scenario says that automation was the wrong choice.
-- The tool does not comply with the regulatory or safety standards ~ Nothing in the scenario mentions any standards.
+- The tool does not comply with the regulatory or safety standards that apply ~ Nothing in the scenario mentions any standards.
 - The effort for introducing the tool was estimated inaccurately ~ The introduction is not the problem here.
 > Risks include dependency on the vendor, who may retire the tool or give poor support, and open-source tools that are abandoned or need frequent updates.
 
@@ -65,7 +65,7 @@ Why can test automation make tests more consistent?
 # 6.1 c6-too-005 FL-6.1.1 K2 D2
 A tester needs several thousand realistic customer records for a test. Which type of tool supports this directly?
 = Test design and test implementation tools
-- Test execution and test coverage tools ~ These run the tests and measure coverage.
+- Test execution and test coverage measurement tools ~ These run the tests and measure coverage.
 - Static testing tools ~ These support reviews and static analysis.
 - Collaboration tools ~ These support communication.
 > Test design and implementation tools help to generate test cases, test data and test procedures.
@@ -92,7 +92,7 @@ C. Test execution and test coverage tools
 Which of these is a RISK of test automation rather than a benefit?
 = Relying on the tool and neglecting critical thinking
 - Getting feedback on changes in a shorter time ~ Faster feedback is a benefit.
-- Having statistics and graphs about test progress ~ Easier access to information is a benefit.
+- Having statistics and graphs about the progress of testing ~ Easier access to information is a benefit.
 - Having more time to design new and deeper tests ~ This is a benefit for the testers.
 > Relying on a tool too much is a typical risk. The other options are typical benefits.
 
@@ -100,6 +100,6 @@ Which of these is a RISK of test automation rather than a benefit?
 Why does test automation allow a more objective assessment?
 = It can provide measures that are too complicated for humans to determine
 - It decides on its own whether a product is good enough to be released ~ Stakeholders make this decision.
-- It removes defects from the code before they are able to cause failures ~ Removing defects is debugging.
+- It removes defects from the code before they are able to cause any real failures ~ Removing defects is debugging.
 - It needs no effort for introduction, for maintenance or for training ~ Every tool needs continuous effort.
 > Tools can measure things such as coverage objectively, including measures that people could hardly work out.

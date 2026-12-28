@@ -145,6 +145,12 @@ class AppState extends ChangeNotifier {
     return [for (final s in due) bank.byId[s.questionId]!];
   }
 
+  /// The questions to review now, the longest waiting first.
+  List<Question> get reviewSet {
+    final due = dueQuestions;
+    return due.take(reviewSetSize(due.length)).toList();
+  }
+
   List<Question> get bookmarkedQuestions =>
       bank.questions.where((q) => isBookmarked(q.id)).toList();
 
@@ -328,7 +334,8 @@ class AppState extends ChangeNotifier {
       sortLevels.length +
       MazeLevel.values.length +
       RuleLevel.values.length +
-      termLevels.length;
+      termLevels.length +
+      1; // the ticket machine of Bug City
 
   GameBest? game(String id) => _data.games[id];
 

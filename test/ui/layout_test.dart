@@ -13,6 +13,7 @@ import 'package:boundary/ui/app.dart';
 import 'package:boundary/ui/screens/about.dart';
 import 'package:boundary/ui/screens/bookmarks.dart';
 import 'package:boundary/ui/screens/boundary_game.dart';
+import 'package:boundary/ui/screens/briefing.dart';
 import 'package:boundary/ui/screens/bug_hunt.dart';
 import 'package:boundary/ui/screens/drills.dart';
 import 'package:boundary/ui/screens/glossary.dart';
@@ -26,7 +27,13 @@ import 'package:boundary/ui/screens/settings.dart';
 import 'package:boundary/ui/screens/sort_game.dart';
 import 'package:boundary/ui/screens/state_maze.dart';
 import 'package:boundary/ui/screens/term_match.dart';
+import 'package:boundary/ui/screens/city.dart';
+import 'package:boundary/ui/screens/ticket_mission.dart';
+import 'package:boundary/ui/screens/victory.dart';
 import 'package:flutter/semantics.dart' show SemanticsNode;
+import 'package:boundary/logic/games/ticket_machine.dart';
+import 'package:boundary/ui/theme.dart';
+import 'package:boundary/ui/widgets/question_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -88,6 +95,20 @@ void main() {
       for (final l in RuleLevel.values)
         'rules ${l.name}': (_) => RuleScreen(level: l, seed: 3),
       'term match': (_) => TermScreen(level: termLevels.last, seed: 3),
+      for (final c in bank.chapters)
+        'briefing ${c.id}': (_) => BriefingScreen(chapter: c.id),
+      'city': (_) => const CityScreen(),
+      'ticket mission': (_) => const TicketMission(seed: 1),
+      'victory': (_) => VictoryScreen(
+        title: 'EXAM CLEARED',
+        boss: 'Exam Titan',
+        result: '40 of 40 right',
+        note: 'This was a practice exam. The certificate comes from the real one.',
+        color: BColors.dark.chapter(4),
+        stars: 3,
+        crown: true,
+        onDone: () {},
+      ),
       'boss fight': (_) => SessionScreen(
         title: 'Edge Beetle',
         mode: AnswerMode.practice,
@@ -143,6 +164,82 @@ void main() {
         handle.dispose();
       });
     }
+
+    testWidgets('every part of the ticket mission', (tester) async {
+      final handle = tester.ensureSemantics();
+      final s = await makeState(tester);
+      size(tester, 360, 740);
+      final m = TicketMachine.of(1);
+      for (final (b, scale) in [
+        (Brightness.light, 1.0),
+        (Brightness.dark, 1.0),
+        (Brightness.light, 2.0),
+      ]) {
+        await tester.pumpWidget(
+          wrap(
+            s,
+            TicketMission(key: UniqueKey(), seed: 1),
+            brightness: b,
+            scale: scale,
+          ),
+        );
+        Future<void> press(Finder f) async {
+          await tester.ensureVisible(f);
+          await tester.pumpAndSettle();
+          await tester.tap(f);
+          await tester.pumpAndSettle();
+          if (scale == 1) await checkA11y(tester);
+        }
+
+        Future<void> age(int v) async {
+          for (final d in '$v'.split('')) {
+            final key = find.widgetWithText(OutlinedButton, d);
+            await tester.scrollUntilVisible(
+              key,
+              80,
+              scrollable: find.byType(Scrollable).first,
+            );
+            await press(key);
+          }
+          await press(find.text('Insert coin and test'));
+        }
+
+        await age(m.bug);
+        await press(find.text('That is a bug'));
+        await press(find.text('Write the report'));
+        for (var i = 0; i < 6; i++) {
+          if (i.isEven) {
+            while (find.byType(OptionTile).evaluate().isEmpty) {
+              await tester.drag(
+                find.byType(Scrollable).first,
+                const Offset(0, -80),
+              );
+              await tester.pump();
+            }
+            await press(find.byType(OptionTile).first);
+          }
+          await press(find.byType(FilledButton));
+        }
+        await age(m.bug);
+        await press(find.text('Open it'));
+        await press(find.text('Go on'));
+        for (var i = 0; i < 6; i++) {
+          if (i.isEven) {
+            while (find.byType(OptionTile).evaluate().isEmpty) {
+              await tester.drag(
+                find.byType(Scrollable).first,
+                const Offset(0, -80),
+              );
+              await tester.pump();
+            }
+            await press(find.byType(OptionTile).first);
+          }
+          await press(find.byType(FilledButton));
+        }
+        expect(find.textContaining('of 10 checks right'), findsOneWidget);
+      }
+      handle.dispose();
+    });
 
     testWidgets('every part of every lesson', (tester) async {
       final handle = tester.ensureSemantics();

@@ -27,7 +27,7 @@ When should testers become involved in reviewing a work product such as a requir
 = As soon as drafts of the work product are available
 - After the work product has been formally approved ~ Waiting for approval makes defects more expensive to fix.
 - When the first build is ready for system testing ~ By then, the defects have already been built into the code.
-- Once all test cases for that product are written ~ Reviewing first avoids designing tests from a faulty basis.
+- Once all the test cases for that work product have been written ~ Reviewing first avoids designing tests from a faulty basis.
 > Reviewing drafts early supports the shift-left approach and finds defects before they spread.
 
 # 2.1 c2-tfd-001 FL-2.1.3 K1 D2
@@ -90,7 +90,7 @@ Which test level focuses on the interactions between a system and external servi
 Which statement about component testing is correct?
 = It is normally done by developers in their development environment
 - It is normally done by an independent team in a live environment ~ This does not describe a low-level test close to the code.
-- It checks the end-to-end behaviour of the system as users see it ~ End-to-end behaviour is checked in system testing.
+- It checks the end-to-end behaviour of the whole system as its users see it ~ End-to-end behaviour is checked in system testing.
 - It confirms that the business is ready to deploy the new system ~ Readiness for deployment is the focus of acceptance testing.
 > Component testing, or unit testing, tests components in isolation. It often needs support such as test harnesses or unit test frameworks.
 
@@ -129,7 +129,7 @@ Which statement about test types and test levels is correct?
 # 2.2 c2-typ-003 FL-2.2.2 K2 D2
 What is the main objective of black-box testing?
 = To check the system's behaviour against its specifications
-- To cover the internal structure to an acceptable level ~ This is the main objective of white-box testing.
+- To cover the internal structure of the system to an acceptable level ~ This is the main objective of white-box testing.
 - To find which developer made the most coding mistakes ~ Testing does not aim to rate people.
 - To check that no code was changed since the last build ~ This is a configuration management concern.
 > Black-box testing derives tests from documentation outside the test object, without looking at its internal structure.
@@ -161,7 +161,7 @@ Which event is a trigger for maintenance testing?
 # 2.3 c2-mnt-002 FL-2.3.1 K2 D2
 An old insurance system will be retired. Its records must be kept for ten years. What should maintenance testing cover?
 = Archiving of the data, and restoring it when it is needed
-- Usability of the old screens for first-time customers ~ The screens are about to disappear.
+- Usability of the old screens for customers who use them for the first time ~ The screens are about to disappear.
 - Response time of the old system under a rising load ~ Load on a retired system is no longer relevant.
 - Statement coverage of the old system's program code ~ The code will no longer be used.
 > When a system is retired and long data retention is needed, archiving may need testing, as well as restore and retrieval procedures.
@@ -171,7 +171,7 @@ What is the purpose of impact analysis before a maintenance release?
 = To identify the areas that a change may affect, including existing tests
 - To calculate how much the users will pay for the next product version ~ Pricing is not part of impact analysis.
 - To find out which developer should be held responsible for the defect ~ Impact analysis looks at the system, not at blame.
-- To prove that the planned change will not introduce any new defects ~ No analysis can prove this.
+- To prove that the planned change will not introduce any new defects into the system ~ No analysis can prove this.
 > Impact analysis helps to decide whether a change should be made and how much regression testing is needed.
 
 # 2.3 c2-mnt-004 FL-2.3.1 K2 D3
@@ -179,13 +179,13 @@ Which factors typically determine the scope of maintenance testing?
 = Risk of the change, size of the existing system and size of the change
 - Age of the testers, size of the office and number of defect reports ~ The first two have no bearing on the scope.
 - Number of test levels, colour of the user interface and release date ~ The colour of the interface is irrelevant to the scope.
-- Programming language, brand of test tool and length of the test plan ~ These do not determine how much must be tested.
+- Programming language, brand of the test tool and length of the written test plan ~ These do not determine how much must be tested.
 > The higher the risk and the larger the change or the system, the more testing is needed.
 
 # 2.3 c2-mnt-005 FL-2.3.1 K2 D2
 A shop's live system crashes on a public holiday. A hot fix is prepared within hours. How is this change classified?
 = As a corrective modification that triggers maintenance testing
-- As a planned enhancement that needs no regression testing ~ It is unplanned, and it can still have side effects.
+- As a planned enhancement that can be released without regression testing ~ It is unplanned, and it can still have side effects.
 - As a retirement of the system that needs data archiving ~ The system stays in operation.
 - As new development, which is outside maintenance testing ~ The system is already in operation.
 > Modifications include planned enhancements, corrective changes and hot fixes. All of them trigger maintenance testing.
@@ -202,14 +202,14 @@ Which kind of manual testing is most typical of Agile software development, and 
 When should test analysis and design for a test level begin, whatever lifecycle model is used?
 = During the corresponding development phase
 - After the code of that level is complete ~ This is too late for early testing.
-- When the previous test level is finished ~ Analysis and design do not have to wait for another level.
+- When the previous test level has been completely finished ~ Analysis and design do not have to wait for another level.
 - Once the test environment has been built ~ The environment is needed for execution, not for analysis.
 > Starting test analysis and design during the matching development phase follows the principle of early testing.
 
 # 2.1 c2-gpr-004 FL-2.1.2 K1 D2
 Why should each test level have its own specific test objectives?
 = Testing can be thorough while redundancy is avoided
-- Each level can then be tested by the same people ~ Objectives do not decide who does the testing.
+- Each level can then be tested by the same group of people ~ Objectives do not decide who does the testing.
 - Defects can then be found at one test level only ~ Any level can find defects.
 - The levels can then be run in any order at all ~ Different objectives do not make the order free.
 > Specific and different objectives per level make testing appropriately comprehensive without repeating the same work.
@@ -226,7 +226,7 @@ Which is NOT a good testing practice for all software development lifecycles?
 What is the reason for having a test activity for every development activity?
 = All development activities are subject to quality control
 - All test activities can be automated from the start ~ Matching activities do not make automation possible.
-- Developers do not have to test their own components ~ Component testing is normally done by developers.
+- Developers do not have to test the components that they have written ~ Component testing is normally done by developers.
 - The project can be finished without a test plan ~ Matching activities still have to be planned.
 > With a corresponding test activity for each development activity, quality control covers all of development.
 
@@ -314,7 +314,7 @@ In an Agile project, requirements may change at any time. Which way of testing f
 How are test levels often connected in a sequential development model?
 = The exit criteria of one level are part of the entry criteria of the next
 - The test cases of one level are reused without change in the next level ~ Each level has its own objectives and test basis, so its tests differ.
-- The team of one level has to approve every defect report of the next ~ No such approval links the levels.
+- The team of one level has to approve every defect report of the level that follows ~ No such approval links the levels.
 - The objectives of one level are the same as the objectives of the next ~ Different levels have different, specific objectives.
 > In sequential models a level usually starts when the level before it has met its exit criteria. In some iterative models this does not apply.
 
