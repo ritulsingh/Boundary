@@ -87,15 +87,21 @@ class _ReaderState extends State<_Reader> {
     appBar: AppBar(
       title: Text(widget.title),
       bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(5),
+        preferredSize: Size.fromHeight(context.calm ? 4 : 16),
         child: ExcludeSemantics(
           child: ValueListenableBuilder(
             valueListenable: _read,
-            builder: (context, v, _) => LinearProgressIndicator(
-              value: widget.progress ?? v,
-              minHeight: 5,
-              color: context.c.primary,
-              backgroundColor: context.c.line,
+            builder: (context, v, _) => Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: context.calm ? 0 : gutter,
+              ),
+              child: LinearProgressIndicator(
+                value: widget.progress ?? v,
+                minHeight: context.calm ? 4 : 14,
+                borderRadius: BorderRadius.circular(context.calm ? 0 : 7),
+                color: context.calm ? context.c.primary : context.c.accent,
+                backgroundColor: context.c.line,
+              ),
             ),
           ),
         ),
@@ -321,7 +327,9 @@ class _LessonScreenState extends State<LessonScreen> {
       Text(
         'Part $_page of ${lesson.sections.length}',
         style: context.text.labelMedium!.copyWith(
-          color: context.c.chapter(lesson.chapter),
+          color: context.calm
+              ? context.c.inkMuted
+              : context.c.chapter(lesson.chapter),
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -404,13 +412,15 @@ class _Number extends StatelessWidget {
       padding: const EdgeInsets.all(6),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: context.c.tint(color),
+        color: context.c.tint(context.calm ? context.c.inkMuted : color),
         shape: BoxShape.circle,
       ),
       child: FittedBox(
         child: Text(
           '$value',
-          style: context.text.titleSmall!.copyWith(color: color),
+          style: context.text.titleSmall!.copyWith(
+            color: context.calm ? context.c.ink : color,
+          ),
         ),
       ),
     ),

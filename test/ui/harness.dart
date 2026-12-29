@@ -96,11 +96,12 @@ Widget wrap(
   AppState s,
   Widget screen, {
   Brightness brightness = Brightness.light,
+  AppStyle style = AppStyle.map,
   double scale = 1,
 }) => AppScope(
   state: s,
   child: MaterialApp(
-    theme: buildTheme(brightness),
+    theme: buildTheme(brightness, style),
     home: Builder(
       builder: (context) => MediaQuery(
         data: MediaQuery.of(context)

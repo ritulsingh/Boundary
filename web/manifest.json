@@ -3,7 +3,7 @@
     "short_name": "Boundary",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#FBF8F2",
+    "background_color": "#EEF7FF",
     "theme_color": "#2A64C5",
     "description": "Study and practice app for the CTFL v4.0 exam.",
     "orientation": "portrait-primary",

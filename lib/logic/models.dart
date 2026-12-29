@@ -444,6 +444,7 @@ class Settings {
     this.dailyGoal = 20,
     this.timeMode = TimeMode.standard,
     this.theme = 'light',
+    this.style = 'map',
     this.explanationsAlways = true,
     this.soundAndHaptics = false,
     this.narration = true,
@@ -463,6 +464,7 @@ class Settings {
       'auto' => 'auto',
       _ => 'light',
     },
+    style: j['style'] == 'calm' ? 'calm' : 'map',
     explanationsAlways: j['explanations'] != 'wrongOnly',
     soundAndHaptics: j['soundAndHaptics'] as bool? ?? false,
     narration: j['narration'] as bool? ?? true,
@@ -478,6 +480,9 @@ class Settings {
 
   /// "light", "dark" or "auto", which follows the phone.
   final String theme;
+
+  /// "map", which looks like a game, or "calm", which is mostly text.
+  final String style;
   final bool explanationsAlways;
   final bool soundAndHaptics;
 
@@ -497,6 +502,7 @@ class Settings {
     int? dailyGoal,
     TimeMode? timeMode,
     String? theme,
+    String? style,
     bool? explanationsAlways,
     bool? soundAndHaptics,
     bool? narration,
@@ -508,6 +514,7 @@ class Settings {
     dailyGoal: dailyGoal ?? this.dailyGoal,
     timeMode: timeMode ?? this.timeMode,
     theme: theme ?? this.theme,
+    style: style ?? this.style,
     explanationsAlways: explanationsAlways ?? this.explanationsAlways,
     soundAndHaptics: soundAndHaptics ?? this.soundAndHaptics,
     narration: narration ?? this.narration,
@@ -521,6 +528,7 @@ class Settings {
     'dailyGoal': dailyGoal,
     'timeMode': timeMode.name,
     'theme': theme,
+    'style': style,
     'explanations': explanationsAlways ? 'always' : 'wrongOnly',
     'soundAndHaptics': soundAndHaptics,
     'narration': narration,

@@ -103,17 +103,19 @@ class _CityScreenState extends State<CityScreen>
                     child: ExcludeSemantics(
                       child: GestureDetector(
                         onTapUp: (d) => _tap(d.localPosition, origin, zoom),
-                        child: CustomPaint(
-                          painter: _CityPainter(
-                            origin: origin,
-                            zoom: zoom,
-                            agent: agent,
-                            left: left,
-                            step: _walk.isAnimating
-                                ? sin(_walk.value * (_path.length - 1) * pi)
-                                : 0,
-                            fixed: fixed,
-                            bug: BColors.light.chapter(4),
+                        child: SceneLight(
+                          child: CustomPaint(
+                            painter: _CityPainter(
+                              origin: origin,
+                              zoom: zoom,
+                              agent: agent,
+                              left: left,
+                              step: _walk.isAnimating
+                                  ? sin(_walk.value * (_path.length - 1) * pi)
+                                  : 0,
+                              fixed: fixed,
+                              bug: BColors.light.chapter(4),
+                            ),
                           ),
                         ),
                       ),
@@ -141,13 +143,15 @@ class _CityScreenState extends State<CityScreen>
     final open = p == Place.ticket;
     // The office is low and in front: above it, the sign would hide the agent.
     final low = p == Place.office;
+    // The control room is behind the ticket machine: its sign goes higher.
+    final up = p == Place.control ? 70 : 34;
     return Positioned.fill(
       child: CustomSingleChildLayout(
         delegate: _SignLayout(
           low
               ? origin + Iso.project(p.at.$1 + 2, p.at.$2 + 2, 14) * zoom
               : origin +
-                    Iso.project(p.at.$1 + 1, p.at.$2 + 1, p.height + 34) * zoom,
+                    Iso.project(p.at.$1 + 1, p.at.$2 + 1, p.height + up) * zoom,
           above: !low,
         ),
         child: MergeSemantics(

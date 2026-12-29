@@ -33,33 +33,22 @@ class _LearnScreenState extends State<LearnScreen> {
     final next = state.nextLesson;
     return PageBody(
       children: [
-        Text('Learn', style: context.text.headlineSmall),
-        const SizedBox(height: 4),
         Text(
           '$read of $total lessons read. Together they cover the whole syllabus.',
           style: context.text.bodySmall,
         ),
         const SizedBox(height: 14),
-        HeroCard(
-          label: next == null
-              ? 'All lessons read'
-              : read == 0
-              ? 'First lesson'
-              : 'Next lesson',
-          title: next == null
-              ? 'Time for mock exams'
-              : '${next.topic} ${state.bank.topicTitle(next.topic)}',
-          detail: next == null
-              ? 'Come back to any lesson when a question goes wrong.'
-              : '${next.minutes} min',
-          ring: read / total,
-          ringText: percent(read / total),
-          action: next == null ? 'Go to mock exam' : 'Read lesson',
-          onAction: () => next == null
-              ? Shell.goTo(context, Shell.mockTab)
-              : push<void>(context, LessonScreen(topic: next.topic)),
-        ),
-        const SectionTitle('Chapters'),
+        if (next == null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: HeroCard(
+              label: 'All lessons read',
+              title: 'Time for mock exams',
+              detail: 'Come back to any lesson when a question goes wrong.',
+              action: 'Go to mock exam',
+              onAction: () => Shell.goTo(context, Shell.mockTab),
+            ),
+          ),
         for (final c in state.bank.chapters)
           () {
             final open = _manual[c.id] ?? c.id == (next?.chapter ?? 1);
@@ -70,13 +59,15 @@ class _LearnScreenState extends State<LearnScreen> {
             );
           }(),
         const SectionTitle('For the exam'),
-        for (final g in state.lessons.guides)
-          LinkPanel(
-            icon: guideIcons[g.id] ?? Icons.article_outlined,
-            title: g.title,
-            subtitle: g.summary,
-            onTap: () => push<void>(context, GuideScreen(guide: g)),
-          ),
+        LinkGroup([
+          for (final g in state.lessons.guides)
+            LinkPanel(
+              icon: guideIcons[g.id] ?? Icons.article_outlined,
+              title: g.title,
+              subtitle: g.summary,
+              onTap: () => push<void>(context, GuideScreen(guide: g)),
+            ),
+        ]),
       ],
     );
   }
@@ -97,80 +88,140 @@ class _ChapterCard extends StatelessWidget {
     final state = AppScope.of(context);
     final read = chapter.topics.where((t) => state.isRead(t.id)).length;
     final weight = state.config.chapterWeights[chapter.id]!;
-    final color = context.c.chapter(chapter.id);
-    return Panel(
-      padding: EdgeInsets.zero,
-      child: AnimatedSize(
-        duration: context.reduceMotion
-            ? Duration.zero
-            : const Duration(milliseconds: 200),
-        curve: Curves.easeOutCubic,
-        alignment: Alignment.topCenter,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            MergeSemantics(
-              child: Semantics(
-                button: true,
-                expanded: open,
-                child: InkWell(
-                  onTap: onToggle,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            ChapterBadge(chapter.id),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    chapter.title,
-                                    semanticsLabel:
-                                        'Chapter ${chapter.id}, ${chapter.title}',
-                                    style: context.text.titleSmall!.copyWith(
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '$read of ${chapter.topics.length} read · '
-                                    '$weight of ${state.config.questionCount} exam questions',
-                                    style: context.text.bodySmall,
-                                  ),
-                                ],
+    final calm = context.calm;
+    final done = read == chapter.topics.length;
+    final ink = calm ? context.c.ink : Colors.white;
+    final header = MergeSemantics(
+      child: Semantics(
+        button: true,
+        expanded: open,
+        child: InkWell(
+          onTap: onToggle,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: calm ? 0 : 14,
+              vertical: 14,
+            ),
+            child: Row(
+              children: [
+                if (!calm) ...[
+                  ExcludeSemantics(
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: done
+                            ? context.c.accent
+                            : const Color(0x38FFFFFF),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: FittedBox(
+                        child: done
+                            ? const Icon(
+                                Icons.check_rounded,
+                                color: Color(0xFF5B3F00),
+                              )
+                            : Text(
+                                '${chapter.id}',
+                                style: context.text.titleLarge!.copyWith(
+                                  color: ink,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Icon(
-                              open ? Icons.expand_less : Icons.expand_more,
-                              color: context.c.inkMuted,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        ExcludeSemantics(
-                          child: MasteryBar(
-                            value: read / chapter.topics.length,
-                            color: color,
-                            height: 5,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 12),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        chapter.title,
+                        semanticsLabel:
+                            'Chapter ${chapter.id}, ${chapter.title}',
+                        style: context.text.titleMedium!.copyWith(
+                          fontSize: 19,
+                          color: ink,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '$weight of ${state.config.questionCount} exam questions',
+                        style: context.text.bodySmall!.copyWith(
+                          color: calm ? null : ink,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+                const SizedBox(width: 8),
+                if (calm && done)
+                  Icon(
+                    Icons.check,
+                    color: context.c.correct,
+                    semanticLabel: 'All lessons read',
+                  )
+                else
+                  Text(
+                    '$read/${chapter.topics.length}',
+                    semanticsLabel:
+                        '$read of ${chapter.topics.length} lessons read',
+                    style: context.text.titleSmall!.copyWith(
+                      color: calm ? context.c.inkMuted : ink,
+                      fontFeatures: tabular,
+                    ),
+                  ),
+                const SizedBox(width: 4),
+                Icon(
+                  open ? Icons.expand_less : Icons.expand_more,
+                  color: calm ? context.c.inkMuted : ink,
+                ),
+              ],
             ),
-            if (open)
-              for (final t in chapter.topics)
-                if (state.lessons[t.id] case final lesson?)
-                  _LessonRow(topic: t, lesson: lesson),
-            if (open) const SizedBox(height: 6),
+          ),
+        ),
+      ),
+    );
+    final card = AnimatedSize(
+      duration: context.reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          header,
+          if (open)
+            for (final t in chapter.topics)
+              if (state.lessons[t.id] case final lesson?)
+                _LessonRow(topic: t, lesson: lesson),
+          if (open) const SizedBox(height: 10),
+        ],
+      ),
+    );
+    if (calm) return Panel(padding: EdgeInsets.zero, child: card);
+    final color = BColors.fill(chapter.id);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: [
+            BoxShadow(
+              color: Color.lerp(color, Colors.black, .25)!,
+              offset: const Offset(0, 5),
+            ),
           ],
+        ),
+        child: Material(
+          color: color,
+          borderRadius: BorderRadius.circular(22),
+          clipBehavior: Clip.antiAlias,
+          child: card,
         ),
       ),
     );
@@ -189,47 +240,70 @@ class _LessonRow extends StatelessWidget {
     final read = state.isRead(topic.id);
     final next = state.nextLesson?.topic == topic.id;
     final m = state.analytics.topic(topic.id);
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        child: InkWell(
-          onTap: () => push<void>(context, LessonScreen(topic: topic.id)),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Row(
-              children: [
-                Icon(
-                  read
-                      ? Icons.check_circle
-                      : next
-                      ? Icons.play_circle_outline
-                      : Icons.circle_outlined,
-                  color: read
-                      ? c.correct
-                      : next
-                      ? c.primary
-                      : c.inkMuted,
-                  semanticLabel: read ? 'Read' : 'Not read yet',
+    final calm = context.calm;
+    // In the game look a row lies on its chapter's colour. The next lesson
+    // lies on white.
+    final ink = calm
+        ? (next ? c.primary : c.ink)
+        : next
+        ? Color.lerp(BColors.fill(lesson.chapter), Colors.black, .35)!
+        : Colors.white;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: calm ? 0 : 8),
+      child: MergeSemantics(
+        child: Semantics(
+          button: true,
+          child: Material(
+            color: !calm && next ? Colors.white : Colors.transparent,
+            borderRadius: BorderRadius.circular(calm ? 0 : 16),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => push<void>(context, LessonScreen(topic: topic.id)),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  calm ? 20 : 12,
+                  9,
+                  calm ? 0 : 12,
+                  9,
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${topic.id} ${topic.title}',
-                        style: context.text.titleSmall,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${topic.id} ${topic.title}',
+                            style: context.text.titleSmall!.copyWith(
+                              color: ink,
+                              fontWeight: calm && !next
+                                  ? FontWeight.w500
+                                  : null,
+                            ),
+                          ),
+                          Text(
+                            '${lesson.minutes} min'
+                            '${m.answers > 0 ? ', ${percent(m.accuracy)} correct so far' : ''}',
+                            style: context.text.bodySmall!.copyWith(
+                              color: calm ? null : ink,
+                            ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        '${lesson.minutes} min'
-                        '${m.answers > 0 ? ', ${percent(m.accuracy)} correct so far' : ''}',
-                        style: context.text.bodySmall,
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(
+                      read
+                          ? Icons.check_rounded
+                          : next
+                          ? Icons.play_arrow_rounded
+                          : Icons.chevron_right,
+                      color: calm && !next ? c.inkMuted : ink,
+                      semanticLabel: read ? 'Read' : 'Not read yet',
+                    ),
+                  ],
                 ),
-                Icon(Icons.chevron_right, color: c.inkMuted),
-              ],
+              ),
             ),
           ),
         ),

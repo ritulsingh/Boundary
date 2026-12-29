@@ -1,3 +1,6 @@
+import 'dart:math';
+
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../logic/analytics.dart';
@@ -8,6 +11,8 @@ import '../../logic/study_plan.dart';
 import '../app_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/tour.dart';
+import '../widgets/world_map.dart';
 import 'bug_hunt.dart';
 import 'lesson.dart';
 import 'mock_exam.dart';
@@ -112,12 +117,6 @@ class _TaskView {
   }
 }
 
-String _greeting(int hour) => switch (hour) {
-  >= 5 && < 12 => 'Good morning',
-  >= 12 && < 18 => 'Good afternoon',
-  _ => 'Good evening',
-};
-
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, this.heroKey, this.planKey, this.gameKey});
 
@@ -135,123 +134,348 @@ class HomeScreen extends StatelessWidget {
     final weak = a.weakestChapter;
     final last = a.scoredMocks.lastOrNull;
     final fresh = !state.hasActivity && state.openMock == null;
+    final calm = context.calm;
+    final title = view?.title ?? 'You finished today’s plan';
+    final detail = view?.detail ?? 'Rest, or go on with some questions.';
+    final button = FilledButton(
+      onPressed: view?.open ?? () => Shell.goTo(context, Shell.practiceTab),
+      child: Text(view?.action ?? 'Keep practising'),
+    );
+    final others = [
+      for (final t in plan)
+        if (t != next) _PlanRow(t),
+    ];
 
-    return PageBody(
-      children: [
-        Text(
-          fresh ? 'Welcome to Boundary' : _greeting(state.now.hour),
-          style: context.text.headlineSmall,
-        ),
-        const SizedBox(height: 10),
-        if (!fresh) ...[const _StatusLine(), const SizedBox(height: 14)],
-        HeroCard(
-          key: heroKey,
-          label: next == null
-              ? 'All done'
-              : fresh
-              ? 'Start here'
-              : 'Next for today',
-          steps: plan.length,
-          stepsDone: done,
-          title: view?.title ?? 'You finished today’s plan',
-          detail: view?.detail ?? 'Rest, or go on with some questions.',
-          action: view?.action ?? 'Keep practising',
-          onAction: view?.open ?? () => Shell.goTo(context, Shell.practiceTab),
-        ),
-        // The card above already shows the next task.
-        if (plan.length > 1 || next == null) ...[
-          SectionTitle(
-            next == null ? 'Today’s plan' : 'Also today',
-            trailing: '$done of ${plan.length} done',
-          ),
-          Panel(
-            key: planKey,
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Column(
+    final top = calm
+        ? [
+            const _Countdown(),
+            Column(
+              key: heroKey,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final t in plan)
-                  if (t != next) _PlanRow(t),
+                Text(title, style: context.text.headlineSmall),
+                const SizedBox(height: 6),
+                Text(
+                  detail,
+                  style: context.text.bodyMedium!.copyWith(
+                    color: context.c.inkMuted,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                button,
               ],
+            ),
+            const SizedBox(height: 22),
+            Column(
+              key: planKey,
+              children: [
+                if (others.isEmpty)
+                  Panel(
+                    child: Text(
+                      'Nothing else for today.',
+                      style: context.text.bodySmall,
+                    ),
+                  )
+                else
+                  for (final row in others)
+                    Panel(padding: EdgeInsets.zero, child: row),
+              ],
+            ),
+          ]
+        : [
+            SectionTitle(
+              fresh ? 'Welcome! Your plan' : 'Today',
+              trailing: '$done of ${plan.length} done',
+            ),
+            Panel(
+              key: planKey,
+              padding: EdgeInsets.zero,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(title, style: context.text.titleLarge),
+                        const SizedBox(height: 4),
+                        Text(detail, style: context.text.bodySmall),
+                        const SizedBox(height: 14),
+                        button,
+                      ],
+                    ),
+                  ),
+                  for (final row in others) ...[const Divider(), row],
+                ],
+              ),
+            ),
+          ];
+    final rest = [
+      if (state.settings.tourDone)
+        const Tip(
+          'style',
+          'New: the app now has two styles, Game map and Calm focus. Change yours in Settings.',
+        ),
+      ...top,
+      const SectionTitle('Learn by playing'),
+      BugHuntCard(key: gameKey),
+      const GameStrip(),
+      const SectionTitle('Your last 7 days'),
+      const _Week(),
+      const SectionTitle('Your way to the exam'),
+      const _Path(),
+      if (state.settings.examDate == null ||
+          daysUntil(state.now, state.settings.examDate!) < 0)
+        const _SetDate(),
+      if (weak != null)
+        LinkPanel(
+          icon: Icons.trending_up,
+          color: context.c.chapter(weak),
+          title: 'Weakest chapter',
+          subtitle:
+              '${a.bank.chapter(weak).title}, ${percent(a.chapter(weak).accuracy)} correct',
+          onTap: () => showSetup(context, chapter: weak),
+        ),
+      if (last != null)
+        LinkPanel(
+          icon: last.passed! ? Icons.check_circle : Icons.timer_outlined,
+          color: last.passed! ? context.c.correct : context.c.wrong,
+          title: 'Last mock exam',
+          subtitle:
+              '${last.score}/${state.config.questionCount}, ${last.passed! ? 'pass' : 'fail'}',
+          onTap: () => push<void>(context, MockResults(mockId: last.id)),
+        ),
+    ];
+    if (calm) return PageBody(children: rest);
+
+    // The map first, then a sheet with everything else.
+    return _MapScroll(
+      builder: (stopKey) => Column(
+        children: [
+          // The clock is running, so this cannot wait below the map.
+          if (view != null && next!.kind == PlanKind.resumeMock)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(gutter, 8, gutter, 0),
+              child: Notice(
+                '${view.title}. ${view.detail}.',
+                color: context.c.wrong,
+                icon: Icons.timer_outlined,
+                action: view.action,
+                onAction: view.open,
+              ),
+            ),
+          WorldMap(nextKey: heroKey, stopKey: stopKey),
+          ColoredBox(
+            color: MapColors.of(context.c.isDark).near,
+            child: Container(
+              decoration: BoxDecoration(
+                color: context.c.bg,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(28),
+                ),
+              ),
+              padding: EdgeInsets.fromLTRB(
+                gutter,
+                0,
+                gutter,
+                32 + MediaQuery.paddingOf(context).bottom,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720 - 2 * gutter),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: rest,
+                  ),
+                ),
+              ),
             ),
           ),
         ],
-        const SectionTitle('Learn by playing'),
-        BugHuntCard(key: gameKey),
-        const GameStrip(),
-        const SectionTitle('Your last 7 days'),
-        const _Week(),
-        const SectionTitle('Your way to the exam'),
-        const _Path(),
-        if (state.settings.examDate == null ||
-            daysUntil(state.now, state.settings.examDate!) < 0)
-          const _Countdown(),
-        if (weak != null)
-          LinkPanel(
-            icon: Icons.trending_up,
-            color: context.c.chapter(weak),
-            title: 'Weakest chapter',
-            subtitle:
-                '${a.bank.chapter(weak).title}, ${percent(a.chapter(weak).accuracy)} correct',
-            onTap: () => showSetup(context, chapter: weak),
+      ),
+    );
+  }
+}
+
+/// Scrolls the map just enough to show the next lesson above the tabs, until
+/// someone scrolls by hand. The first lesson is at the foot of the road, so a
+/// small screen would hide it.
+class _MapScroll extends StatefulWidget {
+  const _MapScroll({required this.builder});
+  final Widget Function(Key stopKey) builder;
+
+  @override
+  State<_MapScroll> createState() => _MapScrollState();
+}
+
+class _MapScrollState extends State<_MapScroll> {
+  final _scroll = ScrollController();
+  final _stop = GlobalKey();
+  String? _next;
+  bool _byHand = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = AppScope.of(context).nextLesson?.topic;
+    if (next == _next) return;
+    _next = next;
+    _byHand = false;
+    _show();
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _show() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final stop = _stop.currentContext?.findRenderObject();
+    if (!mounted || _byHand || stop == null || !_scroll.hasClients) return;
+    final to =
+        RenderAbstractViewport.of(stop).getOffsetToReveal(stop, 1).offset +
+        MediaQuery.paddingOf(context).bottom +
+        20;
+    final position = _scroll.position;
+    if (to > position.pixels) {
+      position.jumpTo(min(to, position.maxScrollExtent));
+    }
+  });
+
+  @override
+  Widget build(BuildContext context) =>
+      // The room changes when a notice comes or goes above the map.
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: (n) {
+          if (n.depth == 0) _show();
+          return false;
+        },
+        child: NotificationListener<UserScrollNotification>(
+          onNotification: (n) {
+            if (n.depth == 0) _byHand = true;
+            return false;
+          },
+          child: SingleChildScrollView(
+            controller: _scroll,
+            child: widget.builder(_stop),
           ),
-        if (last != null)
-          LinkPanel(
-            icon: last.passed! ? Icons.check_circle : Icons.timer_outlined,
-            color: last.passed! ? context.c.correct : context.c.wrong,
-            title: 'Last mock exam',
-            subtitle:
-                '${last.score}/${state.config.questionCount}, ${last.passed! ? 'pass' : 'fail'}',
-            onTap: () => push<void>(context, MockResults(mockId: last.id)),
-          ),
+        ),
+      );
+}
+
+/// The calm look starts with the days left, or the lessons left.
+class _Countdown extends StatelessWidget {
+  const _Countdown();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final date = state.settings.examDate;
+    final days = date == null ? -1 : daysUntil(state.now, date);
+    final read = state.readTopics.length;
+    final total = state.lessons.all.length;
+    final streak = state.streak.current;
+    final (number, what) = days == 0
+        ? ('0', 'days left. Good luck today!')
+        : days > 0
+        ? ('$days', '${days == 1 ? 'day' : 'days'} to your exam')
+        : read < total
+        ? (
+            '${total - read}',
+            '${total - read == 1 ? 'lesson' : 'lessons'} to go',
+          )
+        : ('${state.analytics.readiness}', 'of 100, your readiness');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 8),
+        BigNumber(number, what),
+        const SizedBox(height: 20),
+        Ruler(value: read / total),
+        const SizedBox(height: 8),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 12,
+          children: [
+            Text(
+              '$read of $total lessons read',
+              style: context.text.labelMedium!.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            if (streak > 0)
+              Text(
+                '${plural(streak, 'day')} in a row',
+                style: context.text.bodySmall,
+              ),
+          ],
+        ),
+        const SizedBox(height: 32),
       ],
     );
   }
 }
 
-/// Exam countdown and streak.
-class _StatusLine extends StatelessWidget {
-  const _StatusLine();
+/// Streak and exam countdown on top of the map.
+class StatusChips extends StatelessWidget {
+  const StatusChips({super.key});
 
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
+    final c = context.c;
     final streak = state.streak.current;
     final date = state.settings.examDate;
     final days = date == null ? null : daysUntil(state.now, date);
-    Widget chip(IconData icon, Color color, String text) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: context.c.surface,
-        border: Border.all(color: context.c.line),
-        borderRadius: BorderRadius.circular(20),
-      ),
+    Widget chip(IconData icon, Color color, String text, String spoken) =>
+        Semantics(
+          label: spoken,
+          excludeSemantics: true,
+          child: Container(
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 13),
+            decoration: BoxDecoration(
+              color: c.surface,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 21, color: color),
+                const SizedBox(width: 6),
+                Text(
+                  text,
+                  style: context.text.titleMedium!.copyWith(fontSize: 16),
+                ),
+              ],
+            ),
+          ),
+        );
+    return FittedBox(
+      fit: BoxFit.scaleDown,
       child: Row(
-        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 18, color: color),
-          const SizedBox(width: 6),
-          Flexible(child: Text(text, style: context.text.labelMedium)),
+          chip(
+            Icons.local_fire_department,
+            streak > 0 ? const Color(0xFFF2711C) : c.inkMuted,
+            '$streak',
+            '${plural(streak, 'day')} in a row',
+          ),
+          if (days != null && days >= 0) ...[
+            const SizedBox(width: 8),
+            chip(
+              Icons.event_outlined,
+              c.primary,
+              days == 0 ? 'Exam day' : plural(days, 'day'),
+              days == 0
+                  ? 'Exam day. Good luck!'
+                  : '${plural(days, 'day')} to your exam',
+            ),
+          ],
         ],
       ),
-    );
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        if (days != null && days >= 0)
-          chip(
-            Icons.event_outlined,
-            context.c.primary,
-            days == 0
-                ? 'Exam day. Good luck!'
-                : '${plural(days, 'day')} to your exam',
-          ),
-        chip(
-          Icons.local_fire_department,
-          streak > 0 ? context.c.flag : context.c.inkMuted,
-          streak > 0 ? '${plural(streak, 'day')} in a row' : 'Ready for today?',
-        ),
-      ],
     );
   }
 }
@@ -340,15 +564,20 @@ class _PlanRow extends StatelessWidget {
         child: InkWell(
           onTap: v.open,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            padding: EdgeInsets.symmetric(
+              horizontal: context.calm ? 0 : 16,
+              vertical: context.calm ? 13 : 12,
+            ),
             child: Row(
               children: [
                 Semantics(
                   label: task.isDone ? 'Done' : 'To do',
-                  child: IconBadge(
-                    task.isDone ? Icons.check : _icon,
-                    color: task.isDone ? c.correct : null,
-                  ),
+                  child: context.calm && task.isDone
+                      ? Icon(Icons.check, color: c.correct, size: 26)
+                      : IconBadge(
+                          task.isDone ? Icons.check : _icon,
+                          color: task.isDone ? c.correct : null,
+                        ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -471,8 +700,8 @@ class _Path extends StatelessWidget {
   }
 }
 
-class _Countdown extends StatelessWidget {
-  const _Countdown();
+class _SetDate extends StatelessWidget {
+  const _SetDate();
 
   @override
   Widget build(BuildContext context) {

@@ -15,6 +15,17 @@ import 'ui/app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    for (final (file, font) in const [
+      ('Fredoka', 'Fredoka'),
+      ('Nunito', 'Nunito'),
+      ('InstrumentSans', 'Instrument Sans'),
+    ]) {
+      yield LicenseEntryWithLineBreaks([
+        font,
+      ], await rootBundle.loadString('assets/fonts/$file-OFL.txt'));
+    }
+  });
   final state = await loadApp();
   state.voice = PhoneVoice();
   final updater = state.updater = AppUpdater();

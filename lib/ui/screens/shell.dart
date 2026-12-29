@@ -4,6 +4,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../data/update_check.dart';
 import '../app_scope.dart';
 import '../theme.dart';
+import '../widgets/bottom_tabs.dart';
 import '../widgets/common.dart';
 import '../widgets/tour.dart';
 import '../widgets/update_notice.dart';
@@ -74,7 +75,9 @@ class _ShellState extends State<Shell> {
       TourStep(
         () => _rectOf(_hero),
         'Start here',
-        'This card always shows the best thing to do next. Not sure where to begin? Tap its button.',
+        context.calm
+            ? 'This is always the best thing to do next. Not sure where to begin? Tap the button.'
+            : 'This is your next lesson. Every stop you finish moves the agent on, up to the boss bug at the end of the road.',
       ),
       TourStep(
         () {
@@ -235,10 +238,39 @@ class _ShellState extends State<Shell> {
         Expanded(child: page),
       ],
     );
+    final onMap = tab == 0 && !context.calm;
     final scaffold = Scaffold(
+      // The land goes on behind the round corners of the tabs.
+      extendBody: onMap,
+      backgroundColor: onMap ? MapColors.of(context.c.isDark).sky : null,
       appBar: AppBar(
-        title: const Logo(),
+        backgroundColor: onMap ? MapColors.of(context.c.isDark).sky : null,
+        titleSpacing: gutter,
+        title: onMap
+            ? const StatusChips()
+            : tab == 0
+            ? const Logo(size: 22)
+            : Semantics(
+                header: true,
+                child: Text(
+                  tab == Shell.mockTab ? 'Mock exam' : tabs[tab].$1,
+                  style: context.text.headlineSmall,
+                ),
+              ),
         actions: [
+          IconButton(
+            tooltip: context.c.isDark ? 'Light mode' : 'Dark mode',
+            icon: Icon(
+              context.c.isDark
+                  ? Icons.light_mode_outlined
+                  : Icons.dark_mode_outlined,
+            ),
+            onPressed: () => state.updateSettings(
+              state.settings.copyWith(
+                theme: context.c.isDark ? 'light' : 'dark',
+              ),
+            ),
+          ),
           PopupMenuButton<VoidCallback>(
             key: _menu,
             icon: const Icon(Icons.menu),
@@ -297,17 +329,16 @@ class _ShellState extends State<Shell> {
           : body,
       bottomNavigationBar: wide
           ? null
-          : NavigationBar(
-              selectedIndex: tab,
-              onDestinationSelected: select,
-              destinations: [
+          : BottomTabs(
+              index: tab,
+              onSelect: select,
+              keys: _tabKeys,
+              dotOn: due > 0
+                  ? (Shell.practiceTab, '$due due for review')
+                  : null,
+              tabs: [
                 for (final (i, t) in tabs.indexed)
-                  NavigationDestination(
-                    key: _tabKeys[i],
-                    icon: icon(i, t.$2),
-                    selectedIcon: icon(i, t.$3),
-                    label: t.$1,
-                  ),
+                  (label: t.$1, icon: icon(i, t.$2), selected: icon(i, t.$3)),
               ],
             ),
     );

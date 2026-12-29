@@ -45,8 +45,6 @@ class _MockStartScreenState extends State<MockStartScreen> {
     if (open != null) {
       return PageBody(
         children: [
-          Text('Mock exam', style: context.text.headlineSmall),
-          const SizedBox(height: 12),
           Panel(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -89,27 +87,25 @@ class _MockStartScreenState extends State<MockStartScreen> {
     final settings = state.settings;
     return PageBody(
       children: [
-        Text('Mock exam', style: context.text.headlineSmall),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: context.c.hero,
-            borderRadius: BorderRadius.circular(24),
-          ),
+        HeroSurface(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                spacing: 12,
-                runSpacing: 12,
-                children: [
+              () {
+                final facts = [
                   _Fact('${config.questionCount}', 'questions'),
                   _Fact('${config.minutesFor(settings.timeMode)}', 'minutes'),
                   _Fact('${config.passMark}', 'right to pass'),
-                ],
-              ),
+                ];
+                return context.calm
+                    ? Column(children: facts)
+                    : Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: facts,
+                      );
+              }(),
               const SizedBox(height: 18),
               FilledButton(
                 onPressed: () {
@@ -204,24 +200,58 @@ class _Fact extends StatelessWidget {
   final String number, what;
 
   @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          number,
-          style: context.text.displaySmall!.copyWith(
-            fontSize: 34,
-            color: context.c.onHero,
+  Widget build(BuildContext context) {
+    final big = Text(
+      number,
+      style: context.text.displaySmall!.copyWith(
+        fontSize: context.calm ? 54 : 42,
+        height: 1.1,
+        color: context.c.onHero,
+        fontWeight: context.calm ? FontWeight.w500 : null,
+      ),
+    );
+    if (context.calm) {
+      return MergeSemantics(
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: context.c.line)),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 84),
+                child: big,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  what,
+                  style: context.text.bodyLarge!.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        Text(
-          what,
-          style: context.text.labelMedium!.copyWith(
-            color: context.c.onHeroMuted,
+      );
+    }
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          big,
+          Text(
+            what,
+            style: context.text.labelMedium!.copyWith(
+              color: context.c.onHeroMuted,
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }

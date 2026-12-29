@@ -28,40 +28,90 @@ class PageBody extends StatelessWidget {
 /// Bottom action area with the same width as [PageBody]. It rises with the
 /// keyboard: the iOS number pad has no return key, so it must not cover it.
 class ActionBar extends StatelessWidget {
-  const ActionBar({super.key, required this.children});
+  const ActionBar({super.key, required this.children, this.verdict});
   final List<Widget> children;
 
+  /// Right or wrong, and the points won. Only the game look shows it here.
+  final ({bool right, int points})? verdict;
+
   @override
-  Widget build(BuildContext context) => Container(
-    margin: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    decoration: BoxDecoration(
-      color: context.c.surface,
-      border: Border(top: BorderSide(color: context.c.line)),
-    ),
-    child: SafeArea(
-      top: false,
-      child: Center(
-        heightFactor: 1,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: gutter,
-              vertical: 10,
-            ),
-            child: Row(
-              children: [
-                for (final (i, w) in children.indexed) ...[
-                  if (i > 0) const SizedBox(width: 12),
-                  Expanded(child: w),
-                ],
-              ],
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final v = context.calm ? null : verdict;
+    final color = v == null
+        ? null
+        : v.right
+        ? c.correct
+        : c.wrong;
+    final row = Row(
+      children: [
+        for (final (i, w) in children.indexed) ...[
+          if (i > 0) const SizedBox(width: 12),
+          Expanded(child: w),
+        ],
+      ],
+    );
+    final title = context.text.titleLarge!.copyWith(color: color);
+    return Container(
+      margin: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      decoration: BoxDecoration(
+        color: color == null ? c.bg : c.tint(color),
+        borderRadius: color == null
+            ? null
+            : const BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                gutter,
+                v == null ? 10 : 16,
+                gutter,
+                12,
+              ),
+              child: v == null
+                  ? row
+                  : FilledButtonTheme(
+                      data: FilledButtonThemeData(
+                        style: FilledButtonTheme.of(context).style!.copyWith(
+                          backgroundColor: WidgetStatePropertyAll(color),
+                          foregroundColor: WidgetStatePropertyAll(c.surface),
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // The explanation says it to screen readers.
+                          ExcludeSemantics(
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    v.right ? 'Right!' : 'Not quite',
+                                    style: title,
+                                  ),
+                                ),
+                                if (v.points > 0)
+                                  Text('+${v.points} points', style: title),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          row,
+                        ],
+                      ),
+                    ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class Panel extends StatelessWidget {
@@ -69,58 +119,86 @@ class Panel extends StatelessWidget {
     super.key,
     required this.child,
     this.onTap,
+    this.color,
     this.padding = const EdgeInsets.all(16),
   });
   final Widget child;
   final VoidCallback? onTap;
+
+  /// Washes the card in this colour.
+  final Color? color;
   final EdgeInsets padding;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: Material(
-      color: context.c.surface,
-      elevation: 1.5,
-      shadowColor: context.c.ink.withValues(alpha: .25),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: context.c.line),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: onTap == null
-          ? Padding(padding: padding, child: child)
-          : MergeSemantics(
-              child: Semantics(
-                button: true,
-                child: InkWell(
-                  onTap: onTap,
-                  child: Padding(padding: padding, child: child),
-                ),
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final calm = context.calm;
+    // The calm look has a line instead of a card.
+    final padding = calm
+        ? EdgeInsets.symmetric(vertical: this.padding.vertical == 0 ? 0 : 14)
+        : this.padding;
+    final body = onTap == null
+        ? Padding(padding: padding, child: child)
+        : MergeSemantics(
+            child: Semantics(
+              button: true,
+              child: InkWell(
+                onTap: onTap,
+                child: Padding(padding: padding, child: child),
               ),
             ),
-    ),
-  );
+          );
+    if (calm) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: c.line)),
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: SizedBox(width: double.infinity, child: body),
+          ),
+        ),
+      );
+    }
+    final shape = BorderRadius.circular(22);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 17),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: shape,
+          boxShadow: [BoxShadow(color: c.line, offset: const Offset(0, 5))],
+        ),
+        child: Material(
+          color: color == null ? c.surface : c.tint(color!),
+          borderRadius: shape,
+          clipBehavior: Clip.antiAlias,
+          child: body,
+        ),
+      ),
+    );
+  }
 }
 
-/// Icon in a soft square, used to start a row.
+/// Coloured icon that starts a row.
 class IconBadge extends StatelessWidget {
   const IconBadge(this.icon, {super.key, this.color});
   final IconData icon;
   final Color? color;
 
   @override
-  Widget build(BuildContext context) {
-    final color = this.color ?? context.c.primary;
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: context.c.tint(color),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Icon(icon, color: color, size: 22),
-    );
-  }
+  Widget build(BuildContext context) => context.calm
+      ? Icon(icon, color: context.c.primary, size: 26)
+      : Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: color ?? context.c.primary,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Icon(icon, color: context.c.surface, size: 24),
+        );
 }
 
 /// A card that leads somewhere.
@@ -140,29 +218,61 @@ class LinkPanel extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) => Panel(
-    onTap: onTap,
-    padding: const EdgeInsets.all(14),
-    child: Row(
-      children: [
+  Widget build(BuildContext context) =>
+      Panel(onTap: onTap, padding: _padding, child: _row(context));
+
+  static const _padding = EdgeInsets.all(16);
+
+  Widget _row(BuildContext context) => Row(
+    children: [
+      if (!context.calm) ...[
         IconBadge(icon, color: color),
         const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: context.text.titleSmall!.copyWith(fontSize: 16),
-              ),
-              const SizedBox(height: 2),
-              Text(subtitle, style: context.text.bodySmall),
-            ],
-          ),
+      ],
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: context.text.titleSmall!.copyWith(fontSize: 17)),
+            const SizedBox(height: 2),
+            Text(subtitle, style: context.text.bodySmall),
+          ],
         ),
-        if (onTap != null) ...[
-          const SizedBox(width: 8),
-          Icon(Icons.chevron_right, color: context.c.inkMuted),
+      ),
+      if (onTap != null) ...[
+        const SizedBox(width: 8),
+        Icon(Icons.chevron_right, color: context.c.inkMuted),
+      ],
+    ],
+  );
+}
+
+/// Several links in one card, with a line between them.
+class LinkGroup extends StatelessWidget {
+  const LinkGroup(this.links, {super.key});
+  final List<LinkPanel> links;
+
+  @override
+  Widget build(BuildContext context) => Panel(
+    padding: EdgeInsets.zero,
+    child: Column(
+      children: [
+        for (final (i, l) in links.indexed) ...[
+          if (i > 0) Divider(indent: context.calm ? 0 : 72),
+          MergeSemantics(
+            child: Semantics(
+              button: true,
+              child: InkWell(
+                onTap: l.onTap,
+                child: Padding(
+                  padding: context.calm
+                      ? const EdgeInsets.symmetric(vertical: 14)
+                      : LinkPanel._padding,
+                  child: l._row(context),
+                ),
+              ),
+            ),
+          ),
         ],
       ],
     ),
@@ -178,7 +288,7 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 20, bottom: 10),
+    padding: const EdgeInsets.only(top: 24, bottom: 10),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
@@ -245,12 +355,16 @@ class MasteryBar extends StatelessWidget {
     this.color,
     this.height = 8,
     this.label,
+    this.semantic = false,
   });
   final double value;
   final double? mark;
   final Color? color;
   final double height;
   final String? label;
+
+  /// Whether [color] means something, so that the calm look keeps it.
+  final bool semantic;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -265,8 +379,10 @@ class MasteryBar extends StatelessWidget {
           painter: _BarPainter(
             value,
             mark,
-            color ?? context.c.primary,
-            context.c.line,
+            context.calm && !semantic
+                ? context.c.primary
+                : color ?? context.c.primary,
+            context.c.ink.withValues(alpha: .13),
             context.c.ink,
             height,
           ),
@@ -380,7 +496,178 @@ class ProgressRing extends StatelessWidget {
   );
 }
 
-/// The pale blue card. One per screen at most: it holds what matters most there.
+/// The strongest card. One per screen at most: it holds what matters most
+/// there. In the calm look it is not a card but simply the first thing.
+class HeroSurface extends StatelessWidget {
+  const HeroSurface({super.key, required this.child, this.value});
+  final Widget child;
+
+  /// Fills a bar, or a ruler in the calm look.
+  final double? value;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    if (context.calm) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (value case final value?) ...[
+            Ruler(value: value),
+            const SizedBox(height: 24),
+          ],
+          child,
+          const SizedBox(height: 8),
+        ],
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.all(20),
+      margin: const EdgeInsets.only(bottom: 6),
+      decoration: BoxDecoration(
+        color: c.hero,
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: [
+          BoxShadow(
+            color: Color.lerp(c.hero, Colors.black, .3)!,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: FilledButtonTheme(
+        data: FilledButtonThemeData(
+          style: FilledButtonTheme.of(context).style!.copyWith(
+            backgroundColor: WidgetStatePropertyAll(c.heroAction),
+            foregroundColor: WidgetStatePropertyAll(c.onHeroAction),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            child,
+            if (value case final value?) ...[
+              const SizedBox(height: 14),
+              HeroBar(value),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Yellow progress on a [HeroSurface].
+class HeroBar extends StatelessWidget {
+  const HeroBar(this.value, {super.key});
+  final double value;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Growing(
+      value: value,
+      builder: (context, value) => CustomPaint(
+        size: const Size.fromHeight(14),
+        painter: _BarPainter(
+          value,
+          null,
+          context.c.accent,
+          context.c.onHero.withValues(alpha: .28),
+          context.c.onHero,
+          14,
+        ),
+      ),
+    ),
+  );
+}
+
+/// Forty steps that fill up to [value].
+class Ruler extends StatelessWidget {
+  const Ruler({super.key, required this.value});
+  final double value;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Growing(
+      value: value,
+      builder: (context, value) => CustomPaint(
+        size: const Size.fromHeight(22),
+        painter: _RulerPainter(value, context.c.primary, context.c.line),
+      ),
+    ),
+  );
+}
+
+/// A number that can be read from across the room, and what it means.
+class BigNumber extends StatelessWidget {
+  const BigNumber(this.number, this.what, {super.key});
+  final String number, what;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Flexible(
+          flex: 3,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              number,
+              textScaler: TextScaler.noScaling,
+              style: context.text.displaySmall!.copyWith(
+                fontSize: 132,
+                height: .92,
+                letterSpacing: -5,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 18),
+        Expanded(
+          flex: 2,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Text(
+              what,
+              style: context.text.bodyLarge!.copyWith(
+                fontSize: 19,
+                height: 1.2,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Forty steps, like the forty questions of the exam.
+class _RulerPainter extends CustomPainter {
+  _RulerPainter(this.value, this.color, this.rest);
+  final double value;
+  final Color color, rest;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (var i = 0; i <= 40; i++) {
+      final x = 1 + (size.width - 2) * i / 40;
+      canvas.drawLine(
+        Offset(x, size.height),
+        Offset(x, size.height - (i % 10 == 0 ? 22 : 12)),
+        Paint()
+          ..strokeWidth = 2
+          ..color = value > 0 && i <= value * 40 ? color : rest,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RulerPainter old) =>
+      old.value != value || old.color != color || old.rest != rest;
+}
+
 class HeroCard extends StatelessWidget {
   const HeroCard({
     super.key,
@@ -389,130 +676,117 @@ class HeroCard extends StatelessWidget {
     required this.detail,
     this.action,
     this.onAction,
-    this.ring,
-    this.ringText,
-    this.steps,
-    this.stepsDone = 0,
+    this.value,
+    this.number,
+    this.status,
   });
   final String? label;
   final String title;
   final String detail;
   final String? action;
   final VoidCallback? onAction;
-  final double? ring;
-  final String? ringText;
 
-  /// Shown as short marks beside the label, filled for [stepsDone] of them.
-  final int? steps;
-  final int stepsDone;
+  /// How far the bar is filled.
+  final double? value;
+
+  /// The same as a large number beside the title.
+  final String? number;
+
+  /// Short status at the end of the label's line.
+  final String? status;
 
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: c.hero,
-        borderRadius: BorderRadius.circular(24),
-      ),
+    final small = context.text.labelMedium!.copyWith(
+      color: c.onHeroMuted,
+      fontWeight: FontWeight.w700,
+      fontFeatures: tabular,
+    );
+    final calm = context.calm;
+    return HeroSurface(
+      value: calm ? null : value,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (calm && value != null) ...[
+            if (number != null) ...[
+              BigNumber(number!, status ?? ''),
+              const SizedBox(height: 20),
+            ],
+            Ruler(value: value!),
+            const SizedBox(height: 22),
+          ],
+          if (label != null) ...[
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 12,
+              children: [
+                Text(label!, style: small),
+                // The calm look has it beside the large number.
+                if (status != null && !(calm && number != null))
+                  Text(status!, style: small),
+              ],
+            ),
+            const SizedBox(height: 6),
+          ],
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (label != null) ...[
-                      Row(
-                        children: [
-                          Container(
-                            width: 4,
-                            height: 16,
-                            decoration: BoxDecoration(
-                              color: c.accent,
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              label!,
-                              style: context.text.labelMedium!.copyWith(
-                                color: c.onHeroMuted,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          if (steps case final steps?)
-                            Semantics(
-                              label: '$stepsDone of $steps done today',
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  for (var i = 0; i < steps; i++)
-                                    Container(
-                                      width: 22,
-                                      height: 8,
-                                      margin: const EdgeInsets.only(left: 5),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(4),
-                                        color: i < stepsDone
-                                            ? c.correct
-                                            : c.onHero.withValues(alpha: .16),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                    Text(
-                      title,
-                      style: context.text.headlineSmall!.copyWith(
-                        color: c.onHero,
-                        fontSize: 24,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      detail,
-                      style: context.text.bodyMedium!.copyWith(
-                        color: c.onHeroMuted,
-                        fontSize: 15,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  title,
+                  style: context.text.headlineSmall!.copyWith(color: c.onHero),
                 ),
               ),
-              if (ring != null) ...[
+              if (number != null && !calm) ...[
                 const SizedBox(width: 16),
-                ProgressRing(
-                  value: ring!,
-                  size: 84,
-                  track: c.onHero.withValues(alpha: .14),
-                  child: Text(
-                    ringText ?? '',
-                    style: context.text.titleLarge!.copyWith(
-                      color: c.onHero,
-                      fontFeatures: tabular,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 104),
+                  child: FittedBox(
+                    child: Text(
+                      number!,
+                      style: context.text.displaySmall!.copyWith(
+                        color: c.onHero,
+                        height: 1,
+                        fontFeatures: tabular,
+                      ),
                     ),
                   ),
                 ),
               ],
             ],
           ),
+          const SizedBox(height: 6),
+          Text(
+            detail,
+            style: context.text.bodyMedium!.copyWith(color: c.onHeroMuted),
+          ),
           if (action != null) ...[
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
             FilledButton(onPressed: onAction, child: Text(action!)),
           ],
         ],
       ),
     );
   }
+}
+
+/// Dims a brightly drawn scene in dark mode.
+class SceneLight extends StatelessWidget {
+  const SceneLight({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => context.c.isDark
+      ? ColorFiltered(
+          colorFilter: const ColorFilter.mode(
+            Color(0xFFA9B2C8),
+            BlendMode.modulate,
+          ),
+          child: child,
+        )
+      : child;
 }
 
 /// A chapter's number in its colour.
@@ -522,7 +796,7 @@ class ChapterBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = context.c.chapter(chapter);
+    final color = context.calm ? context.c.inkMuted : BColors.fill(chapter);
     return ExcludeSemantics(
       child: Container(
         width: 42,
@@ -530,13 +804,15 @@ class ChapterBadge extends StatelessWidget {
         alignment: Alignment.center,
         padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
-          color: context.c.tint(color),
-          borderRadius: BorderRadius.circular(12),
+          color: context.calm ? context.c.tint(color) : color,
+          borderRadius: BorderRadius.circular(14),
         ),
         child: FittedBox(
           child: Text(
             '$chapter',
-            style: context.text.titleLarge!.copyWith(color: color),
+            style: context.text.titleLarge!.copyWith(
+              color: context.calm ? context.c.ink : Colors.white,
+            ),
           ),
         ),
       ),
@@ -556,9 +832,8 @@ class Tag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        border: Border.all(color: color.withValues(alpha: .5)),
         borderRadius: BorderRadius.circular(8),
-        color: context.c.surface,
+        color: context.c.tint(color),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -660,8 +935,7 @@ class Notice extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 48),
         decoration: BoxDecoration(
           color: context.c.tint(color),
-          border: Border.all(color: color.withValues(alpha: .5)),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,

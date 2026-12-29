@@ -62,6 +62,9 @@ class _SessionScreenState extends State<SessionScreen> {
   bool finished = false;
   bool celebrated = false;
 
+  /// Points for the answer that was just checked.
+  int won = 0;
+
   Question get question => widget.questions[index];
 
   @override
@@ -118,6 +121,7 @@ class _SessionScreenState extends State<SessionScreen> {
     if (selected == null || checked) return;
     final state = AppScope.read(context);
     final ms = _watch.elapsedMilliseconds;
+    final points = state.rank.points;
     state.recordAnswer(
       question: question,
       chosen: selected!,
@@ -133,6 +137,7 @@ class _SessionScreenState extends State<SessionScreen> {
     chosen[question.id] = selected!;
     setState(() {
       checked = true;
+      won = state.rank.points - points;
       showExplanation =
           state.settings.explanationsAlways || selected != question.correct;
     });
@@ -282,7 +287,8 @@ class _SessionScreenState extends State<SessionScreen> {
               ExcludeSemantics(
                 child: MasteryBar(
                   value: (index + (checked ? 1 : 0)) / widget.questions.length,
-                  height: 4,
+                  height: context.calm ? 4 : 14,
+                  color: context.calm ? null : context.c.accent,
                 ),
               ),
               const SizedBox(height: 10),
@@ -296,7 +302,9 @@ class _SessionScreenState extends State<SessionScreen> {
                 children: [
                   Tag(
                     'Chapter ${question.chapter}',
-                    color: context.c.chapter(question.chapter),
+                    color: context.calm
+                        ? null
+                        : context.c.chapter(question.chapter),
                   ),
                   Tag(
                     '${question.topic} ${state.bank.topicTitle(question.topic)}',
@@ -339,6 +347,9 @@ class _SessionScreenState extends State<SessionScreen> {
             ],
           ),
           bottomNavigationBar: ActionBar(
+            verdict: checked
+                ? (right: selected == question.correct, points: won)
+                : null,
             children: [
               checked
                   ? FilledButton(
@@ -512,8 +523,9 @@ class SessionSummary extends StatelessWidget {
                 detail:
                     '${percent(right / questions.length)} correct in ${duration(ms)}.'
                     '${wrong.isEmpty ? '' : ' The ones you missed will come back for review.'}',
-                ring: right / questions.length,
-                ringText: '$right/${questions.length}',
+                value: right / questions.length,
+                number: '$right/${questions.length}',
+                status: 'right',
               ),
             PointsWon(before: before),
             if (questions.isNotEmpty) const SectionTitle('Your answers'),

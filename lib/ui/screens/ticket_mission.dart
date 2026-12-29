@@ -653,9 +653,11 @@ class _Scene extends StatelessWidget {
         tween: Tween(begin: 0, end: 1),
         duration: Duration(milliseconds: context.reduceMotion ? 0 : 500),
         curve: Curves.easeOut,
-        builder: (context, t, _) => CustomPaint(
-          size: const Size(double.infinity, 224),
-          painter: _ScenePainter(typed, last, version, t),
+        builder: (context, t, _) => SceneLight(
+          child: CustomPaint(
+            size: const Size(double.infinity, 224),
+            painter: _ScenePainter(typed, last, version, t),
+          ),
         ),
       ),
     ),

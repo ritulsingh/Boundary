@@ -22,55 +22,60 @@ class ProgressScreen extends StatelessWidget {
     final streak = state.streak;
     return PageBody(
       children: [
-        Text('Progress', style: context.text.headlineSmall),
-        const SizedBox(height: 14),
         HeroCard(
           label: 'Readiness',
           title: a.verdict.label,
           detail: a.verdict == Verdict.ready
               ? 'Your last mocks and every chapter look good.'
               : 'Aim for ${state.config.readyScore} or more in three mocks, with every chapter at 60%.',
-          ring: a.readiness / 100,
-          ringText: '${a.readiness}',
+          value: a.readiness / 100,
+          number: '${a.readiness}',
+          status: 'of 100',
         ),
         const SizedBox(height: 12),
-        LayoutBuilder(
-          builder: (context, box) {
-            final columns = box.maxWidth >= 560 ? 4 : 2;
-            final width = (box.maxWidth - 12 * (columns - 1)) / columns;
-            return Wrap(
-              spacing: 12,
-              children: [
-                for (final (label, value) in [
-                  ('Questions answered', '${a.answered}'),
-                  (
-                    'Correct',
-                    a.overall.total == 0 ? '–' : percent(a.overall.ratio),
-                  ),
-                  ('Study time', duration(state.totalStudyMs)),
-                  (
-                    'Streak (best ${streak.best})',
-                    plural(streak.current, 'day'),
-                  ),
-                ])
-                  SizedBox(
-                    width: width,
-                    child: MergeSemantics(
-                      child: Panel(
-                        padding: const EdgeInsets.all(12),
+        Panel(
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final columns = box.maxWidth >= 520 ? 4 : 2;
+              final width = (box.maxWidth - 16 * (columns - 1)) / columns;
+              return Wrap(
+                spacing: 16,
+                runSpacing: 16,
+                children: [
+                  for (final (label, value) in [
+                    ('Questions answered', '${a.answered}'),
+                    (
+                      'Correct',
+                      a.overall.total == 0 ? '–' : percent(a.overall.ratio),
+                    ),
+                    ('Study time', duration(state.totalStudyMs)),
+                    (
+                      'Streak (best ${streak.best})',
+                      plural(streak.current, 'day'),
+                    ),
+                  ])
+                    SizedBox(
+                      width: width,
+                      child: MergeSemantics(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(value, style: context.text.titleLarge),
+                            Text(
+                              value,
+                              style: context.text.headlineSmall!.copyWith(
+                                fontSize: 24,
+                                fontFeatures: tabular,
+                              ),
+                            ),
                             Text(label, style: context.text.bodySmall),
                           ],
                         ),
                       ),
                     ),
-                  ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
         const SectionTitle('Mastery by chapter'),
         Tip(

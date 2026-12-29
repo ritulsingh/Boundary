@@ -96,6 +96,17 @@ class GameStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.calm) {
+      return LinkGroup([
+        for (final g in games)
+          LinkPanel(
+            icon: g.icon,
+            title: g.title,
+            subtitle: g.starsText(context),
+            onTap: () => push<void>(context, g.screen),
+          ),
+      ]);
+    }
     final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -106,41 +117,72 @@ class GameStrip extends StatelessWidget {
           children: [
             for (final (i, g) in games.indexed) ...[
               if (i > 0) const SizedBox(width: 12),
-              SizedBox(
-                width: 148 * scale.clamp(1, 1.6),
-                child: Panel(
-                  onTap: () => push<void>(context, g.screen),
+              SizedBox(width: 136 * scale.clamp(1, 1.6), child: _GameCard(g)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GameCard extends StatelessWidget {
+  const _GameCard(this.game);
+  final MiniGame game;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = BColors.fill(game.color);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 5),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: [
+            BoxShadow(
+              color: Color.lerp(color, Colors.black, .25)!,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Material(
+          color: color,
+          borderRadius: BorderRadius.circular(22),
+          clipBehavior: Clip.antiAlias,
+          child: MergeSemantics(
+            child: Semantics(
+              button: true,
+              child: InkWell(
+                onTap: () => push<void>(context, game.screen),
+                child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      IconBadge(g.icon, color: context.c.chapter(g.color)),
-                      const SizedBox(height: 10),
-                      Text(g.title, style: context.text.titleSmall),
+                      Icon(game.icon, size: 36, color: Colors.white),
+                      const SizedBox(height: 12),
+                      Text(
+                        game.title,
+                        style: context.text.titleMedium!.copyWith(
+                          fontSize: 18,
+                          height: 1.15,
+                          color: Colors.white,
+                        ),
+                      ),
                       const Spacer(),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.star_rounded,
-                            size: 20,
-                            color: context.c.accent,
-                          ),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              g.starsText(context),
-                              style: context.text.bodySmall,
-                            ),
-                          ),
-                        ],
+                      const SizedBox(height: 6),
+                      Text(
+                        game.starsText(context),
+                        style: context.text.bodySmall!.copyWith(
+                          color: Colors.white,
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
-            ],
-          ],
+            ),
+          ),
         ),
       ),
     );
@@ -159,8 +201,10 @@ class BugHuntCard extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       child: Row(
         children: [
-          BugPicture(color: context.c.chapter(4), size: 48),
-          const SizedBox(width: 14),
+          if (!context.calm) ...[
+            BugPicture(color: BColors.fill(4), size: 64),
+            const SizedBox(width: 14),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -178,7 +222,11 @@ class BugHuntCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 ExcludeSemantics(
-                  child: MasteryBar(value: rank.progress, height: 6),
+                  child: MasteryBar(
+                    value: rank.progress,
+                    height: 6,
+                    color: context.c.chapter(4),
+                  ),
                 ),
               ],
             ),
@@ -205,14 +253,16 @@ class BugHuntScreen extends StatelessWidget {
         children: [
           const _RankCard(),
           const SectionTitle('Mini-games'),
-          for (final g in games)
-            LinkPanel(
-              icon: g.icon,
-              color: context.c.chapter(g.color),
-              title: g.title,
-              subtitle: '${g.detail}\n${g.starsText(context)}',
-              onTap: () => push<void>(context, g.screen),
-            ),
+          LinkGroup([
+            for (final g in games)
+              LinkPanel(
+                icon: g.icon,
+                color: context.c.chapter(g.color),
+                title: g.title,
+                subtitle: '${g.detail}\n${g.starsText(context)}',
+                onTap: () => push<void>(context, g.screen),
+              ),
+          ]),
           for (final c in state.bank.chapters) _World(c, nextTopic: next),
         ],
       ),
@@ -227,12 +277,8 @@ class _RankCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final rank = AppScope.of(context).rank;
     final c = context.c;
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: c.hero,
-        borderRadius: BorderRadius.circular(24),
-      ),
+    return HeroSurface(
+      value: rank.progress,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -266,12 +312,12 @@ class _RankCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const AgentPicture(size: 108),
+              context.calm
+                  ? const SizedBox.shrink()
+                  : const AgentPicture(size: 108),
             ],
           ),
           const SizedBox(height: 8),
-          MasteryBar(value: rank.progress, label: 'Way to the next rank'),
-          const SizedBox(height: 6),
           Text(
             rank.nextTitle == null
                 ? '${rank.points} points. You reached the top rank.'

@@ -23,8 +23,6 @@ class PracticeScreen extends StatelessWidget {
     final due = state.dueQuestions.length;
     return PageBody(
       children: [
-        Text('Practice', style: context.text.headlineSmall),
-        const SizedBox(height: 12),
         if (due > 0) ...[
           HeroCard(
             label: 'Due now',
@@ -35,7 +33,6 @@ class PracticeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
-        const BugHuntCard(),
         _Tools([
           _Tool(
             Icons.shuffle,
@@ -71,6 +68,9 @@ class PracticeScreen extends StatelessWidget {
             'Nothing is due for review. Questions you miss come back here.',
             style: context.text.bodySmall,
           ),
+        const SectionTitle('Learn by playing'),
+        const BugHuntCard(),
+        const GameStrip(),
         const SectionTitle('By chapter'),
         for (final c in state.bank.chapters)
           Panel(
@@ -115,19 +115,17 @@ class _Tools extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.textScalerOf(context).scale(16) > 20) {
-      return Column(
-        children: [
-          for (final t in tools)
-            LinkPanel(
-              icon: t.icon,
-              color: context.c.chapter(t.color),
-              title: t.title,
-              subtitle: t.subtitle,
-              onTap: t.onTap,
-            ),
-        ],
-      );
+    if (context.calm || MediaQuery.textScalerOf(context).scale(16) > 20) {
+      return LinkGroup([
+        for (final t in tools)
+          LinkPanel(
+            icon: t.icon,
+            color: context.c.chapter(t.color),
+            title: t.title,
+            subtitle: t.subtitle,
+            onTap: t.onTap,
+          ),
+      ]);
     }
     return Column(
       children: [

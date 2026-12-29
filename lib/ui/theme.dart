@@ -1,11 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Design tokens. Warm paper and soft ink for long reading, blue for actions,
-/// pale blue for the next step, green and red only for right and wrong.
+/// How the app looks. Both have the same lessons, games and progress.
+enum AppStyle {
+  /// A road of lessons, solid cards and the agent.
+  map,
+
+  /// Large text, thin lines and one thing to do next.
+  calm,
+}
+
+/// Design tokens, one set for each style in light and dark. Green and red
+/// only mean right and wrong.
 class BColors extends ThemeExtension<BColors> {
   const BColors({
+    this.style = AppStyle.map,
     required this.bg,
     required this.surface,
+    required this.raised,
     required this.ink,
     required this.inkMuted,
     required this.line,
@@ -17,65 +28,143 @@ class BColors extends ThemeExtension<BColors> {
     required this.hero,
     required this.onHero,
     required this.onHeroMuted,
+    required this.heroAction,
+    required this.onHeroAction,
     required this.accent,
     required this.onAccent,
     required this.chapters,
   });
 
+  static BColors of(AppStyle style, Brightness b) => switch ((style, b)) {
+    (AppStyle.map, Brightness.light) => light,
+    (AppStyle.map, Brightness.dark) => dark,
+    (AppStyle.calm, Brightness.light) => calmLight,
+    (AppStyle.calm, Brightness.dark) => calmDark,
+  };
+
+  static const _chapters = [
+    Color(0xFF4353E8),
+    Color(0xFF7C34C4),
+    Color(0xFF0B6F6A),
+    Color(0xFFC01F5C),
+    Color(0xFFA34407),
+    Color(0xFF4D690E),
+  ];
+  static const _chaptersDark = [
+    Color(0xFFA3AEFF),
+    Color(0xFFCFADFF),
+    Color(0xFF5FD8D0),
+    Color(0xFFFFA3C4),
+    Color(0xFFFFB27E),
+    Color(0xFFB2D86A),
+  ];
+
+  /// Solid cards with white text, the same in light and dark.
+  static const fills = [
+    Color(0xFF4353E8),
+    Color(0xFF8B3FD9),
+    Color(0xFF0B7A75),
+    Color(0xFFD42468),
+    Color(0xFFB84D08),
+    Color(0xFF55740F),
+  ];
+  static Color fill(int chapter) => fills[(chapter - 1) % fills.length];
+
   static const light = BColors(
-    bg: Color(0xFFFBF8F2),
+    bg: Color(0xFFEEF7FF),
     surface: Color(0xFFFFFFFF),
-    ink: Color(0xFF2A2E3B),
-    inkMuted: Color(0xFF5C6272),
-    line: Color(0xFFE8E3D8),
-    primary: Color(0xFF2A64C5),
+    raised: Color(0xFFFFFFFF),
+    ink: Color(0xFF1C2454),
+    inkMuted: Color(0xFF4C5683),
+    line: Color(0xFFD8DFF1),
+    primary: Color(0xFF4353E8),
     onPrimary: Color(0xFFFFFFFF),
-    correct: Color(0xFF1C7A4C),
-    wrong: Color(0xFFB93A34),
-    flag: Color(0xFF96570A),
-    hero: Color(0xFFE4EEFD),
-    onHero: Color(0xFF22304D),
-    onHeroMuted: Color(0xFF4A5874),
-    accent: Color(0xFFFFD257),
-    onAccent: Color(0xFF2A2E3B),
-    chapters: [
-      Color(0xFF2B5FD0),
-      Color(0xFF7A3FCB),
-      Color(0xFF08736F),
-      Color(0xFFB8246C),
-      Color(0xFFA84600),
-      Color(0xFF42701A),
-    ],
+    correct: Color(0xFF0F6E3F),
+    wrong: Color(0xFFB3283A),
+    flag: Color(0xFF8F5208),
+    hero: Color(0xFF4353E8),
+    onHero: Color(0xFFFFFFFF),
+    onHeroMuted: Color(0xFFEDEFFF),
+    heroAction: Color(0xFFFFCB3D),
+    onHeroAction: Color(0xFF3B2900),
+    accent: Color(0xFFFFCB3D),
+    onAccent: Color(0xFF1C2454),
+    chapters: _chapters,
   );
 
   static const dark = BColors(
-    bg: Color(0xFF0E1122),
-    surface: Color(0xFF181C33),
-    ink: Color(0xFFECEEFA),
-    inkMuted: Color(0xFFA6ACCB),
-    line: Color(0xFF2D3354),
-    primary: Color(0xFFA6B0FF),
-    onPrimary: Color(0xFF11163A),
-    correct: Color(0xFF5FD596),
-    wrong: Color(0xFFFF9393),
-    flag: Color(0xFFFFBE5C),
-    hero: Color(0xFF2A3480),
-    onHero: Color(0xFFFFFFFF),
-    onHeroMuted: Color(0xFFCDD2F7),
-    accent: Color(0xFFFFC83D),
-    onAccent: Color(0xFF161A33),
-    chapters: [
-      Color(0xFF8FB2FF),
-      Color(0xFFC9A8FF),
-      Color(0xFF5FD3CC),
-      Color(0xFFFF9FC6),
-      Color(0xFFFFB27E),
-      Color(0xFFA9D880),
-    ],
+    bg: Color(0xFF161E47),
+    surface: Color(0xFF212C5E),
+    raised: Color(0xFF212C5E),
+    ink: Color(0xFFF3F5FF),
+    inkMuted: Color(0xFFB9C2EC),
+    line: Color(0xFF33407A),
+    primary: Color(0xFF9CA8FF),
+    onPrimary: Color(0xFF0D1233),
+    correct: Color(0xFF5BE09B),
+    wrong: Color(0xFFFFA3A8),
+    flag: Color(0xFFFFC865),
+    hero: Color(0xFF7382FF),
+    onHero: Color(0xFF0D1233),
+    onHeroMuted: Color(0xFF0D1233),
+    heroAction: Color(0xFFFFCB3D),
+    onHeroAction: Color(0xFF3B2900),
+    accent: Color(0xFFFFCB3D),
+    onAccent: Color(0xFF1C2454),
+    chapters: _chaptersDark,
   );
 
+  static const calmLight = BColors(
+    style: AppStyle.calm,
+    bg: Color(0xFFFFFFFF),
+    surface: Color(0xFFFFFFFF),
+    raised: Color(0xFFFFFFFF),
+    ink: Color(0xFF111113),
+    inkMuted: Color(0xFF606064),
+    line: Color(0xFFE0E0DE),
+    primary: Color(0xFF2F3BE0),
+    onPrimary: Color(0xFFFFFFFF),
+    correct: Color(0xFF116B41),
+    wrong: Color(0xFFB02A2A),
+    flag: Color(0xFF8A5106),
+    hero: Color(0xFFFFFFFF),
+    onHero: Color(0xFF111113),
+    onHeroMuted: Color(0xFF606064),
+    heroAction: Color(0xFF2F3BE0),
+    onHeroAction: Color(0xFFFFFFFF),
+    accent: Color(0xFF2F3BE0),
+    onAccent: Color(0xFFFFFFFF),
+    chapters: _chapters,
+  );
+
+  static const calmDark = BColors(
+    style: AppStyle.calm,
+    bg: Color(0xFF0C0C0D),
+    surface: Color(0xFF0C0C0D),
+    raised: Color(0xFF1C1C1F),
+    ink: Color(0xFFF4F4F2),
+    inkMuted: Color(0xFFA8A8A5),
+    line: Color(0xFF2B2B2E),
+    primary: Color(0xFF9AA6FF),
+    onPrimary: Color(0xFF0C0C0D),
+    correct: Color(0xFF6BD79C),
+    wrong: Color(0xFFFF9C97),
+    flag: Color(0xFFFFC062),
+    hero: Color(0xFF0C0C0D),
+    onHero: Color(0xFFF4F4F2),
+    onHeroMuted: Color(0xFFA8A8A5),
+    heroAction: Color(0xFF9AA6FF),
+    onHeroAction: Color(0xFF0C0C0D),
+    accent: Color(0xFF9AA6FF),
+    onAccent: Color(0xFF0C0C0D),
+    chapters: _chaptersDark,
+  );
+
+  final AppStyle style;
   final Color bg,
       surface,
+      /// Dialogs, sheets and menus.
+      raised,
       ink,
       inkMuted,
       line,
@@ -86,9 +175,11 @@ class BColors extends ThemeExtension<BColors> {
       flag,
       hero,
       onHero,
-      onHeroMuted;
+      onHeroMuted,
+      heroAction,
+      onHeroAction;
 
-  /// Highlighter yellow. Marks things, never used for text.
+  /// Marks things such as stars and the open tab, never used for text.
   final Color accent, onAccent;
 
   /// One colour per chapter. Always shown with the chapter's number or name,
@@ -97,7 +188,10 @@ class BColors extends ThemeExtension<BColors> {
   Color chapter(int id) => chapters[(id - 1) % chapters.length];
 
   /// Light wash of [c] over a card, for selected and marked states.
-  Color tint(Color c) => Color.alphaBlend(c.withValues(alpha: .09), surface);
+  Color tint(Color c) =>
+      Color.alphaBlend(c.withValues(alpha: isDark ? .14 : .09), surface);
+
+  bool get isDark => bg.computeLuminance() < .5;
 
   @override
   BColors copyWith() => this;
@@ -106,9 +200,49 @@ class BColors extends ThemeExtension<BColors> {
   BColors lerp(BColors? other, double t) => t < .5 ? this : other ?? this;
 }
 
+/// The land on the Home screen of the game look.
+class MapColors {
+  const MapColors({
+    required this.sky,
+    required this.far,
+    required this.middle,
+    required this.near,
+    required this.road,
+    required this.stop,
+    required this.onStop,
+    required this.cloud,
+  });
+  static MapColors of(bool dark) => dark ? night : day;
+
+  static const day = MapColors(
+    sky: Color(0xFFCDEBFF),
+    far: Color(0xFFB5E3C0),
+    middle: Color(0xFF96D5A6),
+    near: Color(0xFF7CC792),
+    road: Color(0xFFFFFFFF),
+    stop: Color(0xFFE3E9F7),
+    onStop: Color(0xFF55608C),
+    cloud: Color(0xE6FFFFFF),
+  );
+  static const night = MapColors(
+    sky: Color(0xFF11183A),
+    far: Color(0xFF1C2A5C),
+    middle: Color(0xFF223A63),
+    near: Color(0xFF19304F),
+    road: Color(0xFF3B4A86),
+    stop: Color(0xFF33407A),
+    onStop: Color(0xFFB4BEEC),
+    cloud: Color(0xB3FFFFFF),
+  );
+
+  final Color sky, far, middle, near, road, stop, onStop, cloud;
+  Color get boss => const Color(0xFFFF9CC0);
+}
+
 extension ThemeX on BuildContext {
   BColors get c => Theme.of(this).extension<BColors>()!;
   TextTheme get text => Theme.of(this).textTheme;
+  bool get calm => c.style == AppStyle.calm;
   bool get wide => MediaQuery.sizeOf(this).width >= 900;
   bool get reduceMotion => MediaQuery.disableAnimationsOf(this);
 }
@@ -122,23 +256,79 @@ const monoFamily = [
   'monospace',
 ];
 
-ThemeData buildTheme(Brightness brightness) {
-  final c = brightness == Brightness.light ? BColors.light : BColors.dark;
+/// Gives a button a darker lower edge, like a key that can be pressed.
+ButtonLayerBuilder _ledge(double alpha) =>
+    (context, states, child) => CustomPaint(
+      painter: _LedgePainter(
+        states.contains(WidgetState.disabled) ||
+                states.contains(WidgetState.pressed)
+            ? 0
+            : alpha,
+      ),
+      child: Padding(padding: const EdgeInsets.only(bottom: 4), child: child),
+    );
+
+class _LedgePainter extends CustomPainter {
+  _LedgePainter(this.alpha);
+  final double alpha;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (alpha == 0) return;
+    final all = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      const Radius.circular(18),
+    );
+    canvas.drawDRRect(
+      all,
+      RRect.fromLTRBR(
+        0,
+        0,
+        size.width,
+        size.height - 5,
+        const Radius.circular(18),
+      ),
+      Paint()..color = Colors.black.withValues(alpha: alpha),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_LedgePainter old) => old.alpha != alpha;
+}
+
+ThemeData buildTheme(Brightness brightness, [AppStyle look = AppStyle.map]) {
+  final c = BColors.of(look, brightness);
+  final calm = look == AppStyle.calm;
+  // The game look has rounder, heavier letters.
+  FontWeight weight(FontWeight w) =>
+      !calm && w.value < 600 ? FontWeight.w600 : w;
   TextStyle style(
     double size, [
     FontWeight w = FontWeight.w400,
     double h = 1.45,
   ]) => TextStyle(
+    fontFamily: calm ? 'Instrument Sans' : 'Nunito',
     letterSpacing: 0,
     fontSize: size,
-    fontWeight: w,
+    fontWeight: weight(w),
     height: h,
     color: c.ink,
   );
-  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
-  const minSize = Size(64, 50);
-  const buttonText = TextStyle(
-    fontSize: 16,
+  TextStyle title(double size, double height) => TextStyle(
+    fontFamily: calm ? 'Instrument Sans' : 'Fredoka',
+    letterSpacing: calm ? size * -.025 : 0,
+    fontSize: size,
+    fontWeight: FontWeight.w600,
+    height: height,
+    color: c.ink,
+  );
+  final shape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(calm ? 27 : 18),
+  );
+  const minSize = Size(64, 54);
+  final buttonText = TextStyle(
+    fontFamily: calm ? 'Instrument Sans' : 'Fredoka',
+    fontSize: calm ? 17 : 18,
     fontWeight: FontWeight.w600,
     height: 1.2,
   );
@@ -169,11 +359,11 @@ ThemeData buildTheme(Brightness brightness) {
     splashFactory: InkSparkle.splashFactory,
     extensions: [c],
     textTheme: TextTheme(
-      displaySmall: style(40, FontWeight.w800, 1.1),
-      headlineSmall: style(26, FontWeight.w800, 1.2),
-      titleLarge: style(20, FontWeight.w700, 1.3),
-      titleMedium: style(18, FontWeight.w700, 1.3),
-      titleSmall: style(15, FontWeight.w600, 1.35),
+      displaySmall: title(42, 1.1),
+      headlineSmall: title(calm ? 32 : 28, 1.15),
+      titleLarge: title(calm ? 21 : 22, 1.25),
+      titleMedium: title(calm ? 20 : 21, 1.25),
+      titleSmall: style(16, calm ? FontWeight.w600 : FontWeight.w800, 1.35),
       bodyLarge: style(17, FontWeight.w400, 1.55),
       bodyMedium: style(16, FontWeight.w400, 1.55),
       bodySmall: style(14).copyWith(color: c.inkMuted),
@@ -188,13 +378,14 @@ ThemeData buildTheme(Brightness brightness) {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: style(18, FontWeight.w600, 1.3),
+      titleTextStyle: title(calm ? 18 : 20, 1.3),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: minSize,
         shape: shape,
         textStyle: buttonText,
+        backgroundBuilder: calm ? null : _ledge(.24),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -202,7 +393,12 @@ ThemeData buildTheme(Brightness brightness) {
         minimumSize: minSize,
         shape: shape,
         textStyle: buttonText,
-        side: BorderSide(color: c.inkMuted.withValues(alpha: .6)),
+        side: calm
+            ? BorderSide(color: c.inkMuted.withValues(alpha: .6))
+            : BorderSide(color: c.line, width: 2),
+        backgroundColor: calm ? null : c.surface,
+        foregroundColor: calm ? null : c.ink,
+        backgroundBuilder: calm ? null : _ledge(.12),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
@@ -214,17 +410,33 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: c.surface,
-      indicatorColor: c.tint(c.primary),
+      elevation: 0,
+      indicatorColor: c.accent,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (s) => style(13, FontWeight.w600, 1.2).copyWith(
-          color: s.contains(WidgetState.selected) ? c.primary : c.inkMuted,
+          color: s.contains(WidgetState.selected) ? c.ink : c.inkMuted,
         ),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
         (s) => IconThemeData(
-          color: s.contains(WidgetState.selected) ? c.primary : c.inkMuted,
+          color: s.contains(WidgetState.selected) ? c.onAccent : c.inkMuted,
         ),
       ),
+    ),
+    navigationRailTheme: NavigationRailThemeData(
+      indicatorColor: c.accent,
+      selectedIconTheme: IconThemeData(color: c.onAccent),
+      unselectedIconTheme: IconThemeData(color: c.inkMuted),
+      selectedLabelTextStyle: style(15, FontWeight.w700, 1.2),
+      unselectedLabelTextStyle: style(
+        15,
+        FontWeight.w500,
+        1.2,
+      ).copyWith(color: c.inkMuted),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: c.raised,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: c.surface,
@@ -263,15 +475,15 @@ ThemeData buildTheme(Brightness brightness) {
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: c.bg,
+      backgroundColor: c.raised,
       showDragHandle: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: c.bg,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      backgroundColor: c.raised,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,

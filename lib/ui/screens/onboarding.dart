@@ -5,6 +5,7 @@ import '../../logic/models.dart';
 import '../app_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/style_picker.dart';
 import 'about.dart';
 
 /// First launch: why the app exists, how it works, then three settings that can
@@ -17,7 +18,7 @@ class Onboarding extends StatefulWidget {
 }
 
 class _OnboardingState extends State<Onboarding> {
-  static const last = 4;
+  static const last = 5;
   int step = 0;
 
   void next() {
@@ -30,7 +31,13 @@ class _OnboardingState extends State<Onboarding> {
 
   void finish() {
     final s = AppScope.read(context);
-    s.updateSettings(s.settings.copyWith(onboardingDone: true));
+    s.updateSettings(
+      s.settings.copyWith(
+        onboardingDone: true,
+        // Nothing new for someone who just started.
+        tipsSeen: {...s.settings.tipsSeen, 'style'},
+      ),
+    );
   }
 
   @override
@@ -50,11 +57,16 @@ class _OnboardingState extends State<Onboarding> {
         const _HowItWorks(),
       ),
       2 => (
+        'Pick your style',
+        'The lessons and questions are the same. You can change this in Settings any time.',
+        const StylePicker(),
+      ),
+      3 => (
         'When is your exam?',
         'Your daily plan then fits all the lessons in on time. You can add the date later.',
         ExamDatePicker(settings: settings, onChanged: state.updateSettings),
       ),
-      3 => (
+      4 => (
         'How many questions a day?',
         '20 questions take about 20 minutes.',
         ChoiceList<int>(
@@ -285,7 +297,7 @@ class ChoiceList<T> extends StatelessWidget {
                     ? context.c.tint(context.c.primary)
                     : context.c.surface,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(18),
                   side: BorderSide(
                     color: e.key == value ? context.c.primary : context.c.line,
                     width: e.key == value ? 2 : 1,

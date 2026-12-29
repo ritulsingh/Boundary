@@ -6,6 +6,7 @@ import 'package:boundary/data/voice.dart';
 import 'package:boundary/logic/drills/drill.dart';
 import 'package:boundary/logic/models.dart';
 import 'package:boundary/ui/app.dart';
+import 'package:boundary/ui/screens/briefing.dart';
 import 'package:boundary/ui/screens/drills.dart';
 import 'package:boundary/ui/screens/explainer.dart';
 import 'package:boundary/ui/screens/lesson.dart';
@@ -13,7 +14,9 @@ import 'package:boundary/ui/screens/mock_exam.dart';
 import 'package:boundary/ui/screens/question_detail.dart';
 import 'package:boundary/ui/screens/session.dart';
 import 'package:boundary/ui/screens/settings.dart';
+import 'package:boundary/ui/theme.dart';
 import 'package:boundary/ui/widgets/tour.dart';
+import 'package:boundary/ui/widgets/world_map.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,15 +47,17 @@ class FakeVoice implements Voice {
 
 void main() {
   testWidgets('tour: every step points at something on screen', (tester) async {
-    for (final (w, h) in [
-      (360.0, 640.0),
-      (360.0, 800.0),
-      (390.0, 844.0),
-      (1280.0, 800.0),
+    for (final (w, h, style) in [
+      for (final style in ['map', 'calm']) ...[
+        (360.0, 640.0, style),
+        (360.0, 800.0, style),
+        (390.0, 844.0, style),
+        (1280.0, 800.0, style),
+      ],
     ]) {
       size(tester, w, h);
       final s = await makeState(tester);
-      s.updateSettings(const Settings(onboardingDone: true));
+      s.updateSettings(Settings(onboardingDone: true, style: style));
       await tester.pumpWidget(BoundaryApp(key: UniqueKey(), state: s));
       await tester.pumpAndSettle();
       for (var i = 1; i <= 8; i++) {
@@ -66,7 +71,7 @@ void main() {
           ),
         );
         final hole = (overlay.painter! as TourDim).hole;
-        expect(hole, isNotNull, reason: 'step $i at $w');
+        expect(hole, isNotNull, reason: '$style, step $i at $w');
         // The card must not cover what it explains, where there is room.
         final card = tester.getRect(
           find.descendant(
@@ -75,7 +80,11 @@ void main() {
           ),
         );
         if (h > 640) {
-          expect(card.overlaps(hole!), isFalse, reason: 'step $i at $w');
+          expect(
+            card.overlaps(hole!),
+            isFalse,
+            reason: '$style, step $i at $w',
+          );
         }
         await tester.tap(find.text(i < 8 ? 'Next' : 'Start studying'));
         await tester.pumpAndSettle();
@@ -140,6 +149,12 @@ void main() {
     expect(find.text('How Boundary works'), findsOneWidget);
     await tester.tap(find.text('Continue'));
     await tester.pump();
+    expect(find.text('Pick your style'), findsOneWidget);
+    await tester.tap(find.text('Calm focus'));
+    await tester.pump();
+    expect(s.settings.style, 'calm');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
     expect(find.text('When is your exam?'), findsOneWidget);
     await tester.tap(find.text('Continue'));
     await tester.pump();
@@ -212,6 +227,9 @@ void main() {
     size(tester, 390, 844);
     final s = await makeState(tester);
     await tester.pumpWidget(BoundaryApp(state: s));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Read lesson'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Read lesson'));
     await tester.pumpAndSettle();
     expect(find.text('Lesson 1.1'), findsOneWidget);
@@ -346,6 +364,107 @@ void main() {
     expect(voice.now, isNull);
   });
 
+  testWidgets('settings: both styles, in light and dark, nothing is lost', (
+    tester,
+  ) async {
+    size(tester, 390, 844);
+    final s = await makeState(tester);
+    s.finishLesson('1.1', 1000);
+    await tester.pumpWidget(BoundaryApp(state: s));
+    await tester.pumpAndSettle();
+    AppStyle now() => tester.element(find.byType(Scaffold).last).c.style;
+    expect(now(), AppStyle.map);
+    expect(find.byType(WorldMap), findsOneWidget);
+    await tester.tap(find.byTooltip('Menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Calm focus'));
+    await tester.pumpAndSettle();
+    expect((now(), s.settings.style), (AppStyle.calm, 'calm'));
+    await tester.ensureVisible(find.text('Dark'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    expect((now(), s.settings.theme), (AppStyle.calm, 'dark'));
+    // Saved, and unknown or missing values fall back to the map.
+    expect(Settings.fromJson(s.settings.toJson()).style, 'calm');
+    expect(Settings.fromJson(const {}).style, 'map');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(WorldMap), findsNothing);
+    expect(find.text('1 of 22 lessons read'), findsOneWidget);
+  });
+
+  testWidgets('map: the next lesson is in sight on every phone', (
+    tester,
+  ) async {
+    final s = await makeState(tester);
+    for (final (w, h) in [(320.0, 568.0), (360.0, 640.0), (412.0, 915.0)]) {
+      size(tester, w, h);
+      await tester.pumpWidget(BoundaryApp(key: UniqueKey(), state: s));
+      await tester.pumpAndSettle();
+      final stop = find.bySemanticsLabel(RegExp('^Lesson 1.1.*next lesson'));
+      final tabs = tester.getRect(find.byType(NavigationBar));
+      expect(tester.getRect(stop).bottom, lessThan(tabs.top), reason: '$w');
+      expect(tester.getRect(stop).top, greaterThan(56), reason: '$w');
+      // It never pulls the page back from where someone has scrolled to.
+      await tester.drag(find.byType(WorldMap), const Offset(0, 300));
+      await tester.pumpAndSettle();
+      size(tester, w, h - 40);
+      await tester.pumpAndSettle();
+      expect(find.text('World 1').hitTestable(), findsOneWidget);
+    }
+  });
+
+  testWidgets('map: worlds, stops and a locked boss', (tester) async {
+    size(tester, 390, 1200);
+    final s = await makeState(tester);
+    await tester.pumpWidget(BoundaryApp(state: s));
+    await tester.pumpAndSettle();
+    expect(find.text('World 1'), findsOneWidget);
+    await tester.tap(find.byTooltip('Next world'));
+    await tester.pumpAndSettle();
+    expect(find.text('World 2'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(RegExp('^Boss: .*locked')));
+    await tester.pump();
+    expect(find.textContaining('more lessons in this world'), findsOneWidget);
+    await tester.tap(find.byTooltip('Previous world'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel(RegExp('^Lesson 1.1.*next lesson')));
+    await tester.pumpAndSettle();
+    expect(find.text('Start lesson'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    // The last lesson of a world leads on to the next one.
+    for (final t in bank.chapter(1).topics) {
+      s.finishLesson(t.id, 1000);
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('World 2'), findsOneWidget);
+    await tester.tap(find.byTooltip('Previous world'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel(RegExp('^Boss: .*ready')));
+    await tester.pumpAndSettle();
+    expect(find.byType(BriefingScreen), findsOneWidget);
+  });
+
+  testWidgets('one tap changes between light and dark', (tester) async {
+    size(tester, 390, 844);
+    final s = await makeState(tester);
+    await tester.pumpWidget(BoundaryApp(state: s));
+    await tester.pumpAndSettle();
+    Brightness now() =>
+        Theme.of(tester.element(find.byType(NavigationBar))).brightness;
+    expect(now(), Brightness.light);
+    await tester.tap(find.byTooltip('Dark mode'));
+    await tester.pumpAndSettle();
+    expect((now(), s.settings.theme), (Brightness.dark, 'dark'));
+    await tester.tap(find.byTooltip('Light mode'));
+    await tester.pumpAndSettle();
+    expect((now(), s.settings.theme), (Brightness.light, 'light'));
+  });
+
   testWidgets('a wrong answer can be shown', (tester) async {
     size(tester, 390, 844);
     final s = await makeState(tester);
@@ -450,6 +569,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Review 15 questions'), findsOneWidget);
     expect(find.textContaining('32 are waiting'), findsOneWidget);
+    await tester.ensureVisible(find.text('Start review'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Start review'));
     await tester.pumpAndSettle();
 
@@ -692,7 +813,7 @@ void main() {
     answer = UpdateAnswer.offline;
     await check();
     expect(find.text('Could not check. Are you online?'), findsOneWidget);
-    await tester.tap(find.text('Learn'));
+    await tester.tap(find.text('Learn').last);
     await tester.pumpAndSettle();
     answer = UpdateAnswer.found;
     await check();

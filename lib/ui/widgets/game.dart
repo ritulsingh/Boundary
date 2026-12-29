@@ -15,7 +15,11 @@ class BugPicture extends StatelessWidget {
     required this.color,
     this.size = 72,
     this.beaten = false,
+    this.ink,
   });
+
+  /// Lines and head. On a picture they do not follow the text colour.
+  final Color? ink;
   final Color color;
   final double size;
   final bool beaten;
@@ -24,7 +28,12 @@ class BugPicture extends StatelessWidget {
   Widget build(BuildContext context) => ExcludeSemantics(
     child: CustomPaint(
       size: Size.square(size),
-      painter: _BugPainter(color, context.c.surface, context.c.ink, beaten),
+      painter: _BugPainter(
+        color,
+        ink == null ? context.c.surface : Colors.white,
+        ink ?? context.c.ink,
+        beaten,
+      ),
     ),
   );
 }

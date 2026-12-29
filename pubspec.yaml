@@ -30,6 +30,9 @@ flutter:
   assets:
     - assets/content/exam.config.json
     - assets/content/glossary.json
+    - assets/fonts/Fredoka-OFL.txt
+    - assets/fonts/InstrumentSans-OFL.txt
+    - assets/fonts/Nunito-OFL.txt
     # Runs bin/boundary.dart, which stops the build if the bank breaks a rule.
     - path: assets/content/questions.json
       transformers:
@@ -37,3 +40,13 @@ flutter:
     - path: assets/content/lessons.json
       transformers:
         - package: boundary
+  fonts:
+    - family: Fredoka
+      fonts:
+        - asset: assets/fonts/Fredoka.ttf
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito.ttf
+    - family: Instrument Sans
+      fonts:
+        - asset: assets/fonts/InstrumentSans.ttf

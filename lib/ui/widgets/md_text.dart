@@ -221,6 +221,7 @@ class _Table extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = context.text.bodyMedium!.copyWith(
       fontSize: 15,
+      height: 1.6, // whole pixels keep thin signs sharp
       fontFeatures: tabular,
     );
     return LayoutBuilder(

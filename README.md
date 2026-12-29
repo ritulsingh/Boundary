@@ -7,10 +7,10 @@ I made it for a friend who is preparing for the exam. The goal is one app to lea
 It works offline, needs no account, and keeps your progress on your own device.
 
 <p>
-  <img src="docs/screenshots/home.png" width="200" alt="Home screen with the next step and today's plan">
-  <img src="docs/screenshots/lesson.png" width="200" alt="Lesson on boundary value analysis with a picture of the boundaries">
-  <img src="docs/screenshots/explanation.png" width="200" alt="Explanation after a wrong answer">
-  <img src="docs/screenshots/tour.png" width="200" alt="Guided tour on first launch">
+  <img src="docs/screenshots/home.png" width="200" alt="Home in the Game map style: a road with a stop for every lesson and a boss at the end">
+  <img src="docs/screenshots/question.png" width="200" alt="A practice question in the Game map style">
+  <img src="docs/screenshots/calm.png" width="200" alt="Home in the Calm focus style: days to the exam and the next task">
+  <img src="docs/screenshots/lesson.png" width="200" alt="A lesson in the Calm focus style, dark">
 </p>
 
 ## What is inside
@@ -25,6 +25,7 @@ It works offline, needs no account, and keeps your progress on your own device.
 - **Reviews**: questions you miss come back after 1, 3, 7, 14 and 30 days
 - **A daily plan** that fits the lessons in before your exam date
 - **Exam guides**: how the exam works, a cheat sheet and terms that are easy to confuse
+- **Two styles**: Game map or Calm focus, each in light and dark. Change it in Settings any time
 - **A short welcome and a guided tour** the first time you open the app
 
 ## How to study with it

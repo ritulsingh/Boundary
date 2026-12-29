@@ -16,11 +16,12 @@ class BoundaryApp extends StatelessWidget {
     child: Builder(
       builder: (context) {
         final settings = AppScope.of(context).settings;
+        final style = settings.style == 'calm' ? AppStyle.calm : AppStyle.map;
         return MaterialApp(
           title: 'Boundary',
           debugShowCheckedModeBanner: false,
-          theme: buildTheme(Brightness.light),
-          darkTheme: buildTheme(Brightness.dark),
+          theme: buildTheme(Brightness.light, style),
+          darkTheme: buildTheme(Brightness.dark, style),
           themeMode: switch (settings.theme) {
             'dark' => ThemeMode.dark,
             'auto' => ThemeMode.system,

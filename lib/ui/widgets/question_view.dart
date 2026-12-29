@@ -5,6 +5,7 @@ import '../app_scope.dart';
 import '../screens/explainer.dart';
 import '../screens/lesson.dart';
 import '../theme.dart';
+import 'buddy.dart';
 import 'common.dart';
 import 'md_text.dart';
 
@@ -40,8 +41,100 @@ class OptionTile extends StatelessWidget {
     };
     final selected =
         look == OptionLook.selected || look == OptionLook.wrongPick;
+    final calm = context.calm;
+    final edge = accent ?? c.line;
+    final body = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: calm ? (selected ? accent : null) : edge,
+            borderRadius: BorderRadius.circular(calm ? 17 : 12),
+          ),
+          child: Text(
+            letter,
+            style: context.text.titleSmall!.copyWith(
+              color: calm
+                  ? (selected ? c.bg : accent ?? c.inkMuted)
+                  : accent == null
+                  ? c.ink
+                  : c.surface,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: MdText(
+                  text,
+                  style: context.text.bodyLarge!.copyWith(
+                    fontSize: 18,
+                    height: 1.4,
+                    fontWeight: calm ? FontWeight.w500 : FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (word != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, size: 18, color: accent),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          word,
+                          style: context.text.labelMedium!.copyWith(
+                            color: accent,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              if (note != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    note!,
+                    style: context.text.bodySmall!.copyWith(color: c.ink),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+    final tile = Material(
+      color: accent == null ? c.surface : c.tint(accent),
+      shape: calm
+          ? Border(top: BorderSide(color: c.line))
+          : RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+              side: BorderSide(color: edge, width: 2),
+            ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        focusColor: c.primary.withValues(alpha: .16),
+        child: Padding(
+          padding: calm
+              ? const EdgeInsets.symmetric(horizontal: 6, vertical: 13)
+              : const EdgeInsets.all(12),
+          child: body,
+        ),
+      ),
+    );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.only(bottom: calm ? 0 : 15),
       child: MergeSemantics(
         child: Semantics(
           inMutuallyExclusiveGroup: true,
@@ -49,94 +142,17 @@ class OptionTile extends StatelessWidget {
           enabled: onTap != null,
           child: Opacity(
             opacity: look == OptionLook.dimmed ? .6 : 1,
-            child: Material(
-              color: accent == null ? c.surface : c.tint(accent),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(
-                  color: accent ?? c.line,
-                  width: accent == null ? 1 : 2,
-                ),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: onTap,
-                focusColor: c.primary.withValues(alpha: .16),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        constraints: const BoxConstraints(
-                          minWidth: 30,
-                          minHeight: 30,
-                        ),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: accent,
-                          borderRadius: BorderRadius.circular(15),
-                          border: Border.all(color: accent ?? c.inkMuted),
-                        ),
-                        child: Text(
-                          letter,
-                          style: context.text.labelMedium!.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: accent == null ? c.inkMuted : c.bg,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(top: 2),
-                              child: MdText(
-                                text,
-                                style: context.text.bodyLarge,
-                              ),
-                            ),
-                            if (word != null)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(icon, size: 18, color: accent),
-                                    const SizedBox(width: 6),
-                                    Flexible(
-                                      child: Text(
-                                        word,
-                                        style: context.text.labelMedium!
-                                            .copyWith(
-                                              color: accent,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            if (note != null)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: Text(
-                                  note!,
-                                  style: context.text.bodySmall!.copyWith(
-                                    color: c.ink,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
+            child: calm
+                ? tile
+                : DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(color: edge, offset: const Offset(0, 4)),
+                      ],
+                    ),
+                    child: tile,
                   ),
-                ),
-              ),
-            ),
           ),
         ),
       ),
@@ -166,14 +182,8 @@ class QuestionView extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      MdText(
-        question.stem,
-        style: context.text.bodyLarge!.copyWith(
-          fontSize: 19,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      const SizedBox(height: 20),
+      _Stem(question.stem),
+      SizedBox(height: context.calm ? 22 : 18),
       for (final (i, id) in order.indexed)
         OptionTile(
           letter: 'ABCD'[i],
@@ -189,6 +199,63 @@ class QuestionView extends StatelessWidget {
         ),
     ],
   );
+}
+
+/// The question itself. In the game look the agent asks it.
+class _Stem extends StatelessWidget {
+  const _Stem(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    // Lists, tables and code need the full width and quieter letters.
+    final plain = text.length <= 220 && !text.contains('\n');
+    if (context.calm) {
+      return MdText(
+        text,
+        style: plain
+            ? context.text.headlineSmall!.copyWith(fontSize: 26, height: 1.2)
+            : context.text.bodyLarge!.copyWith(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+              ),
+      );
+    }
+    final asks =
+        plain &&
+        text.length <= 150 &&
+        MediaQuery.textScalerOf(context).scale(10) <= 13;
+    final bubble = Container(
+      width: asks ? null : double.infinity,
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+      decoration: BoxDecoration(
+        color: context.c.surface,
+        borderRadius: BorderRadius.circular(24)
+            .copyWith(bottomLeft: Radius.circular(asks ? 6 : 24)),
+      ),
+      child: MdText(
+        text,
+        style: plain
+            ? context.text.titleLarge!.copyWith(
+                fontSize: 21,
+                fontWeight: FontWeight.w500,
+              )
+            : context.text.bodyLarge!.copyWith(
+                fontSize: 19,
+                fontWeight: FontWeight.w700,
+              ),
+      ),
+    );
+    if (!asks) return bubble;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        const Buddy(),
+        const SizedBox(width: 10),
+        Expanded(child: bubble),
+      ],
+    );
+  }
 }
 
 /// Why the right answer is right, why each other option is wrong, and where it
@@ -226,10 +293,12 @@ class ExplanationPanel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
-                color: context.c.tint(color),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
+                color: context.calm ? null : context.c.tint(color),
+                padding: EdgeInsets.fromLTRB(
+                  context.calm ? 0 : 16,
+                  context.calm ? 16 : 12,
+                  16,
+                  context.calm ? 0 : 12,
                 ),
                 child: Semantics(
                   liveRegion: true,
@@ -254,7 +323,12 @@ class ExplanationPanel extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+                padding: EdgeInsets.fromLTRB(
+                  context.calm ? 0 : 16,
+                  context.calm ? 8 : 14,
+                  context.calm ? 0 : 16,
+                  8,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

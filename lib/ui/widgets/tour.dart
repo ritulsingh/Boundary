@@ -155,7 +155,7 @@ class _TourOverlayState extends State<TourOverlay> {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 420),
       child: Material(
-        color: context.c.surface,
+        color: context.c.raised,
         elevation: 8,
         borderRadius: BorderRadius.circular(18),
         clipBehavior: Clip.antiAlias,

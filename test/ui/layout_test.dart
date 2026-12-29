@@ -34,12 +34,22 @@ import 'package:boundary/ui/screens/victory.dart';
 import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:boundary/logic/games/ticket_machine.dart';
 import 'package:boundary/ui/theme.dart';
+import 'package:boundary/ui/widgets/bottom_tabs.dart';
 import 'package:boundary/ui/widgets/game.dart';
 import 'package:boundary/ui/widgets/question_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'harness.dart';
+
+/// Every look: light, dark and large text in both styles.
+final looks = [
+  for (final s in AppStyle.values) ...[
+    (Brightness.light, 1.0, s),
+    (Brightness.dark, 1.0, s),
+    (Brightness.light, 2.0, s),
+  ],
+];
 
 void main() {
   // An overflow or layout error fails the test by itself.
@@ -156,16 +166,21 @@ void main() {
         final s = await makeState(tester);
         addHistory(s);
         final screen = e.value(s);
-        for (final b in Brightness.values) {
-          await tester.pumpWidget(wrap(s, screen, brightness: b));
+        for (final style in AppStyle.values) {
+          tester.view.physicalSize = const Size(360, 740);
+          for (final b in Brightness.values) {
+            await tester.pumpWidget(
+              wrap(s, screen, brightness: b, style: style),
+            );
+            await settle(tester);
+            await checkA11y(tester);
+          }
+          await tester.pumpWidget(wrap(s, screen, scale: 2, style: style));
           await settle(tester);
-          await checkA11y(tester);
+          tester.view.physicalSize = const Size(1280, 800);
+          await tester.pumpWidget(wrap(s, screen, style: style));
+          await settle(tester);
         }
-        await tester.pumpWidget(wrap(s, screen, scale: 2));
-        await settle(tester);
-        tester.view.physicalSize = const Size(1280, 800);
-        await tester.pumpWidget(wrap(s, screen));
-        await settle(tester);
         handle.dispose();
       });
     }
@@ -175,17 +190,14 @@ void main() {
       final s = await makeState(tester);
       size(tester, 360, 740);
       final m = TicketMachine.of(1);
-      for (final (b, scale) in [
-        (Brightness.light, 1.0),
-        (Brightness.dark, 1.0),
-        (Brightness.light, 2.0),
-      ]) {
+      for (final (b, scale, style) in looks) {
         await tester.pumpWidget(
           wrap(
             s,
             TicketMission(key: UniqueKey(), seed: 1),
             brightness: b,
             scale: scale,
+            style: style,
           ),
         );
         Future<void> press(Finder f) async {
@@ -251,17 +263,14 @@ void main() {
       final s = await makeState(tester);
       size(tester, 360, 740);
       for (final l in lessons.all) {
-        for (final (b, scale) in [
-          (Brightness.light, 1.0),
-          (Brightness.dark, 1.0),
-          (Brightness.light, 2.0),
-        ]) {
+        for (final (b, scale, style) in looks) {
           await tester.pumpWidget(
             wrap(
               s,
               LessonScreen(key: UniqueKey(), topic: l.topic),
               brightness: b,
               scale: scale,
+              style: style,
             ),
           );
           for (var i = 0; i <= l.sections.length + 1; i++) {
@@ -288,11 +297,7 @@ void main() {
               ...e.scenes.where((s) => s.isQuestion),
             ]),
       ];
-      for (final (b, scale) in [
-        (Brightness.light, 1.0),
-        (Brightness.dark, 1.0),
-        (Brightness.light, 2.0),
-      ]) {
+      for (final (b, scale, style) in looks) {
         for (final e in asks) {
           await tester.pumpWidget(
             wrap(
@@ -300,6 +305,7 @@ void main() {
               ExplainerScreen(key: UniqueKey(), explainers: [e]),
               brightness: b,
               scale: scale,
+              style: style,
             ),
           );
           await tester.pumpAndSettle();
@@ -318,17 +324,13 @@ void main() {
     testWidgets('first launch: intro, setup and tour', (tester) async {
       final handle = tester.ensureSemantics();
       final s = await makeState(tester);
-      for (final (theme, scale) in [
-        ('light', 1.0),
-        ('dark', 1.0),
-        ('light', 2.0),
-      ]) {
+      for (final (b, scale, style) in looks) {
         size(tester, 360, 740);
         tester.platformDispatcher.textScaleFactorTestValue = scale;
-        s.updateSettings(Settings(theme: theme));
+        s.updateSettings(Settings(theme: b.name, style: style.name));
         await tester.pumpWidget(BoundaryApp(key: UniqueKey(), state: s));
         for (final next in [
-          for (var i = 0; i < 4; i++) 'Continue',
+          for (var i = 0; i < 5; i++) 'Continue',
           'Show me around',
           for (var i = 0; i < 7; i++) 'Next',
           'Start studying',
@@ -346,52 +348,68 @@ void main() {
       handle.dispose();
     });
 
-    for (final empty in [true, false]) {
-      testWidgets('all tabs, ${empty ? 'empty' : 'with history'}', (
-        tester,
-      ) async {
-        final handle = tester.ensureSemantics();
-        size(tester, 360, 740);
-        final s = await makeState(tester);
-        if (!empty) addHistory(s);
-        if (!empty) {
-          s.updater = AppUpdater()
-            ..version = '0.1.12'
-            ..phase = UpdatePhase.ready;
-        }
-        for (final theme in ['light', 'dark']) {
-          s.updateSettings(
-            s.settings.copyWith(theme: theme, examDate: '2027-02-01'),
-          );
-          await tester.pumpWidget(BoundaryApp(key: ValueKey(theme), state: s));
+    for (final (empty, style) in [
+      for (final e in [true, false])
+        for (final s in AppStyle.values) (e, s),
+    ]) {
+      testWidgets(
+        'all tabs, ${style.name}, ${empty ? 'empty' : 'with history'}',
+        (tester) async {
+          final handle = tester.ensureSemantics();
+          size(tester, 360, 740);
+          final s = await makeState(tester);
+          if (!empty) addHistory(s);
+          if (!empty) {
+            s.updater = AppUpdater()
+              ..version = '0.1.12'
+              ..phase = UpdatePhase.ready;
+          }
+          for (final theme in ['light', 'dark']) {
+            s.updateSettings(
+              s.settings.copyWith(
+                theme: theme,
+                style: style.name,
+                examDate: '2027-02-01',
+              ),
+            );
+            await tester.pumpWidget(
+              BoundaryApp(key: ValueKey(theme), state: s),
+            );
+            for (final tab in [
+              'Home',
+              'Learn',
+              'Practice',
+              'Mock',
+              'Progress',
+            ]) {
+              await tester.tap(
+                find.descendant(
+                  of: find.byType(BottomTabs),
+                  matching: find.text(tab),
+                ),
+              );
+              await tester.pumpAndSettle();
+              await checkA11y(tester);
+            }
+          }
+          tester.platformDispatcher.textScaleFactorTestValue = 2;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
           for (final tab in ['Home', 'Learn', 'Practice', 'Mock', 'Progress']) {
             await tester.tap(
               find.descendant(
-                of: find.byType(NavigationBar),
+                of: find.byType(BottomTabs),
                 matching: find.text(tab),
               ),
             );
             await tester.pumpAndSettle();
-            await checkA11y(tester);
           }
-        }
-        tester.platformDispatcher.textScaleFactorTestValue = 2;
-        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-        for (final tab in ['Home', 'Learn', 'Practice', 'Mock', 'Progress']) {
-          await tester.tap(
-            find.descendant(
-              of: find.byType(NavigationBar),
-              matching: find.text(tab),
-            ),
-          );
+          tester.platformDispatcher.clearTextScaleFactorTestValue();
+          tester.view.physicalSize = const Size(1280, 800);
           await tester.pumpAndSettle();
-        }
-        tester.platformDispatcher.clearTextScaleFactorTestValue();
-        tester.view.physicalSize = const Size(1280, 800);
-        await tester.pumpAndSettle();
-        expect(find.byType(NavigationRail), findsOneWidget);
-        handle.dispose();
-      });
+          expect(find.byType(NavigationRail), findsOneWidget);
+          handle.dispose();
+        },
+      );
     }
   });
 }

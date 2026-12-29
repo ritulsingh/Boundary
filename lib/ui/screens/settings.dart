@@ -9,6 +9,7 @@ import '../../logic/models.dart';
 import '../app_scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/style_picker.dart';
 import 'about.dart';
 import 'onboarding.dart';
 
@@ -149,6 +150,21 @@ class SettingsScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Settings')),
       body: PageBody(
         children: [
+          Text('App style', style: context.text.titleMedium),
+          const SizedBox(height: 2),
+          Text(
+            'Same lessons and progress. Change it any time.',
+            style: context.text.bodySmall,
+          ),
+          const SizedBox(height: 12),
+          const StylePicker(),
+          const SizedBox(height: 22),
+          choice('Light or dark', s.theme, const {
+            'light': 'Light',
+            'dark': 'Dark',
+            'auto': 'Same as phone',
+          }, (v) => update(s.copyWith(theme: v))),
+          const SizedBox(height: 4),
           Text('Exam date', style: context.text.titleSmall),
           const SizedBox(height: 8),
           ExamDatePicker(settings: s, onChanged: update),
@@ -163,11 +179,6 @@ class SettingsScreen extends StatelessWidget {
             TimeMode.extended:
                 '${state.config.extendedDurationMinutes} min (non-native)',
           }, (v) => update(s.copyWith(timeMode: v))),
-          choice('Theme', s.theme, const {
-            'light': 'Light',
-            'dark': 'Dark',
-            'auto': 'Same as phone',
-          }, (v) => update(s.copyWith(theme: v))),
           choice('Show explanations', s.explanationsAlways, const {
             true: 'Always',
             false: 'Only when wrong',
