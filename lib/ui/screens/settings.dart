@@ -178,6 +178,12 @@ class SettingsScreen extends StatelessWidget {
             value: s.soundAndHaptics,
             onChanged: (v) => update(s.copyWith(soundAndHaptics: v)),
           ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Voice in the explainers'),
+            value: s.narration,
+            onChanged: (v) => update(s.copyWith(narration: v)),
+          ),
           const SectionTitle('Your progress'),
           Text(
             'Everything stays on this device. Export a file to back it up or move it to another one.',

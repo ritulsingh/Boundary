@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../logic/models.dart';
+import '../app_scope.dart';
+import '../screens/explainer.dart';
 import '../screens/lesson.dart';
 import '../theme.dart';
 import 'common.dart';
@@ -290,6 +292,19 @@ class ExplanationPanel extends StatelessWidget {
                     const SizedBox(height: 14),
                     Text(question.reference, style: context.text.bodySmall),
                     const SizedBox(height: 4),
+                    if (AppScope.read(context).lessons.explainerFor(question)
+                        case final e? when !right)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: FilledButton.icon(
+                          onPressed: () => push<void>(
+                            context,
+                            ExplainerScreen(explainers: [e]),
+                          ),
+                          icon: const Icon(Icons.play_arrow_rounded),
+                          label: const Text('Show me why'),
+                        ),
+                      ),
                     TextButton.icon(
                       onPressed: () => openLesson(context, question),
                       icon: const Icon(Icons.menu_book_outlined, size: 18),

@@ -1,10 +1,16 @@
+import 'dart:async';
+
 import 'package:boundary/data/update_check.dart';
 import 'package:boundary/data/app_updater.dart';
+import 'package:boundary/data/voice.dart';
 import 'package:boundary/logic/drills/drill.dart';
 import 'package:boundary/logic/models.dart';
 import 'package:boundary/ui/app.dart';
 import 'package:boundary/ui/screens/drills.dart';
+import 'package:boundary/ui/screens/explainer.dart';
+import 'package:boundary/ui/screens/lesson.dart';
 import 'package:boundary/ui/screens/mock_exam.dart';
+import 'package:boundary/ui/screens/question_detail.dart';
 import 'package:boundary/ui/screens/session.dart';
 import 'package:boundary/ui/screens/settings.dart';
 import 'package:boundary/ui/widgets/tour.dart';
@@ -13,6 +19,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'harness.dart';
+
+/// Says a text until [end].
+class FakeVoice implements Voice {
+  String? now;
+  Completer<void>? _saying;
+
+  @override
+  Future<void> say(String text) {
+    end();
+    now = text;
+    return (_saying = Completer()).future;
+  }
+
+  void end() {
+    now = null;
+    _saying?.complete();
+    _saying = null;
+  }
+
+  @override
+  Future<void> stop() async => end();
+}
 
 void main() {
   testWidgets('tour: every step points at something on screen', (tester) async {
@@ -216,6 +244,161 @@ void main() {
     await tester.tap(find.text('Learn').last);
     await tester.pumpAndSettle();
     expect(find.textContaining('1 of 22 lessons read'), findsOneWidget);
+  });
+
+  testWidgets('watch a lesson: plays on, pauses, ends', (tester) async {
+    size(tester, 390, 844);
+    final s = await makeState(tester);
+    final scenes = [for (final e in lessons['1.1']!.explainers) ...e.scenes]
+        .where((s) => !s.isQuestion)
+        .toList();
+    await tester.pumpWidget(wrap(s, const LessonScreen(topic: '1.1')));
+    await tester.tap(find.text('Watch it first'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text(scenes[0].caption), findsOneWidget);
+    // The next scene comes by itself.
+    await tester.pump(scenes[0].time);
+    await tester.pump();
+    expect(find.text(scenes[1].caption), findsOneWidget);
+    await tester.tap(find.byTooltip('Pause'));
+    await tester.pump();
+    await tester.pump(const Duration(minutes: 1));
+    expect(find.text(scenes[1].caption), findsOneWidget);
+    await tester.tap(find.byTooltip('Play'));
+    await tester.pump();
+    await tester.tap(find.text('Next'));
+    await tester.pump();
+    await tester.tap(find.text('Back'));
+    await tester.pump();
+    expect(find.text(scenes[1].caption), findsOneWidget);
+    for (var i = 1; i < scenes.length; i++) {
+      await tester.tap(find.text('Next'));
+      await tester.pump();
+    }
+    // The question at the end waits for an answer.
+    await tester.pump(const Duration(minutes: 1));
+    expect(find.text('Your turn'), findsOneWidget);
+    expect(find.byTooltip('Pause'), findsNothing);
+    await tester.tap(find.text('Confirmation testing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not quite'), findsOneWidget);
+    expect(find.byTooltip('Watch again'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start lesson'), findsOneWidget);
+  });
+
+  testWidgets('voice: waits for the end, questions, on and off', (
+    tester,
+  ) async {
+    size(tester, 390, 844);
+    final s = await makeState(tester);
+    final voice = s.voice = FakeVoice();
+    const a = Scene('hunt', 'One', 'The first sentence of this test.');
+    const ask = Scene('ask', 'Which one? | +This | That', 'Because it is so.');
+    const b = Scene('hunt', 'Two', 'The last sentence of this test.');
+    await tester.pumpWidget(
+      wrap(
+        s,
+        const ExplainerScreen(
+          explainers: [
+            Explainer('1.1.1', 'Test', [a, ask, b]),
+          ],
+        ),
+      ),
+    );
+    expect(voice.now, a.caption);
+    // The picture is over, the voice is not.
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pump();
+    expect(find.text(a.caption), findsOneWidget);
+    // Pausing stops the voice, playing starts the sentence again.
+    await tester.tap(find.byTooltip('Pause'));
+    await tester.pump();
+    expect(voice.now, isNull);
+    await tester.tap(find.byTooltip('Play'));
+    await tester.pump();
+    expect(voice.now, a.caption);
+    voice.end();
+    await tester.pumpAndSettle();
+    expect(voice.now, 'Your turn. Which one?');
+    voice.end();
+    await tester.pump(const Duration(minutes: 1));
+    await tester.tap(find.text('This'));
+    await tester.pump();
+    expect(voice.now, 'Right! Because it is so.');
+    // An answer plays on by itself.
+    await tester.pump(const Duration(seconds: 30));
+    voice.end();
+    await tester.pump();
+    await tester.pump();
+    expect(voice.now, b.caption);
+    await tester.tap(find.byTooltip('Turn the voice off'));
+    await tester.pump();
+    expect((voice.now, s.settings.narration), (null, false));
+    expect(Settings.fromJson(s.settings.toJson()).narration, isFalse);
+    await tester.tap(find.byTooltip('Turn the voice on'));
+    await tester.pump();
+    expect(voice.now, b.caption);
+    // Leaving the screen stops it.
+    await tester.pumpWidget(const SizedBox());
+    expect(voice.now, isNull);
+  });
+
+  testWidgets('a wrong answer can be shown', (tester) async {
+    size(tester, 390, 844);
+    final s = await makeState(tester);
+    final q = bank.questions.firstWhere((q) => q.lo == '4.2.2');
+    final other = bank.questions.firstWhere(
+      (q) => lessons.explainerFor(q) == null,
+    );
+    final order = [for (final o in q.options) o.id];
+    final wrong = order.firstWhere((id) => id != q.correct);
+    for (final (question, chosen, shown) in [
+      (q, q.correct, false),
+      (q, wrong, true),
+      (other, null, false),
+    ]) {
+      await tester.pumpWidget(
+        wrap(
+          s,
+          QuestionDetail(
+            key: UniqueKey(),
+            question: question,
+            order: order,
+            chosen: chosen,
+          ),
+        ),
+      );
+      expect(
+        find.text('Show me why', skipOffstage: false),
+        shown ? findsOneWidget : findsNothing,
+      );
+      if (!shown) continue;
+      await tester.ensureVisible(find.text('Show me why'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Show me why'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Boundary values'), findsOneWidget);
+    }
+  });
+
+  testWidgets('watch a lesson: reduced motion waits for you', (tester) async {
+    size(tester, 390, 844);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final s = await makeState(tester);
+    final e = lessons['1.1']!.explainers.first;
+    await tester.pumpWidget(wrap(s, ExplainerScreen(explainers: [e])));
+    await tester.pump(const Duration(minutes: 1));
+    expect(find.text(e.scenes[0].caption), findsOneWidget);
+    expect(find.byTooltip('Pause'), findsNothing);
+    await tester.tap(find.text('Next'));
+    await tester.pump();
+    expect(find.text(e.scenes[1].caption), findsOneWidget);
   });
 
   testWidgets('a wrong answer leads to the right part of the lesson', (

@@ -16,6 +16,7 @@ import 'package:boundary/ui/screens/boundary_game.dart';
 import 'package:boundary/ui/screens/briefing.dart';
 import 'package:boundary/ui/screens/bug_hunt.dart';
 import 'package:boundary/ui/screens/drills.dart';
+import 'package:boundary/ui/screens/explainer.dart';
 import 'package:boundary/ui/screens/glossary.dart';
 import 'package:boundary/ui/screens/lesson.dart';
 import 'package:boundary/ui/screens/mock_exam.dart';
@@ -33,6 +34,7 @@ import 'package:boundary/ui/screens/victory.dart';
 import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:boundary/logic/games/ticket_machine.dart';
 import 'package:boundary/ui/theme.dart';
+import 'package:boundary/ui/widgets/game.dart';
 import 'package:boundary/ui/widgets/question_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -67,6 +69,9 @@ void main() {
       'drills list': (_) => const DrillsScreen(),
       for (final topic in ['1.4', '4.2', '4.3', '5.1', '5.5'])
         'lesson $topic': (_) => LessonScreen(topic: topic),
+      for (final topic in ['1.3', '4.2'])
+        'explainer $topic': (_) =>
+            ExplainerScreen(explainers: lessons[topic]!.explainers),
       for (final g in lessons.guides)
         'guide ${g.id}': (_) => GuideScreen(guide: g),
       'glossary': (_) => const GlossaryScreen(),
@@ -218,7 +223,7 @@ void main() {
             }
             await press(find.byType(OptionTile).first);
           }
-          await press(find.byType(FilledButton));
+          await press(find.byType(FilledButton).last);
         }
         await age(m.bug);
         await press(find.text('Open it'));
@@ -234,7 +239,7 @@ void main() {
             }
             await press(find.byType(OptionTile).first);
           }
-          await press(find.byType(FilledButton));
+          await press(find.byType(FilledButton).last);
         }
         expect(find.textContaining('of 10 checks right'), findsOneWidget);
       }
@@ -267,6 +272,44 @@ void main() {
             }
           }
           expect(find.text('Test yourself'), findsOneWidget);
+        }
+      }
+      handle.dispose();
+    });
+
+    testWidgets('every question in the explainers', (tester) async {
+      final handle = tester.ensureSemantics();
+      final s = await makeState(tester);
+      size(tester, 360, 740);
+      final asks = [
+        for (final l in lessons.all)
+          for (final e in l.explainers)
+            Explainer(e.objective, e.title, [
+              ...e.scenes.where((s) => s.isQuestion),
+            ]),
+      ];
+      for (final (b, scale) in [
+        (Brightness.light, 1.0),
+        (Brightness.dark, 1.0),
+        (Brightness.light, 2.0),
+      ]) {
+        for (final e in asks) {
+          await tester.pumpWidget(
+            wrap(
+              s,
+              ExplainerScreen(key: UniqueKey(), explainers: [e]),
+              brightness: b,
+              scale: scale,
+            ),
+          );
+          await tester.pumpAndSettle();
+          if (scale == 1) await checkA11y(tester);
+          await tester.ensureVisible(find.byType(OptionTile).first);
+          await tester.pumpAndSettle();
+          await tester.tap(find.byType(OptionTile).first);
+          await tester.pumpAndSettle();
+          expect(find.byType(Verdict), findsOneWidget);
+          if (scale == 1) await checkA11y(tester);
         }
       }
       handle.dispose();

@@ -9,6 +9,7 @@ import '../widgets/common.dart';
 import '../widgets/md_text.dart';
 import '../widgets/tour.dart';
 import 'drills.dart';
+import 'explainer.dart';
 import 'session.dart';
 
 /// Opens the lesson at the part that covers [question].
@@ -28,6 +29,27 @@ const _drills = {
   '4.3': [DrillType.codeCoverage],
   '5.1': [DrillType.threePoint, DrillType.ratio, DrillType.prioritisation],
 };
+
+/// Opens the moving pictures of a lesson or of one part.
+class _Watch extends StatelessWidget {
+  const _Watch(this.explainers, {required this.title});
+  final List<Explainer> explainers;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final time = explainers.fold(Duration.zero, (sum, e) => sum + e.time);
+    final s = time.inSeconds;
+    return LinkPanel(
+      icon: Icons.play_arrow_rounded,
+      color: context.c.chapter(4),
+      title: title,
+      subtitle:
+          'Moving pictures, ${s < 60 ? 'under 1 min' : 'about ${(s / 60).round()} min'}',
+      onTap: () => push<void>(context, ExplainerScreen(explainers: explainers)),
+    );
+  }
+}
 
 /// Text in one scroll view, with a bar that shows how far you are.
 class _Reader extends StatefulWidget {
@@ -267,6 +289,8 @@ class _LessonScreenState extends State<LessonScreen> {
         'lesson',
         'Each lesson comes in short parts. At the end you get the key points, and “Test yourself” asks you 5 questions.',
       ),
+      if (lesson.explainers.isNotEmpty)
+        _Watch(lesson.explainers, title: 'Watch it first'),
       const SectionTitle('In this lesson'),
       for (final (i, s) in lesson.sections.indexed)
         Panel(
@@ -310,6 +334,8 @@ class _LessonScreenState extends State<LessonScreen> {
         _ => 'For the exam: be able to do this (K3)',
       }, style: context.text.bodySmall),
       const SizedBox(height: 14),
+      if (lesson.explainer(s.objective) case final e?)
+        _Watch([e], title: 'Watch: ${e.title}'),
       for (final (i, body) in cards.indexed)
         if (body.trim().isNotEmpty)
           Panel(

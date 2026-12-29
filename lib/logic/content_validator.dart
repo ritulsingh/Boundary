@@ -123,6 +123,31 @@ List<String> validateLessons(
   for (final l in lessons.all) {
     if (l.summary.trim().isEmpty) problems.add('${l.topic}: no summary');
     if (l.keyPoints.length < 2) problems.add('${l.topic}: needs key points');
+    if (l.explainers.isEmpty) problems.add('${l.topic}: needs an explainer');
+    for (final e in l.explainers) {
+      if (!l.sections.any((s) => s.objective == e.objective)) {
+        problems.add('Explainer ${e.objective}: no such section');
+      }
+      if (e.scenes.length < 2) {
+        problems.add('Explainer ${e.objective}: needs two scenes');
+      }
+      if (!e.scenes.any((s) => s.isQuestion)) {
+        problems.add('Explainer ${e.objective}: needs a question');
+      }
+      for (final s in e.scenes) {
+        final options = [if (s.isQuestion) ...s.options];
+        if (s.isQuestion &&
+            (options.length < 2 ||
+                options.length > 4 ||
+                options.where((o) => o.right).length != 1 ||
+                {for (final o in options) o.text}.length != options.length)) {
+          problems.add('Explainer ${e.objective}: question "${s.source}"');
+        }
+        if (s.caption.length < 20 || s.caption.length > 150) {
+          problems.add('Explainer ${e.objective}: caption "${s.caption}"');
+        }
+      }
+    }
     for (final s in l.sections) {
       if (!taught.add(s.objective)) {
         problems.add('${s.objective}: taught twice');

@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' show Canvas, PictureRecorder;
 
 import 'package:boundary/logic/content_validator.dart';
 import 'package:boundary/logic/drills/coverage_drills.dart';
@@ -8,6 +10,10 @@ import 'package:boundary/logic/drills/partition_drills.dart';
 import 'package:boundary/logic/mock_generator.dart';
 import 'package:boundary/logic/models.dart';
 import 'package:boundary/ui/widgets/diagrams.dart';
+import 'package:boundary/ui/theme.dart';
+import 'package:boundary/ui/widgets/stage.dart';
+import 'package:flutter/painting.dart' show TextStyle;
+import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> read(String name) =>
@@ -77,6 +83,40 @@ void main() {
         );
       }
     }
+  });
+
+  test('every explainer scene can be drawn and read', () async {
+    // The test font is far wider than a real one.
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final fonts = Directory(
+      '${Platform.environment['FLUTTER_ROOT']}'
+      '/bin/cache/artifacts/material_fonts',
+    );
+    final loader = FontLoader('Roboto');
+    for (final f in ['Roboto-Medium.ttf', 'Roboto-Bold.ttf']) {
+      loader.addFont(
+        File('${fonts.path}/$f').readAsBytes().then(ByteData.sublistView),
+      );
+    }
+    await loader.load();
+    final small = <String>[];
+    for (final l in Lessons.fromJson(read('lessons.json')).all) {
+      for (final e in l.explainers) {
+        for (final s in e.scenes.where((s) => !s.isQuestion)) {
+          for (final t in [0.0, .13, .37, .5, .81, 1.0]) {
+            final canvas = Canvas(PictureRecorder());
+            StagePainter(
+              s,
+              t,
+              BColors.light,
+              const TextStyle(fontFamily: 'Roboto'),
+              tooSmall: small,
+            ).paint(canvas, stageSize);
+          }
+        }
+      }
+    }
+    expect(small.toSet(), isEmpty);
   });
 
   test('exam questions per topic', () {

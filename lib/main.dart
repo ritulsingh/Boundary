@@ -8,6 +8,7 @@ import 'data/app_updater.dart';
 import 'data/db_open.dart';
 import 'data/progress_store.dart';
 import 'data/update_check.dart';
+import 'data/voice.dart';
 import 'logic/models.dart';
 import 'state/app_state.dart';
 import 'ui/app.dart';
@@ -15,6 +16,7 @@ import 'ui/app.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final state = await loadApp();
+  state.voice = PhoneVoice();
   final updater = state.updater = AppUpdater();
   runApp(BoundaryApp(state: state));
   // Only the Android app is handed out as a file.

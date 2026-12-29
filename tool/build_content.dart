@@ -129,6 +129,26 @@ Iterable<(List<String>, List<String>)> blocks(File f) sync* {
   }
 }
 
+/// Explainers by topic, in the order of the file.
+Map<String, List<Map<String, dynamic>>> parseExplainers(File f) {
+  final found = <String, List<Map<String, dynamic>>>{};
+  for (final (head, lines) in blocks(f)) {
+    if (head.length != 2) fail('Explainer ${head.first}: "objective | title"');
+    (found[head[0].substring(0, 3)] ??= []).add({
+      'objective': head[0],
+      'title': head[1],
+      'scenes': [
+        for (final line in lines.where((l) => l.trim().isNotEmpty))
+          if (RegExp(r'^([a-z]+) (.+) ~ (.+)$').firstMatch(line) case final m?)
+            {'kind': m[1], 'source': m[2], 'caption': m[3]}
+          else
+            fail('Explainer ${head.first}: bad scene "$line"'),
+      ],
+    });
+  }
+  return found;
+}
+
 Map<String, dynamic> parseLesson(List<String> head, List<String> lines) {
   if (head.length != 2) fail('Lesson ${head.first}: needs "topic | summary"');
   final sections = <Map<String, dynamic>>[];
@@ -225,12 +245,16 @@ void main() {
           fail('Bad glossary line: $line'),
     ],
   };
+  final explainers = parseExplainers(File('content/lessons/explainers.txt'));
   final lessons = {
     'contentVersion': version,
     'lessons': [
       for (var c = 1; c <= chapters.length; c++)
         for (final (head, body) in blocks(File('content/lessons/ch$c.txt')))
-          parseLesson(head, body),
+          {
+            ...parseLesson(head, body),
+            'explainers': ?explainers.remove(head[0]),
+          },
     ],
     'guides': [
       for (final (head, body) in blocks(File('content/lessons/guides.txt')))
@@ -243,6 +267,7 @@ void main() {
     ],
   };
   final problems = [
+    for (final topic in explainers.keys) 'Explainer: no lesson $topic',
     ...validateQuestions(
       questions,
       config.chapterMinimums,

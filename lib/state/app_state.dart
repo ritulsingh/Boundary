@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../data/app_updater.dart';
 import '../data/progress.dart';
 import '../data/progress_store.dart';
+import '../data/voice.dart';
 import '../logic/analytics.dart';
 import '../logic/dates.dart';
 import '../logic/drills/drill.dart';
@@ -60,6 +61,9 @@ class AppState extends ChangeNotifier {
 
   /// Set when an exam ran out of time while the app was closed.
   String? justTimedOut;
+
+  /// Reads the explainers aloud. Null where there is no voice.
+  Voice? voice;
 
   /// Brings new versions of the app. Null where a store does that.
   AppUpdater? updater;

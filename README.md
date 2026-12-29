@@ -16,6 +16,7 @@ It works offline, needs no account, and keeps your progress on your own device.
 ## What is inside
 
 - **22 lessons** that cover all 64 learning objectives, with worked examples and exam traps
+- **Animated explainers** in every lesson: short moving pictures with a voice and small questions, also after a wrong answer ("Show me why")
 - **260 practice questions** that explain why each option is right or wrong
 - **Mock exams** with 40 questions and a clock, drawn to match the official exam structure
 - **Bug Hunt**: a map of the syllabus with a boss bug in every chapter, points and ranks, five mini-games, and Bug City, a small 2.5D world where you test a ticket machine, report the bug and test the fix

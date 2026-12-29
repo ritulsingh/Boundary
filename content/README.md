@@ -59,6 +59,34 @@ valid, `-` is invalid and `*` marks a boundary value.
 `lessons/guides.txt` holds the pages about the whole exam:
 `# id | Title | Summary`, then the text in parts that start with "### ".
 
+## Explainer format
+
+`lessons/explainers.txt` holds the moving pictures. Every topic needs at least
+one, and an objective can have one.
+
+```
+# 4.2.2 | Title
+kind picture ~ One or two sentences, 20 to 150 characters.
+```
+
+| Kind | Picture |
+| --- | --- |
+| `chain`, `bug` | `Name: detail \| Name: detail`, steps that a ball or a growing bug walks along |
+| `cards` | `+good \| -bad \| neutral` |
+| `versus` | `Left: detail \| Right: detail` |
+| `talk` | `Who: words \| Who: words` |
+| `sum` | `line \| line \| result` |
+| `bars` | `Name: 9 bugs \| Name: 3 bugs` |
+| `line` | `-Too low=7..9 \| +Accepted=10..12 ; 9 10`, partitions, then test values |
+| `table` | `Member: Y N \| Discount: 10% 0%`, the last row holds the results |
+| `states` | `Open \| Closed ; close>2 \| lock>x`, `x` is a refused event |
+| `code` | `yes,no ; Statements: 100 \| Branches: 100` |
+| `pyramid`, `grid` | `Name: detail \| Name: detail` |
+| `hunt` | the words on the sign |
+| `ask` | `Question \| +right \| wrong \| wrong`, the sentence explains the answer. Every explainer needs one |
+
+A test draws every scene and fails if a text does not fit.
+
 **No lesson has been reviewed yet** by someone who passed CTFL.
 
 ## Rules

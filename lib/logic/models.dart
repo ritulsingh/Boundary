@@ -274,25 +274,94 @@ class LessonSection {
 
 int _minutes(String text) => (text.split(RegExp(r'\s+')).length / 170).ceil();
 
+/// One moving picture with a sentence about it. The stage draws [source].
+class Scene {
+  const Scene(this.kind, this.source, this.caption);
+
+  factory Scene.fromJson(Map<String, dynamic> j) =>
+      Scene(j['kind'] as String, j['source'] as String, j['caption'] as String);
+
+  final String kind;
+  final String source;
+  final String caption;
+
+  /// A question for the reader instead of a picture. The [source] is
+  /// "Question | +right | wrong | wrong", and the caption explains the answer.
+  bool get isQuestion => kind == 'ask';
+  String get question => source.split(' | ').first;
+  Iterable<({String text, bool right})> get options => source
+      .split(' | ')
+      .skip(1)
+      .map(
+        (o) => o.startsWith('+')
+            ? (text: o.substring(1), right: true)
+            : (text: o, right: false),
+      );
+
+  /// How long the picture moves.
+  Duration get motion => const Duration(milliseconds: 3600);
+
+  /// With time to read the caption and to look at the finished picture.
+  Duration get time =>
+      Duration(milliseconds: max(6000, 2500 + caption.length * 60));
+}
+
+/// Explains one learning objective with a few scenes.
+class Explainer {
+  const Explainer(this.objective, this.title, this.scenes);
+
+  factory Explainer.fromJson(Map<String, dynamic> j) =>
+      Explainer(j['objective'] as String, j['title'] as String, [
+        for (final s in j['scenes'] as List)
+          Scene.fromJson((s as Map).cast<String, dynamic>()),
+      ]);
+
+  final String objective;
+  final String title;
+  final List<Scene> scenes;
+
+  Duration get time => scenes.fold(Duration.zero, (sum, s) => sum + s.time);
+}
+
 /// Teaches one syllabus topic.
 class Lesson {
-  Lesson(this.topic, this.summary, this.sections, this.keyPoints);
+  Lesson(
+    this.topic,
+    this.summary,
+    this.sections,
+    this.keyPoints, [
+    this.explainers = const [],
+  ]);
 
-  factory Lesson.fromJson(Map<String, dynamic> j) =>
-      Lesson(j['topic'] as String, j['summary'] as String, [
-        for (final s in j['sections'] as List)
-          LessonSection(
-            s['objective'] as String,
-            s['kLevel'] as int,
-            s['title'] as String,
-            s['body'] as String,
-          ),
-      ], (j['keyPoints'] as List).cast<String>());
+  factory Lesson.fromJson(Map<String, dynamic> j) => Lesson(
+    j['topic'] as String,
+    j['summary'] as String,
+    [
+      for (final s in j['sections'] as List)
+        LessonSection(
+          s['objective'] as String,
+          s['kLevel'] as int,
+          s['title'] as String,
+          s['body'] as String,
+        ),
+    ],
+    (j['keyPoints'] as List).cast<String>(),
+    [
+      for (final e in (j['explainers'] as List?) ?? const [])
+        Explainer.fromJson((e as Map).cast<String, dynamic>()),
+    ],
+  );
 
   final String topic;
   final String summary;
   final List<LessonSection> sections;
   final List<String> keyPoints;
+
+  /// In the order of the sections.
+  final List<Explainer> explainers;
+
+  Explainer? explainer(String objective) =>
+      explainers.where((e) => e.objective == objective).firstOrNull;
 
   int get chapter => int.parse(topic.split('.').first);
 
@@ -339,6 +408,7 @@ class Lessons {
   final Map<String, Lesson> _byTopic;
 
   Lesson? operator [](String topic) => _byTopic[topic];
+  Explainer? explainerFor(Question q) => this[q.topic]?.explainer(q.lo ?? '');
   Guide? guide(String id) => guides.where((g) => g.id == id).firstOrNull;
 }
 
@@ -376,6 +446,7 @@ class Settings {
     this.theme = 'light',
     this.explanationsAlways = true,
     this.soundAndHaptics = false,
+    this.narration = true,
     this.onboardingDone = false,
     this.tourDone = false,
     this.tipsSeen = const {},
@@ -394,6 +465,7 @@ class Settings {
     },
     explanationsAlways: j['explanations'] != 'wrongOnly',
     soundAndHaptics: j['soundAndHaptics'] as bool? ?? false,
+    narration: j['narration'] as bool? ?? true,
     onboardingDone: j['onboardingDone'] as bool? ?? false,
     tourDone: j['tourDone'] as bool? ?? false,
     tipsSeen: {...?(j['tipsSeen'] as List?)?.cast<String>()},
@@ -408,6 +480,9 @@ class Settings {
   final String theme;
   final bool explanationsAlways;
   final bool soundAndHaptics;
+
+  /// Whether a voice reads the explainers aloud.
+  final bool narration;
   final bool onboardingDone;
 
   /// Whether the guided tour was finished or skipped.
@@ -424,6 +499,7 @@ class Settings {
     String? theme,
     bool? explanationsAlways,
     bool? soundAndHaptics,
+    bool? narration,
     bool? onboardingDone,
     bool? tourDone,
     Set<String>? tipsSeen,
@@ -434,6 +510,7 @@ class Settings {
     theme: theme ?? this.theme,
     explanationsAlways: explanationsAlways ?? this.explanationsAlways,
     soundAndHaptics: soundAndHaptics ?? this.soundAndHaptics,
+    narration: narration ?? this.narration,
     onboardingDone: onboardingDone ?? this.onboardingDone,
     tourDone: tourDone ?? this.tourDone,
     tipsSeen: tipsSeen ?? this.tipsSeen,
@@ -446,6 +523,7 @@ class Settings {
     'theme': theme,
     'explanations': explanationsAlways ? 'always' : 'wrongOnly',
     'soundAndHaptics': soundAndHaptics,
+    'narration': narration,
     'onboardingDone': onboardingDone,
     'tourDone': tourDone,
     'tipsSeen': tipsSeen.toList(),

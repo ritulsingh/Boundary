@@ -1,0 +1,220 @@
+# 1.1.2 | Testing or debugging?
+hunt Testing finds the failure ~ A tester runs the checkout with an empty basket, and it crashes. Finding this failure is testing.
+chain Reproduce: see it again | Diagnose: find the cause | Fix: correct it ~ Now debugging starts. A developer makes the crash happen again, finds the cause and corrects it.
+chain Failure: tester | Debugging: developer | Confirmation test: tester ~ The tester repeats the failed test. If it passes, the fix works. This is confirmation testing.
+versus Testing: finds failures and defects | Debugging: finds the cause and removes it ~ Remember the difference. Testing shows that something is wrong. Debugging puts it right.
+ask A developer finds the wrong line and corrects it. What is this? | +Debugging | Confirmation testing | Regression testing ~ Finding the cause and removing it is debugging. Testing only showed that something was wrong.
+
+# 1.2.3 | From error to failure
+bug Error: a person slips | Defect: the code is wrong | Failure: the app misbehaves ~ A person makes an error. The error puts a defect into the code. When that code runs, it may cause a failure.
+talk Developer: I thought the tax was 9% | Customer: My invoice is wrong! ~ Example: a developer misunderstands the tax rules and writes 9% instead of 19%. A customer gets a wrong invoice.
+chain Root cause: no training | Error: 9% in mind | Defect: 9% in code | Failure: wrong invoice ~ Ask why it happened. Nobody taught the developer the tax rules. That is the root cause.
+cards +Fix the defect: this invoice is right | +Fix the root cause: fewer defects like it ~ Correcting the defect helps once. Removing the root cause prevents similar defects in the future.
+versus Defect: a flaw in a work product, even in a document | Failure: something you see when the system runs ~ Not every defect causes a failure. Code that never runs can hide its defect for years.
+ask A specification contains a wrong tax rate. What is this wrong rate? | +A defect | A failure | A root cause ~ A flaw in a work product is a defect, even in a document. No software has to run for that.
+
+# 1.3.1 | The seven principles
+hunt Bugs found, but are there more? ~ Principle 1: testing shows the presence of defects, not their absence. Passing tests never prove that nothing is left.
+sum 12 fields | 10 values each | 1,000,000,000,000 tests ~ Principle 2: exhaustive testing is impossible. Even a small form has far too many combinations, so we choose tests wisely.
+bug Requirements: cheap to fix | Code: costs more | Live: costs most ~ Principle 3: early testing saves time and money. A defect becomes more expensive the longer it lives.
+bars Payment: 14 bugs | Login: 3 bugs | Search: 2 bugs | Help: 1 bug ~ Principle 4: defects cluster together. A few parts of the system usually hold most of the defects.
+chain Same tests | Again and again | Nothing new found ~ Principle 5: tests wear out. Repeating the same tests finds fewer and fewer new defects, so change them and add new ones.
+versus Medical device: strict and fully documented | Small game: quick and exploratory ~ Principle 6: testing is context dependent. There is no single way that suits every product.
+talk Team: All requirements are met! | User: But it does not help me ~ Principle 7: the absence-of-defects fallacy. A correct system can still fail if it is not what the users need.
+ask The same regression tests have found nothing new for a year. Which principle fits? | +Tests wear out | Defects cluster together | Early testing saves time and money ~ Old tests stop finding new defects. Change them, and add new ones.
+
+# 1.4.1 | The test process
+chain Planning: what do we want to reach? | Analysis: what to test? | Design: how to test it? | Implementation: get everything ready | Execution: run and compare | Completion: close and learn ~ Testing is more than running tests. These activities belong to it, and they often overlap or repeat.
+versus Analysis: WHAT to test. Gives test conditions | Design: HOW to test it. Gives test cases ~ The exam likes this pair. Analysis asks what to test. Design asks how to test it.
+versus Implementation: scripts, data, environment, schedule | Execution: run tests, compare results, log ~ And this pair. Implementation gets everything ready. Execution runs the tests.
+ask A tester writes test cases from the test conditions. Which activity is this? | +Test design | Test analysis | Test implementation ~ Design answers "how to test". The conditions came from analysis, which answers "what to test".
+chain Monitoring: are we on track? | Control: act if we are not ~ Monitoring and control go on all the time, next to the other activities.
+
+# 1.4.4 | Traceability
+chain Requirement: a member gets 10% off | Test case: check a member's price | Result: passed ~ Traceability links things together. You can follow a requirement to its test cases and to their results.
+cards +Requirement 1: tested | +Requirement 2: tested | -Requirement 3: no test ~ The links show gaps at once. Here, requirement 3 has no test case yet.
+chain A requirement changes | Follow the links | Update these tests ~ When a requirement changes, the links show which tests are affected. That makes impact analysis easier.
+ask A requirement has changed. What shows you which tests to update? | +Traceability | A test pyramid | A smoke test ~ The links between requirements and test cases lead you to the affected tests.
+
+# 1.5.1 | Good news, bad news
+talk Tester: You forgot the voucher again! | Developer: I am too busy for this ~ Testers bring bad news. If it sounds like blame, people defend themselves and nothing gets better.
+talk Tester: With SAVE10 the total is €95. I expected €90 | Developer: Thanks, I will look at it ~ Stay neutral. Say what you did, what you saw and what you expected.
+versus Confirmation bias: we believe what fits our view | Good report: facts that anyone can check ~ Confirmation bias makes it hard to accept facts that disagree with our beliefs. Clear facts help.
+ask Which sentence belongs in a good defect report? | +The total is €95, expected €90 | Your code is wrong once again | The checkout is really bad ~ It states facts that anyone can check, and it blames nobody.
+
+# 1.5.3 | Independence of testing
+chain Author: no independence | Same team: some | Other team: high | Outside company: very high ~ Independence grows step by step, from the author to testers from outside the company.
+cards +Other people see other kinds of defects | +They question what the authors assume ~ The good side: independent testers think differently, so they find defects that the author would miss.
+cards -They may be isolated from the team | -Developers may feel less responsible | -They may be blamed for delays ~ The bad side: distance can hurt teamwork. For most projects, several levels of independence are best.
+ask Who has the highest independence from the author? | +Testers from an outside company | Testers from the same team | Another developer in the team ~ Independence grows with the distance from the author. People from outside have the most.
+
+# 2.1.3 | TDD, ATDD and BDD
+chain Test first: it fails | Code: until it passes | Refactor: clean up ~ In test-driven development, the test comes before the code. You repeat these three steps in small rounds.
+versus TDD: tests that direct the coding | ATDD: tests from the acceptance criteria ~ ATDD works the same way one level higher. The tests come from acceptance criteria, before that part is built.
+chain Given: a basket of €60 | When: I pay | Then: delivery is free ~ BDD describes the behaviour in simple words that everyone understands: Given, When, Then.
+ask Which approach describes behaviour with Given, When, Then? | +BDD | TDD | Shift left ~ Behaviour-driven development uses these simple words, so that everyone can understand the tests.
+
+# 2.1.5 | Shift left
+bug Idea: 1 hour to fix | Code: 1 day to fix | Live: 1 week to fix ~ The later you find a defect, the more it costs. The numbers here are only an example.
+cards +Review the specification early | +Write tests before the code | +Run tests on every change | +Start static analysis early ~ Shift left means testing earlier. These are typical ways to do it.
+versus Early testing: added | Late testing: still needed ~ Careful in the exam: shift left does not mean that you skip the later tests.
+ask A team now tests early. What about system testing near the release? | +It is still needed | It can be left out | It replaces the reviews ~ Shift left adds early testing. It does not remove the later tests.
+
+# 2.2.1 | The five test levels
+pyramid Acceptance: for the users | System integration: other systems | System: the whole system | Component integration: parts together | Component: one part alone ~ Testing goes from small to large, starting with one component at the bottom.
+versus Component: usually tested by developers | System: often tested by an independent team ~ Each level has its own test object, its own aims and often its own people.
+versus Alpha testing: at the developer's site | Beta testing: at the users' own place ~ Both are acceptance testing by people from outside the development team. Only the place is different.
+ask Users try the new app at home, before the release. What is this? | +Beta testing | Alpha testing | Component testing ~ Beta testing happens at the users' own place. Alpha testing happens at the developer's site.
+
+# 2.2.2 | Four test types
+grid Functional: WHAT it does | Non-functional: HOW WELL it does it | Black-box: based on the specification | White-box: based on the structure ~ Four test types answer four different questions.
+versus Functional: can I log in? | Non-functional: how fast is the login? ~ An easy check: "can I do it?" is functional. "How fast, how safe, how easy?" is non-functional.
+cards +Component level | +System level | +Acceptance level ~ Every test type can be used on every test level.
+ask You measure how fast a page opens. Which test type is this? | +Non-functional | Functional | White-box ~ Speed is about how well the system works, not about what it does.
+
+# 2.2.3 | Confirmation or regression?
+chain Defect: voucher ignored | Fix: code changed | New build: ready to test ~ A developer fixes a defect. Now there are two different questions to answer.
+versus Confirmation: is this defect really gone? | Regression: did we break something else? ~ Confirmation testing repeats the failed test. Regression testing checks that the change did no harm elsewhere.
+ask A fix is in. You repeat the test that failed before. What is this? | +Confirmation testing | Regression testing | Acceptance testing ~ You confirm that this one defect is gone. Regression testing would look for new damage elsewhere.
+bars Release 1: 20 tests | Release 2: 45 tests | Release 3: 80 tests ~ Regression tests grow with every release and run many times. That makes them ideal for automation.
+
+# 2.3.1 | Maintenance testing
+cards Modification: a change or a hot fix | Upgrade or migration: a new platform | Retirement: the system is switched off ~ A system in use must be tested again when one of these three things happens.
+chain Change: one new rule | Impact analysis: what does it touch? | Tests: only as many as needed ~ Impact analysis shows which parts a change could affect. That tells you what to test again.
+cards Risk of the change | Size of the existing system | Size of the change ~ These three things decide how much maintenance testing you need.
+ask A shop moves to a new cloud platform. Is maintenance testing needed? | +Yes, a migration is a trigger | No, the code is unchanged | Only if users complain ~ Modification, upgrade or migration, and retirement are the triggers.
+
+# 3.1.3 | Static or dynamic?
+versus Static: read it, do not run it | Dynamic: run it and watch ~ Static testing looks at the work product without running it. Dynamic testing runs the software.
+versus Static: finds the defect directly | Dynamic: shows a failure first ~ A review points at the wrong line. A running test only shows a symptom, and you must search for the cause.
+cards Requirements and user stories | Source code | Test plans and test cases | Contracts and models ~ Almost anything that people can read can be reviewed, long before there is a program to run.
+ask Which of these is static testing? | +Reviewing a user story | Running a load test | Clicking through the app ~ A review looks at the work product without running any software.
+
+# 3.2.2 | How a review works
+chain Planning: what, why, how long? | Initiation: everyone has all they need | Individual review: each person reads alone | Analysis: discuss and decide | Fixing: correct and report ~ A review has five activities. Most anomalies are noted while each person reads alone.
+cards Leader: organises the review | Moderator: runs the meeting | Scribe: writes everything down | Manager: provides time and people | Author: fixes the work product | Reviewers: find the anomalies ~ Six roles share the work. One person can have more than one role.
+chain Informal: quick, no fixed process | Walkthrough: the author leads | Technical: experts decide | Inspection: most formal, metrics ~ The four review types go from informal to very formal. An inspection is never led by the author.
+ask Who leads a walkthrough? | +The author | The scribe | The manager ~ In a walkthrough, the author leads the others through the work product.
+
+# 4.1.1 | Three kinds of techniques
+versus Black-box: look at the specification | White-box: look inside at the code ~ Black-box techniques ask what the system should do. White-box techniques look at how it is built.
+cards Black-box: partitions, boundaries, tables, states | White-box: statements and branches | Experience: guessing, exploring, checklists ~ The third family uses the tester's experience. Nine techniques in all: four, two and three.
+ask Which one is a white-box technique? | +Branch testing | Decision table testing | Error guessing ~ Branch testing looks at the structure of the code. Decision tables are black-box, and error guessing uses experience.
+versus Code rewritten: black-box tests still fit | Code rewritten: white-box tests must change ~ If the code changes but the behaviour stays the same, black-box tests are still useful.
+
+# 4.2.1 | Equivalence partitioning
+line -Refused=-9..-1 | +€5=0..12 | +€10=13..99 | -Refused=100..109 ; 6 40 ~ A ticket costs €5 up to age 12 and €10 up to age 99. The system treats all ages in one partition the same.
+line -Refused=-9..-1 | +€5=0..12 | +€10=13..99 | -Refused=100..109 ; -5 6 50 104 ~ So one value from each partition is enough. Remember the invalid partitions: they count too.
+line -Refused=-9..-1 | +€5=0..12 | +€10=13..99 | -Refused=100..109 ; 1 12 50 ~ Here, 1 and 12 are in the same partition. The second one adds no coverage.
+ask Ages 0 to 12 pay €5, 13 to 99 pay €10. You test 1, 12 and 50. How many of the 4 partitions is that? | +2 | 3 | 4 ~ Ages 1 and 12 share one partition, and 50 is in another. That makes 2.
+sum 2 partitions tested | 4 partitions in all | 2 ÷ 4 = 50% ~ Coverage is the number of tested partitions divided by all partitions.
+
+# 4.2.2 | Boundary values
+bug 10 to 20: the rule | "x > 10" typed: should be >= | 10 refused: failure ~ Mistakes love the edges. One wrong sign, and the first valid value is refused.
+line -Too low=5..9 | +Accepted=10..20 | -Too high=21..25 ; 9 10 20 21 ~ 2-value: test each boundary and its closest neighbour in the next partition. For 10 to 20 that is 9, 10, 20 and 21.
+line -Too low=7..9 | +Accepted=10..12 ; 8 9 10 11 ~ 3-value: test each boundary and both its neighbours. Around the lower edge that is 8, 9, 10 and 11.
+sum lower edge: 8 9 10 11 | upper edge: 19 20 21 22 | 8 values ~ With the upper edge, 3-value testing needs 8 values here. 2-value testing needs only 4.
+ask A field accepts 1 to 50. Which values does 2-value testing need? | +0, 1, 50 and 51 | 1, 25 and 50 | 0, 25 and 51 ~ Take both boundaries, 1 and 50, and their closest neighbours outside, 0 and 51.
+
+# 4.2.3 | Decision tables
+table Member: Y Y N N | Voucher: Y N Y N | Discount: 20% 10% 5% 0% ~ When rules combine, use a table. Each column is one rule: read it from top to bottom.
+sum 2 answers × 2 answers | = 4 columns | 1 test for each column ~ Multiply the number of values. Two yes/no conditions give four columns, and each column needs one test.
+ask Three yes/no conditions. How many columns does the full table have? | +8 | 6 | 3 ~ Multiply, do not add: 2 × 2 × 2 = 8 columns.
+sum 2 × 2 × 3 = 12 columns | 2 are impossible | 12 − 2 = 10 columns ~ Take out combinations that can never happen. What is left are the feasible columns.
+sum 7 columns tested | 10 feasible columns | 7 ÷ 10 = 70% ~ Coverage is the tested columns divided by the feasible columns.
+
+# 4.2.4 | State transitions
+states Open | Closed | Locked ; close>2 | lock>3 ~ A door can be open, closed or locked. An event moves it from one state to the next.
+states Open | Closed | Locked ; close>2 | lock>3 | unlock>2 | open>1 ~ This one test uses all four valid transitions, so valid transitions coverage is 100%.
+ask The door is open. What should happen when someone tries to lock it? | +Nothing, it is refused | It becomes locked | It becomes closed ~ Only a closed door can be locked. Watch what the system has to do.
+states Open | Closed | Locked ; lock>x ~ You cannot lock an open door. This is an invalid transition, and the system must refuse it.
+chain All states: weakest | Valid transitions: stronger | All transitions: strongest ~ All transitions coverage also tries the invalid ones. Test only one invalid transition in each test case.
+
+# 4.3.2 | Statements and branches
+code yes ; Statements: 100 | Branches: 50 ~ This code gives free delivery over €50. One test with €60 runs every statement, but only one of the two branches.
+ask Delivery is free over €50. You tested €60. Which test covers the other branch? | +A basket of €20 | A basket of €70 | A basket of €100 ~ It must be €50 or less, so that the answer is "no".
+code yes,no ; Statements: 100 | Branches: 100 ~ A second test with €20 takes the "no" way. Now both branches are covered.
+versus 100% branches: always 100% statements too | 100% statements: maybe not all branches ~ Branch coverage is stronger. The exam asks for this again and again.
+cards +Finds code that no test has reached | -Cannot see code that was never written ~ White-box testing has one blind spot: a forgotten requirement has no code to cover.
+
+# 4.4.2 | Using your experience
+cards Error guessing: where do people slip? | Exploratory: learn while you test | Checklist: go through a list ~ Three techniques use what the tester knows from the past.
+hunt O'Brien broke the form again! ~ Error guessing: the last apps crashed on a name with an apostrophe. So you try O'Brien first.
+chain Charter: the goal | Session: a fixed time | Debriefing: what did we learn? ~ Exploratory testing often runs in sessions. You design, run and judge tests at the same time.
+cards +Few or poor specifications | +Very little time | +Added to other techniques ~ Exploratory testing is most useful in situations like these.
+ask What sets the goal of an exploratory test session? | +The test charter | The test schedule | The exit criteria ~ The charter says what to explore. You decide on the way how to test it.
+
+# 4.5.3 | From story to test
+chain Card: the short story | Conversation: talk it through | Confirmation: how we check it ~ A user story has three parts, the 3 Cs. The confirmation is the acceptance criteria.
+talk Tester: What if I already have 3 books? | Owner: Then a fourth is refused ~ The team talks about the story together. Good questions find gaps before anyone writes code.
+chain Workshop: agree on the criteria | Test cases: write them first | Code: until they pass ~ This is ATDD. The test cases come before the code and show what "done" means.
+cards +Positive: reserve one book | -Negative: a fourth book is refused | Non-functional: it answers in 2 seconds ~ Begin with the normal case. Then add negative tests and, if needed, non-functional ones.
+ask In ATDD, when are the test cases written? | +Before the code | After the code | After the release ~ The team agrees on the criteria, writes the test cases, and then builds the story.
+
+# 5.1.3 | Ready to start, ready to stop
+versus Entry criteria: may we start? | Exit criteria: are we done? ~ Entry criteria must be true before an activity starts. Exit criteria must be true to finish it.
+cards +Test environment works | +Test data is ready | +Smoke tests have passed ~ These are typical entry criteria. Starting without them makes testing slower and riskier.
+cards +Planned coverage is reached | +Planned tests were run | +Open defects are within the limit ~ And these are typical exit criteria. In Agile teams they are often called Definition of Done.
+ask "The test environment is ready." Which kind of criterion is this? | +An entry criterion | An exit criterion | An acceptance criterion ~ It must be true before testing can start, so it is an entry criterion.
+
+# 5.1.4 | Three-point estimation
+cards Best case: a = 4 days | Most likely: m = 7 days | Worst case: b = 16 days ~ Ask for three numbers instead of one: the best, the most likely and the worst case.
+sum E = (a + 4 × m + b) ÷ 6 | (4 + 28 + 16) ÷ 6 | E = 8 days ~ The most likely value counts four times. Then divide by six.
+sum SD = (b − a) ÷ 6 | (16 − 4) ÷ 6 | SD = 2 days ~ The standard deviation shows how unsure you are.
+sum 8 − 2 = 6 | 8 + 2 = 10 | 6 to 10 days ~ Together, the estimate is 8 days, plus or minus 2.
+ask Best case 3 days, most likely 5, worst case 13. What is the estimate? | +6 days | 7 days | 5 days ~ (3 + 4 × 5 + 13) ÷ 6 = 36 ÷ 6 = 6. The most likely value counts four times.
+
+# 5.1.5 | Which test first?
+cards T1: priority 1, needs T2 | T2: priority 3 | T3: priority 2 ~ Three tests are waiting. Priority 1 is the most important, but T1 only works after T2.
+ask T1 has priority 1 but needs T2. T2 has priority 3, T3 has priority 2. Which runs first? | +T2 | T1 | T3 ~ T1 has the highest priority, but it only works after T2.
+chain T2: T1 needs it | T1: priority 1 | T3: priority 2 ~ Dependencies win. T2 goes first because T1 needs it. Then follow the priorities.
+bars T1 covers A, B and C: 3 | T2 covers A and B: 2 | T3 covers D: 1 ~ Another way is to sort by coverage. The test that covers the most goes first.
+chain T1: adds A, B, C | T3: adds D | T2: adds nothing ~ Additional coverage asks what is NEW. After T1, only T3 adds something, so it comes before T2.
+
+# 5.1.6 | The test pyramid
+pyramid End-to-end: few, slow | Service: some | Unit: many, small, fast ~ Build many small, fast tests at the bottom and only a few large, slow ones at the top.
+versus Low tests: check a little, run in moments | High tests: check a lot, run slowly ~ A low test points to the exact spot. A high test checks a large piece of the system at once.
+ask Which tests should you have the most of? | +Small, fast unit tests | Slow end-to-end tests | Manual tests of all pages ~ They form the wide bottom of the pyramid: many, small and fast.
+
+# 5.1.7 | The testing quadrants
+grid Q2: business facing, supports the team | Q3: business facing, critiques the product | Q1: technology facing, supports the team | Q4: technology facing, critiques the product ~ Two questions sort every test. Business or technology? Support the team or critique the product?
+grid Q2: functional tests, examples | Q3: exploratory, usability | Q1: component tests | Q4: smoke, performance ~ These are typical tests for each quadrant. Q1 is mostly automated. Q3 is mostly manual.
+ask Usability testing belongs to which quadrant? | +Q3 | Q1 | Q4 ~ It is business facing and critiques the product. Q4 holds the other non-functional tests.
+
+# 5.2.1 | What is a risk?
+sum Likelihood × impact | = risk level ~ A risk is something bad that MAY happen. Its level depends on how likely it is and how much harm it does.
+bars Outage 10% × €20,000: 2,000 | Typing error 50% × €3,000: 1,500 ~ The outage is less likely, but its risk level is higher. So test it first.
+versus Project risk: the work suffers. A tester falls ill | Product risk: the product suffers. A wrong price ~ Ask who suffers. If it is the schedule, it is a project risk. If it is the product, it is a product risk.
+chain Identify: what could go wrong? | Assess: how bad is it? | Mitigate: act on it | Monitor: does it help? ~ The first two steps are risk analysis. The last two are risk control.
+ask A key tester may leave before the release. What kind of risk is this? | +A project risk | A product risk | Not a risk at all ~ The work suffers, so it is a project risk. A product risk is about the quality of the product.
+
+# 5.3.1 | Monitoring and control
+bars Planned tests: 100 tests | Run so far: 60 tests | Failed: 9 tests ~ Monitoring collects facts: how far are we, and what did we find?
+versus Monitoring: measure and compare with the plan | Control: decide and act ~ Monitoring looks. Control acts, for example by changing priorities or adding testers.
+ask Testing is late, so you add a tester. What is this? | +Test control | Test monitoring | Test completion ~ You act on what you measured. That is control.
+versus Progress report: during testing. What comes next? | Completion report: at the end. What did we learn? ~ Two reports tell others about it. One is regular, one comes at the end of a level, an iteration or a project.
+
+# 5.4.1 | Configuration management
+talk Customer: Version 3.1 crashes! | Team: But we are on 3.4 now ~ A customer reports a failure in an old version. Can you still see what the customer sees?
+chain Version 3.1: code | Test data: from that time | Environment: the same settings ~ With configuration management you can. Every item has its own identity and its versions are tracked.
+cards Baseline: an approved set of versions | A change needs change control | You can go back to it later ~ An approved set of items becomes a baseline. It can only change through a formal process.
+ask What do you need to rebuild the version a customer uses? | +Its baseline | Its test charter | Its risk register ~ The baseline tells you exactly which versions belong together.
+
+# 5.5.1 | A good defect report
+hunt Wrong total with a voucher ~ You found something. Now write it down so that others can see it too.
+cards -Search does not work! | +Steps: add 2 items, enter SAVE10 | +Expected €90, actual €95 | +Build 4.2, Android 15 ~ A good report has facts: the steps, the expected and actual results, and the environment.
+versus Severity: how bad is the effect? | Priority: how soon must we fix it? ~ These two are not the same. A wrong company name on the home page has low severity but high priority.
+ask The company name on the home page is spelled wrong. How do you rate it? | +Low severity, high priority | High severity, low priority | High severity, high priority ~ Nothing is broken, so severity is low. But everyone sees it, so fix it soon.
+chain Reported | Analysed | Fixed | Confirmed | Closed ~ The report goes through a workflow. It may also turn out that it was not a defect at all.
+
+# 6.1.1 | Tools for testing
+cards Test management: requirements, defects | Static testing: reviews, code analysis | Design: test cases and test data | Execution: automated runs, coverage | Non-functional: load, security | Collaboration: talk and share ~ Different tools help with different work. In the exam, match the task with the kind of tool.
+versus 10,000 users at once: non-functional testing tool | Which tests are open?: test management tool ~ Read the task first. What does the tester want to do?
+cards +Even a spreadsheet can be a test tool ~ Any tool that helps with testing counts as a test tool.
+ask You want to find problems in the code without running it. Which tool? | +A static testing tool | A test execution tool | A load testing tool ~ Static testing tools support reviews and static analysis. Nothing has to run.
+
+# 6.2.1 | Test automation
+cards +Saves time on repeated work | +Runs the same way every time | +Measures objectively | +Gives feedback early ~ Automation is strong when the same tests run again and again.
+cards -Expecting too much from the tool | -Forgetting the effort to maintain it | -Trusting it without thinking | -The vendor or project stops ~ But a tool brings risks too. Buying one does not bring success by itself.
+versus Tool: repeats and measures | Person: thinks and asks ~ Use both. Automate the repeated work and use the time you win for deeper testing.
+ask Which of these is a RISK of test automation? | +Relying on the tool too much | Running tests more often | Getting feedback sooner ~ People may stop thinking for themselves. The other two are benefits.
